@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Printing Price Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b1b1b; --muted:#6b6b6b; --line:#e2e2e6; --bg:#ffffff;
+    --panel:#f6f6f7; --accent:#e8590c; --accent-dark:#c24a09;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Roboto',Arial,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 32px}
+  h1{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:40px;letter-spacing:1px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 20px;font-size:15px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+  label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+  select,input[type=text],input[type=email],input[type=number],textarea{
+    width:100%;padding:11px 12px;font-size:16px;font-family:inherit;border:1px solid #c9c9cf;
+    border-radius:6px;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:70px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  .qty-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .qty-val{font-family:'Bebas Neue',Impact,sans-serif;font-size:44px;line-height:1;color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent);height:34px;margin:0}
+  .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .loc{display:grid;grid-template-columns:1.6fr 1fr auto;gap:10px;align-items:end;margin-bottom:12px}
+  @media(max-width:560px){.loc{grid-template-columns:1fr 1fr auto}.loc .pl{grid-column:1/-1}}
+  .loc label{font-weight:500;font-size:12px;color:var(--muted)}
+  .rm{background:none;border:1px solid #c9c9cf;border-radius:6px;height:44px;width:44px;font-size:20px;cursor:pointer;color:var(--muted)}
+  .rm:hover{border-color:var(--accent);color:var(--accent)}
+  .link-btn{background:none;border:none;color:var(--accent-dark);font-weight:700;font-size:15px;cursor:pointer;padding:4px 0;font-family:inherit}
+  .link-btn:hover{text-decoration:underline}
+  .result{background:var(--ink);color:#fff;border-radius:10px;padding:20px;margin-bottom:16px}
+  .total-label{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#bbb}
+  .total{font-family:'Bebas Neue',Impact,sans-serif;font-size:60px;line-height:1.05;color:#fff}
+  .each{font-size:17px;color:#ffd8b8;margin-bottom:12px}
+  .break{border-top:1px solid #444;padding-top:10px;font-size:14px}
+  .break div{display:flex;justify-content:space-between;padding:3px 0;color:#ddd}
+  .ballpark{background:#fff4e8;border-left:4px solid var(--accent);padding:12px 14px;border-radius:4px;font-size:14px;margin-bottom:16px}
+  button.primary{width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:15px;font-size:18px;
+    font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:1px;cursor:pointer}
+  button.primary:hover{background:var(--accent-dark)}
+  button.primary:disabled{opacity:.6;cursor:default}
+  .field{margin-bottom:12px}
+  .msg{margin-top:12px;font-size:15px;padding:10px 12px;border-radius:6px;display:none}
+  .msg.ok{display:block;background:#e6f6ea;color:#17603a}
+  .msg.err{display:block;background:#fdeaea;color:#9b1c1c}
+  .fine{font-size:12px;color:var(--muted);margin-top:10px}
+  .hp{position:absolute;left:-9999px;opacity:0}
+  .art{background:#eef4ff;border-left:4px solid #3b6fd8;padding:10px 12px;border-radius:4px;font-size:14px;margin-bottom:12px}
+  .msg a{color:inherit;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Screen Print Price Calculator</h1>
+  <p class="sub">Dial in your order for an instant ballpark price.</p>
+
+  <div class="card">
+    <label for="style">Shirt Style</label>
+    <select id="style"></select>
+  </div>
+
+  <div class="card">
+    <div class="qty-head">
+      <label for="qty" style="margin:0">Quantity</label>
+      <div class="qty-val" id="qtyVal">12</div>
+    </div>
+    <input type="range" id="qty" min="12" max="1000" step="1" value="12">
+    <div class="scale"><span>12 min</span><span>250</span><span>500</span><span>750</span><span>1000+</span></div>
+    <div class="fine" id="qtyNote">Need more than 1,000? Send a quote request and Joe will price it out.</div>
+  </div>
+
+  <div class="card">
+    <label>Sizes</label>
+    <div class="row">
+      <div><label for="n2" style="font-weight:500;font-size:12px;color:var(--muted)">How many 2XL?</label><input type="number" id="n2" min="0" step="1" value="0" inputmode="numeric"></div>
+      <div><label for="n3" style="font-weight:500;font-size:12px;color:var(--muted)">How many 3XL?</label><input type="number" id="n3" min="0" step="1" value="0" inputmode="numeric"></div>
+    </div>
+    <div class="fine" id="sizeNote">All other shirts are priced as S - XL. 2XL and 3XL cost more per shirt.</div>
+  </div>
+
+  <div class="card">
+    <label>Print Locations</label>
+    <div id="locs"></div>
+    <button type="button" class="link-btn" id="addLoc">+ Add another print location</button>
+    <div class="fine">Up to 6 ink colors per location. Screen fee is $20 per color, per location.</div>
+  </div>
+
+  <div class="result">
+    <div class="total-label">Estimated Total</div>
+    <div class="total" id="total">$0.00</div>
+    <div class="each" id="each"></div>
+    <div class="break" id="break"></div>
+  </div>
+
+  <div class="ballpark">
+    <strong>Ballpark quote only.</strong> This is an estimate. Joe will review your order and confirm the final price.
+  </div>
+
+  <div class="card">
+    <label style="font-size:16px">Send this quote to Joe</label>
+    <div class="row">
+      <div class="field"><label for="cName">Your Name</label><input type="text" id="cName" autocomplete="name"></div>
+      <div class="field"><label for="cEmail">Your Email</label><input type="email" id="cEmail" autocomplete="email"></div>
+    </div>
+    <div class="field"><label for="cNotes">Notes (optional)</label><textarea id="cNotes" placeholder="Shirt colors, deadline, artwork details..."></textarea></div>
+    <div class="art"><strong>Have artwork?</strong> After you send your quote, you'll get a button to email your artwork files (AI, EPS, PDF, PNG or JPG) straight to Joe. High-resolution or vector files work best.</div>
+    <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="button" class="primary" id="sendBtn">Email Me This Quote</button>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ====== CONFIG ======
+  var QUOTE_EMAIL = "joe@designdogtees.com";
+  var SCREEN_FEE  = 20;     // per color, per location
+  var MAX_LOCS    = 3;
+
+  // Printing cost per shirt, per print location. Index 0 = 1 color ... 5 = 6 colors
+  var PRINT = [
+    {min:12,  max:23,       p:[6.50,8.00,9.50,11.00,12.50,14.00]},
+    {min:24,  max:49,       p:[4.75,5.75,6.75,7.75,8.75,9.75]},
+    {min:50,  max:99,       p:[3.50,4.25,5.00,5.75,6.50,7.25]},
+    {min:100, max:249,      p:[2.50,3.00,3.50,4.00,4.50,5.00]},
+    {min:250, max:499,      p:[1.85,2.25,2.65,3.05,3.45,3.85]},
+    {min:500, max:Infinity, p:[1.40,1.75,2.10,2.45,2.80,3.15]}
+  ];
+
+  // Garment cost per shirt. price = base (S - XL), x2 = 2XL, x3 = 3XL
+  var GARMENTS = [
+    {id:"boxy",   name:"Basic Boxy Fit Tee",       price:2.82,  x2:4.66,  x3:5.52},
+    {id:"light",  name:"Premium Lightweight Tee",  price:4.62,  x2:6.25,  x3:7.27},
+    {id:"vintage",name:"Premium Vintage Wash Tee", price:6.82,  x2:8.45,  x3:10.29},
+    {id:"dri",    name:"Basic Dri Fit Tee",        price:4.27,  x2:5.30,  x3:7.36},
+    {id:"long",   name:"Classic Long Sleeve Tee",  price:4.48,  x2:5.43,  x3:7.49},
+    {id:"hoody",  name:"Classic Pullover Hoody",   price:13.14, x2:16.20, x3:18.99}
+  ];
+
+  var PLACEMENTS = ["Full Front Chest","Left Chest Area","Full Back Print"];
+
+  // ====== STATE ======
+  var locations = [{placement:PLACEMENTS[0], colors:1}];
+
+  var $ = function(id){return document.getElementById(id)};
+  var money = function(n){return "$"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",")};
+
+  // ====== BUILD UI ======
+  GARMENTS.forEach(function(g){
+    var o=document.createElement("option"); o.value=g.id; o.textContent=g.name; $("style").appendChild(o);
+  });
+
+  function renderLocs(){
+    var box=$("locs"); box.innerHTML="";
+    locations.forEach(function(loc,i){
+      var d=document.createElement("div"); d.className="loc";
+
+      var pl=document.createElement("div"); pl.className="pl";
+      pl.innerHTML='<label>Placement '+(i+1)+'</label>';
+      var ps=document.createElement("select");
+      PLACEMENTS.forEach(function(p){var o=document.createElement("option");o.value=p;o.textContent=p;if(p===loc.placement)o.selected=true;ps.appendChild(o)});
+      ps.onchange=function(){loc.placement=ps.value;calc()};
+      pl.appendChild(ps);
+
+      var cl=document.createElement("div");
+      cl.innerHTML='<label>Ink Colors</label>';
+      var cs=document.createElement("select");
+      for(var c=1;c<=6;c++){var o=document.createElement("option");o.value=c;o.textContent=c+(c===1?" color":" colors");if(c===loc.colors)o.selected=true;cs.appendChild(o)}
+      cs.onchange=function(){loc.colors=parseInt(cs.value,10);calc()};
+      cl.appendChild(cs);
+
+      d.appendChild(pl); d.appendChild(cl);
+      if(locations.length>1){
+        var rm=document.createElement("button"); rm.type="button"; rm.className="rm"; rm.innerHTML="&times;"; rm.title="Remove location";
+        rm.onclick=function(){locations.splice(i,1);renderLocs();calc()};
+        d.appendChild(rm);
+      } else { d.appendChild(document.createElement("div")); }
+      box.appendChild(d);
+    });
+    $("addLoc").style.display = locations.length>=MAX_LOCS ? "none" : "inline-block";
+  }
+
+  $("addLoc").onclick=function(){
+    if(locations.length>=MAX_LOCS) return;
+    var used=locations.map(function(l){return l.placement});
+    var next=PLACEMENTS.filter(function(p){return used.indexOf(p)===-1})[0]||PLACEMENTS[0];
+    locations.push({placement:next,colors:1});
+    renderLocs(); calc();
+  };
+
+  // ====== CALC ======
+  var last=null;
+  function calc(){
+    var qty=parseInt($("qty").value,10);
+    var g=GARMENTS.filter(function(x){return x.id===$("style").value})[0];
+    var tier=PRINT.filter(function(t){return qty>=t.min&&qty<=t.max})[0];
+
+    var printPerShirt=0, totalColors=0, lines=[];
+    locations.forEach(function(l){
+      var pp=tier.p[l.colors-1];
+      printPerShirt+=pp; totalColors+=l.colors;
+      lines.push({placement:l.placement,colors:l.colors,perShirt:pp});
+    });
+
+    // Size counts (2XL / 3XL), clamped so they never exceed the quantity
+    var n2=Math.max(0,parseInt($("n2").value,10)||0);
+    var n3=Math.max(0,parseInt($("n3").value,10)||0);
+    if(n2>qty){n2=qty;$("n2").value=n2}
+    if(n2+n3>qty){n3=qty-n2;$("n3").value=n3}
+    var nBase=qty-n2-n3;
+    var garmentTotal=nBase*g.price+n2*g.x2+n3*g.x3;
+
+    var screens=totalColors*SCREEN_FEE;
+    var total=garmentTotal+printPerShirt*qty+screens;
+    var perShirt=total/qty;
+
+    $("qtyVal").textContent=qty;
+    $("qtyNote").textContent = qty>=1000
+      ? "Ordering 1,000 or more? Send a quote request and Joe will price it out."
+      : "Need more than 1,000? Send a quote request and Joe will price it out.";
+    $("total").textContent=money(total);
+    $("each").textContent="about "+money((total/qty))+" per shirt, screens included";
+
+    var h='';
+    if(nBase>0) h+='<div><span>'+g.name+', S-XL ('+nBase+' x '+money(g.price)+')</span><span>'+money(nBase*g.price)+'</span></div>';
+    if(n2>0) h+='<div><span>'+g.name+', 2XL ('+n2+' x '+money(g.x2)+')</span><span>'+money(n2*g.x2)+'</span></div>';
+    if(n3>0) h+='<div><span>'+g.name+', 3XL ('+n3+' x '+money(g.x3)+')</span><span>'+money(n3*g.x3)+'</span></div>';
+    lines.forEach(function(l){
+      h+='<div><span>'+l.placement+', '+l.colors+(l.colors===1?' color':' colors')+' ('+qty+' x '+money(l.perShirt)+')</span><span>'+money(l.perShirt*qty)+'</span></div>';
+    });
+    h+='<div><span>Screen fees ('+totalColors+(totalColors===1?' screen':' screens')+' x $'+SCREEN_FEE+')</span><span>'+money(screens)+'</span></div>';
+    $("break").innerHTML=h;
+
+    last={qty:qty,style:g.name,g:g,nBase:nBase,n2:n2,n3:n3,garmentTotal:garmentTotal,lines:lines,screens:screens,totalColors:totalColors,perShirt:perShirt,total:total};
+  }
+
+  $("qty").addEventListener("input",calc);
+  $("style").addEventListener("change",calc);
+  $("n2").addEventListener("input",calc);
+  $("n3").addEventListener("input",calc);
+
+  // ====== SEND QUOTE ======
+  function quoteText(name,email,notes){
+    var t="BALLPARK QUOTE REQUEST\n\n";
+    t+="Customer: "+name+"\nEmail: "+email+"\n\n";
+    t+="Shirt Style: "+last.style+"\nQuantity: "+last.qty+"\n\nPrint Locations:\n";
+    last.lines.forEach(function(l){t+="  - "+l.placement+": "+l.colors+(l.colors===1?" color":" colors")+"\n"});
+    t+="\nSizes:\n";
+    if(last.nBase>0) t+="  - S-XL: "+last.nBase+" x "+money(last.g.price)+"\n";
+    if(last.n2>0) t+="  - 2XL: "+last.n2+" x "+money(last.g.x2)+"\n";
+    if(last.n3>0) t+="  - 3XL: "+last.n3+" x "+money(last.g.x3)+"\n";
+    t+="Garments subtotal: "+money(last.garmentTotal)+"\n";
+    t+="Printing: "+money(last.lines.reduce(function(a,l){return a+l.perShirt},0))+" each\n";
+    t+="Screen fees: "+last.totalColors+" x $"+SCREEN_FEE+" = "+money(last.screens)+"\n";
+    t+="\nEstimated per shirt: "+money(last.total/last.qty)+" (screens included)\n";
+    t+="ESTIMATED TOTAL: "+money(last.total)+"\n";
+    if(notes) t+="\nNotes: "+notes+"\n";
+    t+="\nARTWORK: The customer was prompted to email their artwork files separately. If none arrives, reply to the customer and ask for them.\n";
+    t+="\n(Ballpark quote from website calculator. Final price to be confirmed by Joe.)";
+    return t;
+  }
+
+  function show(cls,text,html){var m=$("msg");m.className="msg "+cls;if(html){m.innerHTML=html}else{m.textContent=text}}
+
+  function artworkLink(name){
+    var subj="Artwork for my quote - "+name+" - "+last.qty+" x "+last.style;
+    var body="Hi Joe,\n\nMy artwork files are attached for my quote request ("+last.qty+" x "+last.style+").\n\nThanks,\n"+name;
+    return "mailto:"+QUOTE_EMAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body);
+  }
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+  $("sendBtn").onclick=function(){
+    if($("hp").value) return; // spam trap
+    var name=$("cName").value.trim(), email=$("cEmail").value.trim(), notes=$("cNotes").value.trim();
+    if(!name){show("err","Please enter your name.");return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show("err","Please enter a valid email address.");return}
+    calc();
+    var text=quoteText(name,email,notes);
+    var btn=$("sendBtn"); btn.disabled=true; btn.textContent="Sending...";
+
+    fetch("https://formsubmit.co/ajax/"+QUOTE_EMAIL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({
+        _subject:"Ballpark Quote Request - "+name+" - "+last.qty+" x "+last.style,
+        _template:"box",
+        _captcha:"false",
+        name:name,
+        email:email,
+        quote:text
+      })
+    }).then(function(r){return r.json()}).then(function(res){
+      if(res && (res.success===true||res.success==="true")){
+        show("ok","",
+          "Thanks, "+esc(name)+"! Your ballpark quote was sent. Joe will confirm the final price with you.<br><br>"+
+          "<strong>Next step:</strong> please <a href=\""+artworkLink(name)+"\" target=\"_top\">click here to email your artwork files to Joe</a> "+
+          "(your email app will open so you can attach them).");
+      } else { throw new Error("fail"); }
+    }).catch(function(){
+      // Fallback: open the customer's email app with the quote filled in
+      var url="mailto:"+QUOTE_EMAIL+"?subject="+encodeURIComponent("Ballpark Quote Request - "+last.qty+" x "+last.style)+"&body="+encodeURIComponent("*** PLEASE ATTACH YOUR ARTWORK FILES TO THIS EMAIL BEFORE SENDING ***\n\n"+text);
+      show("err","We couldn't send it automatically, so we're opening your email app. Just press send.");
+      try{window.top.location.href=url}catch(e){window.location.href=url}
+    }).then(function(){btn.disabled=false;btn.textContent="Email Me This Quote"});
+  };
+
+  renderLocs();
+  calc();
+})();
+</script>
+</body>
+</html>
