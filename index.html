@@ -3,63 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Screen Printing Price Calculator</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<title>Shirt Price Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+  /* Heading font: upload your licensed Hype 0900 Bold web font file (hype-0900-bold.woff2)
+     to the same GitHub folder as this page. Until then, the fallback fonts are used. */
+  @font-face{
+    font-family:'Hype 0900 Bold';
+    src:url('hype-0900-bold.woff2') format('woff2'),
+        url('hype-0900-bold.woff') format('woff');
+    font-weight:700; font-style:normal; font-display:swap;
+  }
   :root{
-    --ink:#1b1b1b; --muted:#6b6b6b; --line:#e2e2e6; --bg:#ffffff;
-    --panel:#f6f6f7; --accent:#e8590c; --accent-dark:#c24a09;
+    color-scheme:dark;
+    --ink:#1b1b1b;           /* dark text, used on top of the yellow */
+    --text:#ffffff;          /* body text */
+    --muted:#b8b8b8; --line:#3a3a3a; --bg:#000000;
+    --panel:#121212; --field:#1e1e1e;
+    --accent:#FFC705;        /* brand yellow */
+    --accent-hover:#e6b300;  /* button hover */
+    --link:#FFC705;          /* gold for text links */
+    --on-accent:#1b1b1b;     /* text color on yellow buttons */
+    --head:'Hype 0900 Bold','Archivo Narrow','Arial Narrow',Impact,sans-serif;
+    --body:'Heebo',Arial,sans-serif;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Roboto',Arial,sans-serif}
-  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 32px}
-  h1{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:40px;letter-spacing:1px;margin:0 0 4px}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--body)}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 32px}
+  h1{color:var(--accent);font-family:var(--head);font-weight:700;font-size:40px;letter-spacing:1px;margin:0 0 4px}
   .sub{color:var(--muted);margin:0 0 20px;font-size:15px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
   label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+  .card > label,.qty-head label{color:var(--accent)}
   select,input[type=text],input[type=email],input[type=number],textarea{
-    width:100%;padding:11px 12px;font-size:16px;font-family:inherit;border:1px solid #c9c9cf;
-    border-radius:6px;background:#fff;color:var(--ink)}
+    width:100%;padding:11px 12px;font-size:16px;font-family:inherit;border:1px solid #555;
+    border-radius:6px;background:var(--field);color:var(--text)}
+  ::placeholder{color:#888}
   textarea{resize:vertical;min-height:70px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .col>:last-child{margin-bottom:0}
+  @media(max-width:760px){.cols{grid-template-columns:1fr;gap:0}.col>:last-child{margin-bottom:16px}}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:560px){.row{grid-template-columns:1fr}}
   .qty-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
-  .qty-val{font-family:'Bebas Neue',Impact,sans-serif;font-size:44px;line-height:1;color:var(--accent)}
+  .qty-val{font-family:var(--head);font-weight:700;font-size:44px;line-height:1;color:var(--ink);background:var(--accent);padding:4px 12px;border-radius:6px}
   input[type=range]{width:100%;accent-color:var(--accent);height:34px;margin:0}
   .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
   .loc{display:grid;grid-template-columns:1.6fr 1fr auto;gap:10px;align-items:end;margin-bottom:12px}
   @media(max-width:560px){.loc{grid-template-columns:1fr 1fr auto}.loc .pl{grid-column:1/-1}}
   .loc label{font-weight:500;font-size:12px;color:var(--muted)}
-  .rm{background:none;border:1px solid #c9c9cf;border-radius:6px;height:44px;width:44px;font-size:20px;cursor:pointer;color:var(--muted)}
-  .rm:hover{border-color:var(--accent);color:var(--accent)}
-  .link-btn{background:none;border:none;color:var(--accent-dark);font-weight:700;font-size:15px;cursor:pointer;padding:4px 0;font-family:inherit}
+  .rm{background:none;border:1px solid #555;border-radius:6px;height:44px;width:44px;font-size:20px;cursor:pointer;color:var(--muted)}
+  .rm:hover{border-color:var(--accent);color:var(--link)}
+  .link-btn{background:none;border:none;color:var(--link);font-weight:700;font-size:15px;cursor:pointer;padding:4px 0;font-family:inherit}
   .link-btn:hover{text-decoration:underline}
-  .result{background:var(--ink);color:#fff;border-radius:10px;padding:20px;margin-bottom:16px}
+  .result{background:#1b1b1b;border:1px solid var(--accent);color:#fff;border-radius:10px;padding:20px;margin-bottom:16px}
   .total-label{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#bbb}
-  .total{font-family:'Bebas Neue',Impact,sans-serif;font-size:60px;line-height:1.05;color:#fff}
-  .each{font-size:17px;color:#ffd8b8;margin-bottom:12px}
+  .total{font-family:var(--head);font-weight:700;font-size:60px;line-height:1.05;color:var(--accent)}
+  .each{font-size:17px;color:#fff;margin-bottom:12px}
   .break{border-top:1px solid #444;padding-top:10px;font-size:14px}
   .break div{display:flex;justify-content:space-between;padding:3px 0;color:#ddd}
-  .ballpark{background:#fff4e8;border-left:4px solid var(--accent);padding:12px 14px;border-radius:4px;font-size:14px;margin-bottom:16px}
-  button.primary{width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:15px;font-size:18px;
-    font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:1px;cursor:pointer}
-  button.primary:hover{background:var(--accent-dark)}
+  .ballpark{background:#2a2300;color:var(--text);border-left:4px solid var(--accent);padding:12px 14px;border-radius:4px;font-size:14px;margin-bottom:16px}
+  button.primary{width:100%;background:var(--accent);color:var(--on-accent);font-weight:700;border:none;border-radius:8px;padding:15px;font-size:18px;
+    font-family:var(--head);letter-spacing:1px;cursor:pointer}
+  button.primary:hover{background:var(--accent-hover)}
   button.primary:disabled{opacity:.6;cursor:default}
   .field{margin-bottom:12px}
   .msg{margin-top:12px;font-size:15px;padding:10px 12px;border-radius:6px;display:none}
-  .msg.ok{display:block;background:#e6f6ea;color:#17603a}
-  .msg.err{display:block;background:#fdeaea;color:#9b1c1c}
+  .msg.ok{display:block;background:#0f2d1b;color:#8ee6ac}
+  .msg.err{display:block;background:#3a1212;color:#ffa3a3}
   .fine{font-size:12px;color:var(--muted);margin-top:10px}
   .hp{position:absolute;left:-9999px;opacity:0}
-  .art{background:#eef4ff;border-left:4px solid #3b6fd8;padding:10px 12px;border-radius:4px;font-size:14px;margin-bottom:12px}
+  .art{background:#1a1a1a;color:var(--text);border-left:4px solid #5b8def;padding:10px 12px;border-radius:4px;font-size:14px;margin-bottom:12px}
   .msg a{color:inherit;font-weight:700}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Screen Print Price Calculator</h1>
+  <h1>Shirt Price Calculator</h1>
   <p class="sub">Dial in your order for an instant ballpark price.</p>
 
+  <div class="cols">
+  <div class="col">
   <div class="card">
     <label for="style">Shirt Style</label>
     <select id="style"></select>
@@ -90,7 +114,9 @@
     <button type="button" class="link-btn" id="addLoc">+ Add another print location</button>
     <div class="fine">Up to 6 ink colors per location. Screen fee is $20 per color, per location.</div>
   </div>
+  </div>
 
+  <div class="col">
   <div class="result">
     <div class="total-label">Estimated Total</div>
     <div class="total" id="total">$0.00</div>
@@ -113,6 +139,8 @@
     <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button type="button" class="primary" id="sendBtn">Email Me This Quote</button>
     <div class="msg" id="msg"></div>
+  </div>
+  </div>
   </div>
 </div>
 
