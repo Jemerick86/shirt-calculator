@@ -222,7 +222,7 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 .sides button+button{border-left:2px solid var(--ink)}
 .sides button[aria-pressed=true]{background:var(--ink);color:var(--or)}
 .gname{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:15px;color:var(--ink)}
-#stage{position:relative;width:100%;max-width:640px;aspect-ratio:500/560;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+#stage{position:relative;width:100%;max-width:560px;aspect-ratio:500/625;background:#fff;border:2px solid var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;display:block}
 #stage .it{cursor:move}
 .warn{position:relative;font-size:14px;background:#fff;border:2px solid var(--ink);padding:8px 12px;max-width:640px;display:none}
 .warn.on{display:block}
@@ -236,7 +236,7 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
     </div>
     <span class="gname" id="gName"></span>
   </div>
-  <svg id="stage" viewBox="0 0 500 560" aria-label="Shirt design preview" role="img">
+  <svg id="stage" viewBox="0 0 500 625" aria-label="Shirt design preview" role="img">
     <defs>
       <linearGradient id="shade" x1="0" x2="1" y1="0" y2="0">
         <stop offset="0" stop-color="#000" stop-opacity=".22"/>
@@ -261,7 +261,7 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
     <g id="sel"></g>
   </svg>
   <p class="warn" id="warn"></p>
-  <p class="legend">Starts with a sample design, so change anything. Dashed box is the print area. Drag to move, use the corner handle to resize and the top handle to rotate. Arrow keys nudge.</p>
+  <p class="legend">Starts with a sample design, so change anything. Dashed box is the print area. Shirt photos courtesy of S&amp;S Activewear. Drag to move, use the corner handle to resize and the top handle to rotate. Arrow keys nudge.</p>
 </section>
 
 <style>
@@ -345,7 +345,7 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 <script>
 {
 /* ===== DATA (shirts and pricing match the shirt cost calculator) ===== */
-const QUOTE_EMAIL="joe@designdogtees.com", SCREEN_FEE=20, PPI=13; // ~13 shirt units per inch
+const QUOTE_EMAIL="joe@designdogtees.com", SCREEN_FEE=20, PPI=14; // ~14 shirt units per inch on the photos
 const PRINT=[
   {min:1,max:11,p:[7.41,9.66,11.91,12.54,13.35,13.80]},
   {min:12,max:23,p:[5.70,6.87,8.22,8.40,9.66,11.91]},
@@ -357,14 +357,17 @@ const PRINT=[
   {min:289,max:480,p:[2.82,3.54,4.26,4.98,5.25,5.61]},
   {min:481,max:743,p:[2.55,3.27,3.72,4.17,4.44,4.80]},
   {min:744,max:Infinity,p:[2.37,3.09,3.54,3.72,3.90,4.26]}];
-const C=(n,h)=>({n,h});
+const C=(n,h,ss)=>({n,h,ss});
 const GARMENTS=[
- {id:"boxy",name:"Basic Boxy Fit Tee",model:"Gildan 5000",shape:"tee",price:2.82,x2:4.66,x3:5.52,colors:[C("Black","#1d1d1f"),C("White","#ffffff"),C("Sport Grey","#a7a9ac"),C("Charcoal","#4a4a4d"),C("Navy","#1f2a44"),C("Royal","#1f4fa3"),C("Red","#c0242c"),C("Maroon","#5c1a28"),C("Forest Green","#1f3d2b"),C("Orange","#e9661c"),C("Gold","#f0a81c"),C("Sand","#d8c7a5")]},
- {id:"light",name:"Premium Lightweight Tee",model:"Bella+Canvas 3001C",shape:"tee",price:4.62,x2:6.25,x3:7.27,colors:[C("Black","#1b1b1c"),C("White","#ffffff"),C("Athletic Heather","#b4b4b2"),C("Dark Grey Heather","#4b4b4d"),C("Navy","#202b45"),C("True Royal","#2357b5"),C("Red","#c42232"),C("Kelly","#1f8a4c"),C("Maroon","#5b1d2c"),C("Heather Mauve","#b98a8c"),C("Soft Pink","#f3c9cf"),C("Mustard","#d9a12b")]},
- {id:"vintage",name:"Premium Vintage Wash Tee",model:"Comfort Colors 1717",shape:"tee",price:6.82,x2:8.45,x3:10.29,colors:[C("Pepper","#545354"),C("Black","#2a2a2b"),C("White","#fbfaf6"),C("Ivory","#f1ead7"),C("Granite","#8f9092"),C("Blue Jean","#5d7590"),C("Crimson","#9c3a45"),C("Moss","#66714f"),C("Watermelon","#d9606a"),C("Mustard","#d9a33f"),C("Chalky Mint","#a9d8c8"),C("Yam","#c8682f")]},
- {id:"dri",name:"Basic Dri Fit Tee",model:"Team 365 TT11",shape:"tee",price:4.27,x2:5.30,x3:7.36,colors:[C("Black","#1c1c1e"),C("White","#ffffff"),C("Sport Graphite","#5b5c60"),C("Sport Silver","#b9bbbf"),C("Sport Dark Navy","#1c2640"),C("Sport Royal","#2050b0"),C("Sport Red","#c8202e"),C("Sport Kelly","#1d8a48"),C("Sport Orange","#ef6a1f"),C("Sport Athletic Gold","#f2b31d")]},
- {id:"long",name:"Classic Long Sleeve Tee",model:"Gildan 5400",shape:"long",price:4.48,x2:5.43,x3:7.49,colors:[C("Black","#1d1d1f"),C("White","#ffffff"),C("Sport Grey","#a7a9ac"),C("Charcoal","#4a4a4d"),C("Navy","#1f2a44"),C("Royal","#1f4fa3"),C("Red","#c0242c"),C("Maroon","#5c1a28"),C("Forest Green","#1f3d2b")]},
- {id:"hoody",name:"Classic Pullover Hoody",model:"Gildan G185",shape:"hood",price:13.14,x2:16.20,x3:18.99,colors:[C("Black","#1d1d1f"),C("White","#ffffff"),C("Sport Grey","#a7a9ac"),C("Dark Heather","#4d4f53"),C("Navy","#1f2a44"),C("Royal","#1f4fa3"),C("Red","#c0242c"),C("Maroon","#5c1a28"),C("Forest Green","#1f3d2b"),C("Sand","#d8c7a5")]}];
+ {id:"boxy",name:"Basic Boxy Fit Tee",model:"Gildan 5000",shape:"tee",price:2.82,x2:4.66,x3:5.52,box:{front:[48,108,952,1140],back:[48,92,952,1152]},colors:[C("Black","#1d1d1f",16787),C("White","#ffffff",16813),C("Sport Grey","#a7a9ac",16810),C("Charcoal","#4a4a4d",16790),C("Navy","#1f2a44",16803),C("Royal","#1f4fa3",16806),C("Red","#c0242c",27239),C("Maroon","#5c1a28",27238),C("Forest Green","#1f3d2b",16793),C("Orange","#e9661c",16804),C("Gold","#f0a81c",30026),C("Sand","#d8c7a5",16807)]},
+ {id:"light",name:"Premium Lightweight Tee",model:"Bella+Canvas 3001C",shape:"tee",price:4.62,x2:6.25,x3:7.27,box:{front:[48,92,948,1128],back:[52,88,948,1132]},colors:[C("Black","#1b1b1c",30657),C("White","#ffffff",30671),C("Solid Athletic Grey","#b4b4b2",91629),C("Dark Grey","#4b4b4d",43541),C("Navy","#202b45",30666),C("True Royal","#2357b5",30670),C("Red","#c42232",32568),C("Kelly","#1f8a4c",30663),C("Maroon","#5b1d2c",30673),C("Mauve","#b98a8c",66024),C("Soft Pink","#f3c9cf",32567),C("Mustard","#d9a12b",45722)]},
+ {id:"vintage",name:"Premium Vintage Wash Tee",model:"Comfort Colors 1717",shape:"tee",price:6.82,x2:8.45,x3:10.29,box:{front:[48,124,952,1124],back:[48,96,952,1148]},colors:[C("Pepper","#545354",31074),C("Black","#2a2a2b",34669),C("White","#fbfaf6",34670),C("Ivory","#f1ead7",47202),C("Granite","#8f9092",47199),C("Blue Jean","#5d7590",31060),C("Crimson","#9c3a45",31065),C("Moss","#66714f",47210),C("Watermelon","#d9606a",32899),C("Mustard","#d9a33f",31073),C("Chalky Mint","#a9d8c8",47190),C("Yam","#c8682f",31077)]},
+ {id:"dri",name:"Basic Dri Fit Tee",model:"Team 365 TT11",shape:"tee",pa:"wide",price:4.27,x2:5.30,x3:7.36,box:{front:[48,188,952,1060],back:[48,192,952,1052]},colors:[C("Black","#1c1c1e",121661),C("White","#ffffff",121685),C("Sport Graphite","#5b5c60",121674),C("Sport Silver","#b9bbbf",121683),C("Sport Dark Navy","#1c2640",121672),C("Sport Royal","#2050b0",121681),C("Sport Red","#c8202e",121680),C("Sport Kelly","#1d8a48",121675),C("Sport Orange","#ef6a1f",121678),C("Sport Athletic Gold","#f2b31d",121666)]},
+ {id:"long",name:"Classic Long Sleeve Tee",model:"Gildan 5400",shape:"long",price:4.48,x2:5.43,x3:7.49,box:{front:[44,76,952,1168],back:[44,68,952,1180]},colors:[C("Black","#1d1d1f",17503),C("White","#ffffff",17508),C("Sport Grey","#a7a9ac",17507),C("Charcoal","#4a4a4d",87904),C("Navy","#1f2a44",17505),C("Royal","#1f4fa3",17506),C("Red","#c0242c",27345),C("Maroon","#5c1a28",52341),C("Forest","#1f3d2b",17504)]},
+ {id:"hoody",name:"Classic Pullover Hoody",model:"Gildan G185",shape:"hood",price:13.14,x2:16.20,x3:18.99,box:{front:[44,76,952,1168],back:[68,56,928,1188]},colors:[C("Black","#1d1d1f",19728),C("White","#ffffff",19750),C("Sport Grey","#a7a9ac",19747),C("Dark Heather","#4d4f53",30711),C("Navy","#1f2a44",19741),C("Royal","#1f4fa3",30069),C("Red","#c0242c",27674),C("Maroon","#5c1a28",30067),C("Forest","#1f3d2b",30060),C("Sand","#d8c7a5",19746)]}];
+// Print areas as fractions of the shirt in each S&S photo: [top, width, height], centered
+const PA={tee:{front:[.20,.40,.50],back:[.15,.42,.56]},wide:{front:[.24,.36,.48],back:[.20,.38,.52]},long:{front:[.17,.32,.44],back:[.13,.34,.48]},hood:{front:[.27,.35,.28],back:[.23,.36,.42]}};
+const IMG=(id,side)=>`https://cdn.ssactivewear.com/Images/Color/${id}_${side==="front"?"f":"b"}_fl.jpg`;
 const INKS=[C("Black","#111111"),C("White","#ffffff"),C("Dog Orange","#EB940E"),C("Gold","#f2c12e"),C("Red","#d0202e"),C("Royal","#1f4fb8"),C("Navy","#1b2a4a"),C("Kelly Green","#16924a"),C("Purple","#5b2d8e"),C("Pink","#ef7fb0"),C("Grey","#9a9a9a"),C("Brown","#6b4429"),C("Teal","#119a9a"),C("Cream","#efe6cf")];
 const FONTS=[["Anton","400"],["Bebas Neue","400"],["Oswald","700"],["Archivo Black","400"],["Russo One","400"],["Black Ops One","400"],["Bangers","400"],["Permanent Marker","400"],["Rye","400"],["Shrikhand","400"],["Lobster","400"],["Pacifico","400"],["Roboto Slab","700"],["Playfair Display","700"],["Courier Prime","700"],["Heebo","700"]];
 const SIZES=[["S","b"],["M","b"],["L","b"],["XL","b"],["2XL","x2"],["3XL","x3"]];
@@ -408,14 +411,35 @@ const money=n=>"$"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
 let uid=1; const nid=()=>"i"+(Date.now().toString(36))+(uid++);
 const SAMPLE=()=>({garment:"boxy",color:"#1d1d1f",side:"front",qty:{S:0,M:6,L:6,XL:0,"2XL":0,"3XL":0},
  items:{front:[
-  {id:nid(),type:"text",text:"DESIGN DOG",font:"Anton",fill:"#EB940E",stroke:"#ffffff",sw:0,out:false,curve:38,x:250,y:182,s:.85,r:0},
-  {id:nid(),type:"art",art:3,fill:"#EB940E",x:250,y:246,s:.5,r:0},
-  {id:nid(),type:"text",text:"AUSTIN, TX",font:"Oswald",fill:"#ffffff",stroke:"#ffffff",sw:0,out:false,curve:0,x:250,y:300,s:.7,r:0}],
+  {id:nid(),type:"text",text:"DESIGN DOG",font:"Anton",fill:"#EB940E",stroke:"#ffffff",sw:0,out:false,curve:38,x:250,y:206,s:.7,r:0},
+  {id:nid(),type:"art",art:3,fill:"#EB940E",x:250,y:266,s:.5,r:0},
+  {id:nid(),type:"text",text:"AUSTIN, TX",font:"Oswald",fill:"#ffffff",stroke:"#ffffff",sw:0,out:false,curve:0,x:250,y:320,s:.7,r:0}],
   back:[]}});
 let S; const imgCache={};
 let sel=null, hist=[], fut=[];
 const G=()=>GARMENTS.find(g=>g.id===S.garment);
-const SH=()=>SHAPES[G().shape][S.side];
+const PHOTOOK={}, TINT={};
+function colorObj(g=G()){return S.custom?null:g.colors.find(c=>c.h===S.color)}
+function photoArea(g,side){const b=g.box[side],bw=b[2]-b[0],bh=b[3]-b[1],[t,w,h]=PA[g.pa||g.shape][side];return {x:(500-w*bw/2)/2,y:(b[1]+t*bh)/2,w:w*bw/2,h:h*bh/2}}
+function shirtSrc(side,g=G()){const c=colorObj(g);if(c&&c.ss)return IMG(c.ss,side);const key=g.id+"|"+side+"|"+S.color;if(TINT[key])return TINT[key];makeTint(g,side,S.color);const w=g.colors.find(x=>/^white$/i.test(x.n));return w?IMG(w.ss,side):null}
+function shapeFor(side,g=G()){const src=shirtSrc(side,g);
+ if(src&&PHOTOOK[src]!==false){const a=photoArea(g,side);return {photo:true,src,area:a,chest:side==="front"?{x:a.x+a.w*.6,y:a.y+6,w:a.w*.34,h:a.w*.34}:null}}
+ const sh=SHAPES[g.shape][side],off=o=>o&&({...o,y:o.y+32});return {...sh,photo:false,area:off(sh.area),chest:off(sh.chest)}}
+const SH=()=>shapeFor(S.side);
+/* Tinted preview for custom colors: recolor the white S&S photo, keeping its folds and shading */
+const tintBusy={};
+function makeTint(g,side,hex){const key=g.id+"|"+side+"|"+hex;if(!tintBusy[key])tintBusy[key]=tintWork(g,side,hex,key);return tintBusy[key]}
+async function tintWork(g,side,hex,key){
+ const w=g.colors.find(x=>/^white$/i.test(x.n));if(!w)return;const im=await getImg(IMG(w.ss,side));if(!im){PHOTOOK[IMG(w.ss,side)]=false;return}
+ const W=im.naturalWidth,H=im.naturalHeight,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
+ let d;try{d=x.getImageData(0,0,W,H)}catch(e){return}const a=d.data,bg=new Uint8Array(W*H),st=[];
+ const near=i=>{const k=i*4;return a[k]>=246&&a[k+1]>=246&&a[k+2]>=246};
+ for(let X=0;X<W;X++){st.push(X,(H-1)*W+X)}for(let Y=0;Y<H;Y++){st.push(Y*W,Y*W+W-1)}
+ while(st.length){const i=st.pop();if(bg[i]||!near(i))continue;bg[i]=1;const X=i%W;if(X>0)st.push(i-1);if(X<W-1)st.push(i+1);if(i>=W)st.push(i-W);if(i<W*(H-1))st.push(i+W)}
+ const n=parseInt(hex.slice(1),16),R=n>>16&255,Gc=n>>8&255,B=n&255;
+ for(let i=0;i<W*H;i++){if(bg[i])continue;const k=i*4,l=(a[k]+a[k+1]+a[k+2])/3,f=l/236;
+  if(f<=1){a[k]=R*f;a[k+1]=Gc*f;a[k+2]=B*f}else{const t=Math.min(1,(f-1)*3)*.35;a[k]=R+(255-R)*t;a[k+1]=Gc+(255-Gc)*t;a[k+2]=B+(255-B)*t}}
+ x.putImageData(d,0,0);TINT[key]=cv.toDataURL("image/jpeg",.9);if(G().id===g.id&&S.color===hex)renderShirt()}
 const items=()=>S.items[S.side];
 const findItem=id=>items().find(i=>i.id===id);
 
@@ -426,7 +450,7 @@ let lastSaved="";
 function undo(){if(!hist.length)return;fut.push(snap());S=JSON.parse(hist.pop());lastSaved=snap();sel=null;persist();renderAll()}
 function redo(){if(!fut.length)return;hist.push(snap());S=JSON.parse(fut.pop());lastSaved=snap();sel=null;persist();renderAll()}
 function btns(){$("undo").disabled=!hist.length;$("redo").disabled=!fut.length}
-function persist(){try{localStorage.setItem("ddt-designer",snap())}catch(e){}}
+function persist(){try{localStorage.setItem("ddt-designer-v2",snap())}catch(e){}}
 
 /* ===== TEXT METRICS ===== */
 const mctx=document.createElement("canvas").getContext("2d");
@@ -443,19 +467,24 @@ const svg=$("stage");
 function lum(h){const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)/255}
 function renderShirt(){
  const sh=SH(),col=S.color,light=lum(col)>.6;
+ if(sh.photo){
+  $("shirt").innerHTML=`<image href="${esc(sh.src)}" x="0" y="0" width="500" height="625" preserveAspectRatio="xMidYMid meet"/>`;
+  if(PHOTOOK[sh.src]===undefined){const t=new Image();t.onload=()=>{PHOTOOK[sh.src]=true};t.onerror=()=>{PHOTOOK[sh.src]=false;renderShirt();renderItems()};t.src=sh.src}
+ }else{
  const line=light?"rgba(0,0,0,.28)":"rgba(0,0,0,.45)", hi=light?"rgba(0,0,0,.10)":"rgba(255,255,255,.10)";
- let h=`<path d="${sh.body}" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width="1.5" stroke-linejoin="round"/>`;
+ let h=`<g transform="translate(0 32)"><path d="${sh.body}" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width="1.5" stroke-linejoin="round"/>`;
  h+=`<path d="${sh.body}" fill="url(#shade)"/><path d="${sh.body}" fill="url(#shadeV)"/>`;
  sh.parts.forEach(p=>{h+=`<path d="${p.d}" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>`;h+=p.dark?`<path d="${p.d}" fill="#000" opacity="${p.dark}"/>`:`<path d="${p.d}" fill="url(#shadeV)"/>`});
  sh.lines.forEach(d=>{h+=`<path d="${d}" fill="none" stroke="${line}" stroke-width="1.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${hi}" stroke-width="1" transform="translate(0 1.5)"/>`});
  (sh.strings||[]).forEach(d=>{h+=`<path d="${d}" stroke="${light?"#9b9b9b":"#e9e6df"}" stroke-width="4" stroke-linecap="round"/>`});
- $("shirt").innerHTML=h;
+ $("shirt").innerHTML=h+"</g>";
+ }
  const a=sh.area,ar=$("area"),pr=$("paRect");
  [ar,pr].forEach(r=>{r.setAttribute("x",a.x);r.setAttribute("y",a.y);r.setAttribute("width",a.w);r.setAttribute("height",a.h)});
  ar.setAttribute("stroke",light?"rgba(0,0,0,.45)":"rgba(255,255,255,.55)");
  const cb=$("chestBox");
  if(sh.chest&&sel&&dragMode){cb.setAttribute("x",sh.chest.x);cb.setAttribute("y",sh.chest.y);cb.setAttribute("width",sh.chest.w);cb.setAttribute("height",sh.chest.h);cb.setAttribute("stroke",light?"rgba(0,0,0,.35)":"rgba(255,255,255,.4)");cb.style.display=""}else cb.style.display="none";
- $("gName").textContent=G().name+" · "+G().model;
+ $("gName").textContent=G().name+" · "+G().model+(S.custom?" · custom color preview":"");
 }
 
 /* ===== RENDER: items ===== */
@@ -505,9 +534,10 @@ function checkWarn(){
 const shirtIcon=(shape,col)=>{const sh=SHAPES[shape].front;return `<svg viewBox="20 -10 460 560" aria-hidden="true"><path d="${sh.body}" fill="${col}" stroke="#1A1613" stroke-width="10" stroke-linejoin="round"/>${sh.parts.map(p=>`<path d="${p.d}" fill="${col}" stroke="#1A1613" stroke-width="10"/>`).join("")}</svg>`};
 function renderGar(){
  $("garList").innerHTML=GARMENTS.map(g=>`<button data-g="${g.id}" aria-pressed="${g.id===S.garment}">${shirtIcon(g.shape,g.id===S.garment?"#EB940E":"#F8F4ED")}<span><b>${esc(g.name)}</b><small>${esc(g.model)}</small></span><em>${money(g.price)}</em></button>`).join("");
- const g=G();if(!g.colors.some(c=>c.h===S.color))S.color=g.colors[0].h;
- $("garColors").innerHTML=g.colors.map(c=>`<button data-c="${c.h}" aria-pressed="${c.h===S.color}" title="${esc(c.n)}" aria-label="${esc(c.n)}" style="background:${c.h}"></button>`).join("");
- $("garColorName").textContent="Color: "+(g.colors.find(c=>c.h===S.color)||{}).n;
+ const g=G();if(!S.custom&&!g.colors.some(c=>c.h===S.color))S.color=g.colors[0].h;
+ $("garColors").innerHTML=g.colors.map(c=>`<button data-c="${c.h}" aria-pressed="${!S.custom&&c.h===S.color}" title="${esc(c.n)}" aria-label="${esc(c.n)}" style="background:${c.h}"></button>`).join("")+
+  `<label title="Any other color (tinted preview)" aria-pressed="${!!S.custom}" style="width:36px;height:36px;border:2px solid var(--ink);display:inline-flex;background:${S.custom?S.color:"conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"};cursor:pointer;position:relative;${S.custom?"box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--or)":""}"><input type="color" id="garCustom" value="${S.color}" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer" aria-label="Any other color, shown as a tinted preview"></label>`;
+ $("garColorName").textContent=S.custom?"Color: custom preview. Joe will match it to the closest stock color.":"Color: "+(g.colors.find(c=>c.h===S.color)||{}).n;
 }
 function swatches(el,cur){el.innerHTML=INKS.map(c=>`<button data-ink="${c.h}" aria-pressed="${c.h.toLowerCase()===String(cur).toLowerCase()}" title="${esc(c.n)}" aria-label="${esc(c.n)}" style="background:${c.h}"></button>`).join("")+`<label title="Custom color" style="width:36px;height:36px;border:2px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);cursor:pointer;position:relative"><input type="color" data-custom value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:"#000000"}" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer" aria-label="Custom color"></label>`}
 $("fontList").innerHTML=FONTS.map(([f,w])=>`<button data-font="${esc(f)}" style="font-family:'${esc(f)}';font-weight:${w}">${esc(f)}</button>`).join("");
@@ -613,9 +643,10 @@ document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");i
 
 /* ===== PRODUCT ===== */
 $("garList").onclick=e=>{const b=e.target.closest("[data-g]");if(!b||b.dataset.g===S.garment)return;S.garment=b.dataset.g;
- const g=G(),same=g.colors.find(c=>c.n===((GARMENTS.find(x=>x.colors.some(y=>y.h===S.color))||g).colors.find(c=>c.h===S.color)||{}).n);S.color=same?same.h:g.colors[0].h;
+ const g=G(),same=S.custom?null:g.colors.find(c=>c.n===((GARMENTS.find(x=>x.colors.some(y=>y.h===S.color))||g).colors.find(c=>c.h===S.color)||{}).n);if(!S.custom)S.color=same?same.h:g.colors[0].h;
  sel=null;renderAll();commit()};
-$("garColors").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;S.color=b.dataset.c;renderGar();renderShirt();commit()};
+$("garColors").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;S.color=b.dataset.c;S.custom=false;renderGar();renderShirt();commit()};
+$("garColors").addEventListener("change",e=>{if(e.target.id!=="garCustom")return;S.color=e.target.value;S.custom=true;renderGar();renderShirt();commit()});
 
 /* ===== SIDES ===== */
 function setSide(s){if(S.side===s)return;S.side=s;sel=null;refresh();lastSaved=snap();persist()}
@@ -694,18 +725,23 @@ $("cfNo").onclick=()=>$("confirm").classList.remove("on");
 $("cfYes").onclick=()=>{S.items={front:[],back:[]};sel=null;$("confirm").classList.remove("on");refresh();commit()};
 
 /* ===== MOCKUP (canvas) ===== */
-function getImg(src){return new Promise(r=>{if(imgCache[src]&&imgCache[src].complete)return r(imgCache[src]);const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;imgCache[src]=im})}
+function getImg(src){return new Promise(r=>{if(imgCache[src]&&imgCache[src].complete)return r(imgCache[src]);const im=new Image();if(/^https?:/.test(src))im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;imgCache[src]=im})}
 async function drawSide(ctx,side,ox){
- const sh=SHAPES[G().shape][side],col=S.color,light=lum(col)>.6;
+ if(S.custom)await makeTint(G(),side,S.color);
+ const sh=shapeFor(side),col=S.color,light=lum(col)>.6;
  ctx.save();ctx.translate(ox,0);
- const body=new Path2D(sh.body);
+ let drew=false;
+ if(sh.photo){const im=await getImg(sh.src);if(im){ctx.fillStyle="#fff";ctx.fillRect(0,0,500,625);ctx.drawImage(im,0,0,500,625);drew=true}}
+ if(!drew){const d0=SHAPES[G().shape][side];ctx.save();ctx.translate(0,32);
+ const body=new Path2D(d0.body);
  ctx.fillStyle=col;ctx.fill(body);
  let gr=ctx.createLinearGradient(40,0,460,0);[[0,"rgba(0,0,0,.22)"],[.18,"rgba(0,0,0,0)"],[.5,"rgba(255,255,255,.07)"],[.82,"rgba(0,0,0,0)"],[1,"rgba(0,0,0,.22)"]].forEach(([o,c])=>gr.addColorStop(o,c));
  ctx.fillStyle=gr;ctx.fill(body);
  ctx.lineWidth=1.5;ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineJoin="round";ctx.stroke(body);
- sh.parts.forEach(p=>{const pp=new Path2D(p.d);ctx.fillStyle=col;ctx.fill(pp);ctx.stroke(pp);if(p.dark){ctx.fillStyle=`rgba(0,0,0,${p.dark})`;ctx.fill(pp)}});
- ctx.lineCap="round";sh.lines.forEach(d=>{ctx.strokeStyle=light?"rgba(0,0,0,.28)":"rgba(0,0,0,.45)";ctx.lineWidth=1.4;ctx.stroke(new Path2D(d))});
- (sh.strings||[]).forEach(d=>{ctx.strokeStyle=light?"#9b9b9b":"#e9e6df";ctx.lineWidth=4;ctx.stroke(new Path2D(d))});
+ d0.parts.forEach(p=>{const pp=new Path2D(p.d);ctx.fillStyle=col;ctx.fill(pp);ctx.stroke(pp);if(p.dark){ctx.fillStyle=`rgba(0,0,0,${p.dark})`;ctx.fill(pp)}});
+ ctx.lineCap="round";d0.lines.forEach(d=>{ctx.strokeStyle=light?"rgba(0,0,0,.28)":"rgba(0,0,0,.45)";ctx.lineWidth=1.4;ctx.stroke(new Path2D(d))});
+ (d0.strings||[]).forEach(d=>{ctx.strokeStyle=light?"#9b9b9b":"#e9e6df";ctx.lineWidth=4;ctx.stroke(new Path2D(d))});
+ ctx.restore()}
  const a=sh.area;ctx.beginPath();ctx.rect(a.x,a.y,a.w,a.h);ctx.clip();
  for(const it of S.items[side]){
   ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.r*Math.PI/180);ctx.scale(it.s,it.s);
@@ -726,12 +762,12 @@ async function drawSide(ctx,side,ox){
  ctx.restore();
 }
 async function mockup(){
- const k=2,W=1000,H=600,cv=document.createElement("canvas");cv.width=W*k;cv.height=H*k;const ctx=cv.getContext("2d");ctx.scale(k,k);
- ctx.fillStyle="#F8F4ED";ctx.fillRect(0,0,W,H);
+ const k=2,W=1000,H=680,cv=document.createElement("canvas");cv.width=W*k;cv.height=H*k;const ctx=cv.getContext("2d");ctx.scale(k,k);
+ ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
  await drawSide(ctx,"front",0);await drawSide(ctx,"back",500);
  ctx.fillStyle="#1A1613";ctx.font='700 13px "IBM Plex Mono", monospace';ctx.textAlign="center";
- ctx.fillText("FRONT",250,585);ctx.fillText("BACK",750,585);
- ctx.textAlign="left";ctx.font='700 12px "IBM Plex Mono", monospace';ctx.fillText(("DESIGN DOG TEES · "+G().model+" · "+(G().colors.find(c=>c.h===S.color)||{}).n).toUpperCase(),16,22);
+ ctx.fillText("FRONT",250,660);ctx.fillText("BACK",750,660);
+ ctx.textAlign="left";ctx.font='700 12px "IBM Plex Mono", monospace';ctx.fillText(("DESIGN DOG TEES · "+G().model+" · "+(S.custom?"custom color "+S.color:(G().colors.find(c=>c.h===S.color)||{}).n)).toUpperCase(),16,22);
  return cv;
 }
 let mockURL="",lastCv=null;
@@ -746,7 +782,7 @@ document.querySelectorAll(".dlg").forEach(d=>d.addEventListener("click",e=>{if(e
 /* ===== SEND ===== */
 function summary(name,email,notes){
  const P=price(),g=P.g;let t="SHIRT DESIGNER QUOTE REQUEST\n\nCustomer: "+name+"\nEmail: "+email+"\n\n";
- t+="Shirt: "+g.name+" ("+g.model+")\nColor: "+((g.colors.find(c=>c.h===S.color)||{}).n||S.color)+"\n\nSizes:\n";
+ t+="Shirt: "+g.name+" ("+g.model+")\nColor: "+(S.custom?"Custom preview "+S.color+" (match to closest stock color)":((g.colors.find(c=>c.h===S.color)||{}).n||S.color))+"\n\nSizes:\n";
  SIZES.forEach(([k])=>{const n=+S.qty[k]||0;if(n)t+="  "+k+": "+n+"\n"});
  t+="Total shirts: "+P.qty+"\n";
  ["front","back"].forEach(side=>{const L=S.items[side];if(!L.length)return;const c=sideColors(side);
@@ -786,7 +822,7 @@ $("send").addEventListener("submit",async e=>{
 
 /* ===== BOOT ===== */
 function start(d){
- let saved=null;try{saved=JSON.parse(localStorage.getItem("ddt-designer")||"null")}catch(e){}
+ let saved=null;try{saved=JSON.parse(localStorage.getItem("ddt-designer-v2")||"null")}catch(e){}
  S=(d&&d.S)||saved||SAMPLE();
  if(!S.items||!S.qty)S=SAMPLE();
  lastSaved=snap();
