@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A shirt design studio for a custom screen printing shop. Pick a tee, long sleeve or hoodie and a color, add text, art and uploaded images to the front and back, drag, resize and rotate them, then enter sizes for a live price and send the design for a quote. Dark, cream and orange shop styling, similar to online custom t-shirt designers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Courier+Prime:wght@700&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&family=Lobster&family=Oswald:wght@500;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@700&family=Roboto+Slab:wght@700&family=Russo+One&family=Rye&family=Shrikhand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#F8F4ED;--paper:#EAE3D6;--ink:#1A1613;--text:#2B2520;--muted:#6B6158;--line:#1A1613;--or:#EB940E;--or2:#B36A00;--field:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -51,8 +51,9 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 </header>
 
 <style>
-.studio{display:grid;grid-template-columns:320px minmax(0,1fr) 340px;gap:0;border-bottom:2px solid var(--ink)}
-@media(max-width:1100px){.studio{grid-template-columns:300px minmax(0,1fr)}.order{grid-column:1/-1;border-left:0!important;border-top:2px solid var(--ink)}}
+.studio{display:grid;grid-template-columns:340px minmax(0,1fr);gap:0;border-bottom:2px solid var(--ink)}
+.order{grid-column:1/-1}
+@media(max-width:1100px){.studio{grid-template-columns:300px minmax(0,1fr)}}
 @media(max-width:760px){.studio{grid-template-columns:minmax(0,1fr)}.tools{order:2;border-right:0!important;border-top:2px solid var(--ink)}.stagewrap{order:1}.order{order:3}}
 .tools{border-right:2px solid var(--ink);background:var(--bg);display:flex;flex-direction:column}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:2px solid var(--ink)}
@@ -76,9 +77,71 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 .sw button{width:36px;height:36px;border:2px solid var(--ink);padding:0;position:relative}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--or)}
 .swname{font-size:14px;margin:8px 0 0;color:var(--muted)}
-.fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:260px;overflow:auto;padding:2px}
-.fonts button{border:2px solid var(--ink);background:#fff;min-height:44px;font-size:19px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fonts{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:520px;overflow:auto;padding:2px}
+.fonts button{border:2px solid var(--ink);background:#fff;min-height:50px;font-size:23px;line-height:1.15;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.fonts button:hover{background:var(--paper)}
 .fonts button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.fonts small{display:block;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-style:normal}
+.fonts button[aria-pressed=true] small{color:#D3CCC4}
+.tbar{display:flex;justify-content:space-between;gap:6px;padding-bottom:12px;border-bottom:1px solid #d9d1c4;flex-wrap:wrap}
+.tb{display:flex;flex-direction:column;align-items:center;gap:5px;font:700 10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
+.tbb{display:flex}
+.tbb button{width:38px;height:38px;border:2px solid var(--ink);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;padding:0;color:var(--ink)}
+.tbb button+button{border-left:0}
+.tbb button:hover{background:var(--ink);color:var(--or)}
+.tbb button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.tbb svg{width:19px;height:19px}
+.rows{display:flex;flex-direction:column}
+.r{display:flex;align-items:center;gap:10px;min-height:50px;border:0;border-bottom:1px solid #d9d1c4;background:none;padding:4px 0;text-align:left;width:100%;color:var(--ink)}
+button.r:hover>span{color:var(--or2)}
+.r>span,.r>label{font-weight:700;font-size:15px;flex:0 0 auto;color:var(--ink)}
+.r>b{margin-left:auto;font-weight:500;color:var(--muted);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%;display:inline-flex;align-items:center;gap:6px}
+.r>i{font-style:normal;font-size:22px;line-height:1;transition:transform .15s}
+.r[aria-expanded=true]>i{transform:rotate(90deg)}
+.x{display:none;padding:12px 0 14px;border-bottom:1px solid #d9d1c4;flex-direction:column;gap:10px}
+.x.on{display:flex}
+.x .lbl{margin:4px 0 0}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.35);flex:0 0 18px}
+.seg{margin-left:auto;display:flex;border:2px solid var(--ink)}
+.seg button{width:42px;height:34px;border:0;background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.seg svg{width:18px;height:18px}
+.sl input[type=range]{flex:1 1 auto;width:auto;min-width:60px}
+.sl input[type=number]{width:62px;flex:0 0 62px;min-height:36px;padding:4px 4px;text-align:center;font-size:15px}
+.shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.shapes button{border:2px solid var(--ink);background:#fff;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+.shapes svg{width:100%;height:26px}
+.shapes button:hover{background:var(--paper)}
+.shapes button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.crumb{display:flex;align-items:center;gap:8px;min-height:44px}
+.crumb button.home{width:40px;height:40px;border:2px solid var(--ink);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.crumb button.home:hover{background:var(--ink);color:var(--or)}
+.crumb b{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:16px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cats button{border:2px solid var(--ink);background:#fff;min-height:50px;font-size:19px;line-height:1.1;padding:4px 6px}
+.cats button:hover{background:var(--ink);color:#fff}
+.cats button.all{grid-column:1/-1;font:700 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.greek{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.greek button{border:2px solid var(--ink);background:#fff;min-height:36px;font:700 17px "Noto Serif",serif;padding:0}
+.greek button:hover{background:var(--ink);color:var(--or)}
+textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:2px solid var(--ink);background:#fff;min-height:36px;padding:0 10px;font:700 12px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.aistat{font-size:14px;color:var(--muted);min-height:0}
+.aistat.err{color:#9c2a12}
+.aistat .bar{height:6px;background:var(--paper);border:1px solid var(--ink);margin-top:6px;overflow:hidden}
+.aistat .bar i{display:block;height:100%;width:30%;background:var(--or);animation:aib 1.2s linear infinite}
+@keyframes aib{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+.aires{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.aires figure{margin:0;border:2px solid var(--ink);background:#fff;display:flex;flex-direction:column}
+.aires .chk{aspect-ratio:1;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;display:flex;align-items:center;justify-content:center}
+.aires img{max-width:100%;max-height:100%;display:block}
+.aires .pal{display:flex;gap:3px;padding:6px;border-top:2px solid var(--ink)}
+.aires .pal span{width:16px;height:16px;border:1px solid var(--ink)}
+.aires button{border:0;border-top:2px solid var(--ink);background:var(--or);min-height:40px;font:700 12px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.aires button:hover{background:var(--ink);color:#fff}
 .arts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .arts button{aspect-ratio:1;border:2px solid var(--ink);background:#fff;padding:10px}
 .arts button:hover{background:var(--paper)}
@@ -108,7 +171,7 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
   <div class="tabs" role="tablist">
     <button role="tab" id="t-product" aria-selected="true" data-p="product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/></svg>Product</button>
     <button role="tab" id="t-text" aria-selected="false" data-p="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6V4h16v2M12 4v16M9 20h6"/></svg>Text</button>
-    <button role="tab" id="t-art" aria-selected="false" data-p="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.5 6 .8-4.4 4.1 1.1 6L12 16.6 6.7 19.4l1.1-6L3.4 9.3l6-.8Z"/></svg>Art</button>
+    <button role="tab" id="t-art" aria-selected="false" data-p="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3 11.8 8.2 17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></svg>AI Art</button>
     <button role="tab" id="t-upload" aria-selected="false" data-p="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>Upload</button>
     <button role="tab" id="t-layers" aria-selected="false" data-p="layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Layers</button>
   </div>
@@ -136,13 +199,27 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
       <button class="btn" data-quick="chest">Left chest</button>
       <button class="btn" data-quick="arch">Arched title</button>
     </div>
-    <p class="hint">Click any text on the shirt to change its font, color, outline and curve.</p>
+    <p class="hint">Click any text on the shirt to change its font, color, outline, shadow and shape.</p>
   </div>
 
   <div class="panel" id="p-art">
-    <h2>Add art</h2>
-    <div class="arts" id="artList"></div>
-    <p class="hint">Art goes on in your selected ink color. Resize, rotate and recolor it after.</p>
+    <h2>AI art</h2>
+    <p class="hint" style="margin-top:-8px">Describe the art you want and AI will draw it, then cut it down to screen-printable ink colors.</p>
+    <label class="lbl" for="aiPrompt" style="margin-bottom:-8px">Describe your art</label>
+    <textarea id="aiPrompt" rows="3" maxlength="300" placeholder="A snarling bulldog mascot wearing a football helmet"></textarea>
+    <div>
+      <span class="lbl">Style</span>
+      <div class="chips" id="aiStyles"></div>
+    </div>
+    <div class="two">
+      <div><label class="lbl" for="aiColors">Ink colors</label>
+      <select id="aiColors"><option value="1">1 color</option><option value="2">2 colors</option><option value="3" selected>3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select></div>
+      <label class="tog" style="align-self:end"><input type="checkbox" id="aiBg" checked> Remove background</label>
+    </div>
+    <button class="btn dark" id="aiGo" type="button">&#10022; Create art</button>
+    <div class="aistat" id="aiStat" role="status" aria-live="polite"></div>
+    <div class="aires" id="aiRes"></div>
+    <p class="hint">Screen printing uses one screen per ink color, so AI art is kept to 6 colors or fewer. Think of it as a starting point: Joe will clean it up into print-ready art for free.</p>
   </div>
 
   <div class="panel" id="p-upload">
@@ -164,51 +241,56 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 
   <div class="edit" id="edit" aria-live="polite">
     <div class="head"><h2 id="editTitle">Edit text</h2><button class="btn" id="deselect">Done</button></div>
-    <div id="edText">
-      <label class="lbl" for="edTextVal">Text</label>
-      <input type="text" id="edTextVal" maxlength="60">
+    <div id="edMain" style="display:flex;flex-direction:column;gap:14px">
+    <div class="tbar">
+      <div class="tb"><div class="tbb"><button id="cH" aria-label="Center left to right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M5 7h14v4H5zM8 13h8v4H8z"/></svg></button></div>Center</div>
+      <div class="tb"><div class="tbb"><button id="back" aria-label="Send back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4 8 4-8 4-8-4 8-4Z"/><path d="m4 12 8 4 8-4" opacity=".45"/><path d="M12 15v6m-3-3 3 3 3-3"/></svg></button><button id="fwd" aria-label="Bring forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 10 8 4-8 4-8-4 8-4Z"/><path d="M12 9V3m-3 3 3-3 3 3"/></svg></button></div>Layering</div>
+      <div class="tb"><div class="tbb"><button id="flipH" aria-label="Flip left to right" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M9 7 3 17h6zM15 7l6 10h-6z"/></svg></button><button id="flipV" aria-label="Flip upside down" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><path d="m7 9 10-6v6zM7 15l10 6v-6z"/></svg></button></div>Flip</div>
+      <div class="tb"><div class="tbb"><button id="dup" aria-label="Clone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V4H4v12h4"/></svg></button></div>Clone</div>
+      <div class="tb"><div class="tbb"><button id="del" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>Delete</div>
     </div>
-    <div id="edFont">
-      <span class="lbl">Font</span>
-      <div class="fonts" id="fontList"></div>
-    </div>
-    <div id="edColor">
-      <span class="lbl" id="edColorLbl">Ink color</span>
-      <div class="sw" id="inkColors"></div>
-    </div>
-    <div id="edOutline">
-      <label class="tog"><input type="checkbox" id="edOut"> Outline</label>
-      <div id="edOutOpts">
-        <div class="sw" id="outColors"></div>
-        <label class="lbl" for="edOutW" style="margin-top:10px">Outline thickness</label>
-        <input type="range" id="edOutW" min="1" max="8" step="0.5">
+    <div id="edText"><textarea id="edTextVal" rows="2" maxlength="160" aria-label="Your text"></textarea></div>
+    <div class="rows">
+      <div class="r" id="rAlign"><span>Align</span><div class="seg" id="edAlign" role="group" aria-label="Align">
+        <button data-al="left" aria-label="Align left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button><button data-al="center" aria-label="Align center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button><button data-al="right" aria-label="Align right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button></div></div>
+      <button class="r" id="rFont" type="button"><span>Font</span><b id="edFontName"></b><i>&#8250;</i></button>
+      <button class="r" id="rColor" type="button" data-x="xColor" aria-expanded="false"><span id="edColorLbl">Color</span><b><em class="dot" id="edColorDot"></em></b><i>&#8250;</i></button>
+      <div class="x" id="xColor"><div class="sw" id="inkColors"></div></div>
+      <button class="r" id="rOut" type="button" data-x="xOut" aria-expanded="false"><span>Outline</span><b id="edOutVal">None</b><i>&#8250;</i></button>
+      <div class="x" id="xOut">
+        <label class="tog" style="min-height:32px"><input type="checkbox" id="edOut"> Add an outline</label>
+        <div id="edOutOpts" style="display:flex;flex-direction:column;gap:10px"><div class="sw" id="outColors"></div>
+        <div class="r sl" style="border:0"><label for="edOutW">Thickness</label><input type="range" id="edOutW" min="0.5" max="8" step="0.5"></div></div>
       </div>
+      <button class="r" id="rShadow" type="button" data-x="xShadow" aria-expanded="false"><span>Shadow</span><b id="edShVal">None</b><i>&#8250;</i></button>
+      <div class="x" id="xShadow">
+        <label class="tog" style="min-height:32px"><input type="checkbox" id="edSh"> Add a shadow</label>
+        <div id="edShOpts" style="display:flex;flex-direction:column;gap:6px"><div class="sw" id="shColors"></div>
+        <div class="r sl" style="border:0"><label for="edShD">Distance</label><input type="range" id="edShD" min="1" max="14" step="0.5"></div>
+        <div class="r sl" style="border:0"><label for="edShA">Direction</label><input type="range" id="edShA" min="0" max="355" step="5"></div></div>
+        <p class="hint">A shadow prints as its own ink color.</p>
+      </div>
+      <button class="r" id="rShape" type="button" data-x="xShape" aria-expanded="false"><span>Shape</span><b id="edShapeVal">None</b><i>&#8250;</i></button>
+      <div class="x" id="xShape"><div class="shapes" id="shapeList"></div>
+        <div class="r sl" id="edAmtW" style="border:0"><label for="edAmt">Amount</label><input type="range" id="edAmt" min="5" max="100" step="1"><input type="number" id="edAmtN" min="5" max="100" step="1" aria-label="Shape amount"></div></div>
+      <div class="r sl" id="rLs"><label for="edLs">Letter Spacing</label><input type="range" id="edLs" min="-10" max="60" step="1"><input type="number" id="edLsN" min="-10" max="60" step="1" aria-label="Letter spacing"></div>
+      <div class="r sl" id="rLh"><label for="edLh">Line Spacing</label><input type="range" id="edLh" min="-50" max="100" step="1"><input type="number" id="edLhN" min="-50" max="100" step="1" aria-label="Line spacing"></div>
+      <div class="r sl"><label for="edRot">Rotate</label><input type="range" id="edRot" min="-180" max="180" step="1"><input type="number" id="edRotN" min="-180" max="180" step="1" aria-label="Rotation in degrees"></div>
+      <div class="r sl"><label for="edSize">Size</label><input type="range" id="edSize" min="0.15" max="4" step="0.01"></div>
     </div>
-    <div id="edCurve">
-      <label class="lbl" for="edCurveV">Curve</label>
-      <input type="range" id="edCurveV" min="-100" max="100" step="1">
-    </div>
+    <span class="dim" id="edDim" style="margin-top:-6px"></span>
     <div id="edImg">
       <label class="lbl" for="edImgColors">Ink colors in this image</label>
       <select id="edImgColors"><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select>
       <p class="hint" style="margin-top:6px">Screen printing uses one screen per ink color. Not sure? Pick your best guess and Joe will confirm.</p>
     </div>
-    <div>
-      <label class="lbl" for="edRot">Rotate</label>
-      <input type="range" id="edRot" min="-180" max="180" step="1">
+    <button class="btn" id="toChest">Move to left chest</button>
     </div>
-    <div>
-      <label class="lbl" for="edSize">Size</label>
-      <input type="range" id="edSize" min="0.15" max="4" step="0.01">
-      <span class="dim" id="edDim"></span>
-    </div>
-    <div class="two">
-      <button class="btn" id="cH">Center</button>
-      <button class="btn" id="toChest">Left chest</button>
-      <button class="btn" id="fwd">Bring forward</button>
-      <button class="btn" id="back">Send back</button>
-      <button class="btn" id="dup">Duplicate</button>
-      <button class="btn" id="del">Delete</button>
+    <div id="edFonts" style="display:none;flex-direction:column;gap:12px">
+      <div class="crumb"><button class="home" id="fHome" type="button" aria-label="Font categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/></svg></button><span aria-hidden="true">&#8250;</span><b id="fCat">Fonts</b><button class="btn" id="fBack" type="button" style="margin-left:auto;min-height:38px;padding:0 12px">&#8249; Back</button></div>
+      <div class="cats" id="catList"></div>
+      <div class="greek" id="greekPad" style="display:none"></div>
+      <div class="fonts" id="fontList"></div>
     </div>
   </div>
 </section>
@@ -216,17 +298,18 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 <style>
 .stagewrap{background:var(--paper);display:flex;flex-direction:column;align-items:center;padding:18px clamp(10px,2vw,24px) 22px;gap:14px;position:relative}
 .stagewrap::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#c9bfae 1px,transparent 1.4px);background-size:16px 16px;opacity:.7;pointer-events:none}
-.stagebar{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;max-width:640px}
+.stagebar{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;max-width:780px}
 .sides{display:flex;border:2px solid var(--ink)}
 .sides button{border:0;min-height:44px;padding:0 20px;background:var(--bg);font:700 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
 .sides button+button{border-left:2px solid var(--ink)}
 .sides button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+#distress[aria-pressed=true]{background:var(--ink);color:var(--or)}
 .gname{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:15px;color:var(--ink)}
-#stage{position:relative;width:100%;max-width:560px;aspect-ratio:500/625;background:#fff;border:2px solid var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+#stage{position:relative;width:min(100%,780px,calc((100vh - 150px)*.8));min-width:min(100%,420px);aspect-ratio:500/625;background:#fff;border:2px solid var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;display:block}
 #stage .it{cursor:move}
-.warn{position:relative;font-size:14px;background:#fff;border:2px solid var(--ink);padding:8px 12px;max-width:640px;display:none}
+.warn{position:relative;font-size:14px;background:#fff;border:2px solid var(--ink);padding:8px 12px;max-width:780px;display:none}
 .warn.on{display:block}
-.legend{position:relative;font-size:13px;color:var(--muted);text-align:center;max-width:640px;margin:0}
+.legend{position:relative;font-size:13px;color:var(--muted);text-align:center;max-width:780px;margin:0}
 </style>
 <section class="stagewrap" aria-label="Shirt preview">
   <div class="stagebar">
@@ -234,6 +317,7 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
       <button id="sFront" aria-pressed="true">Front</button>
       <button id="sBack" aria-pressed="false">Back</button>
     </div>
+    <button class="btn" id="distress" type="button" aria-pressed="false" title="Give the whole design a worn, vintage look"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Distress</button>
     <span class="gname" id="gName"></span>
   </div>
   <svg id="stage" viewBox="0 0 500 625" aria-label="Shirt design preview" role="img">
@@ -251,24 +335,29 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
         <stop offset="1" stop-color="#000" stop-opacity=".12"/>
       </linearGradient>
       <clipPath id="pa"><rect id="paRect"/></clipPath>
+      <mask id="dmask" maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="625"><rect width="500" height="625" fill="#fff"/><image id="dmaskImg" x="0" y="0" width="500" height="625" preserveAspectRatio="none"/></mask>
       <clipPath id="shirtClip"><path id="shirtClipPath"/></clipPath>
     </defs>
     <g id="shirt"></g>
     <rect id="area" fill="none" stroke-dasharray="6 5" stroke-width="1.5" pointer-events="none"/>
     <rect id="chestBox" fill="none" stroke-dasharray="3 4" stroke-width="1" pointer-events="none"/>
     <line id="guide" stroke="#EB940E" stroke-width="1.5" stroke-dasharray="4 3" visibility="hidden" pointer-events="none"/>
-    <g id="items" clip-path="url(#pa)"></g>
+    <g clip-path="url(#pa)"><g id="items"></g></g>
     <g id="sel"></g>
   </svg>
   <p class="warn" id="warn"></p>
-  <p class="legend">Starts with a sample design, so change anything. Dashed box is the print area. Shirt photos courtesy of S&amp;S Activewear. Drag to move, use the corner handle to resize and the top handle to rotate. Arrow keys nudge.</p>
+  <p class="legend">You start with a blank white Gildan 5000. Pick a different shirt or color under Product, then add text, art or your own image with the tabs on the left. Anything inside the dashed box can print (up to 12" × 14"). Drag to move, use the corner handle to resize and the top handle to rotate. Arrow keys nudge. Shirt photos courtesy of S&amp;S Activewear.</p>
 </section>
 
 <style>
-.order{border-left:2px solid var(--ink);background:var(--bg);padding:18px;display:flex;flex-direction:column;gap:18px}
+.order{border-top:2px solid var(--ink);background:var(--bg);padding:24px clamp(16px,3vw,40px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.order>div{display:flex;flex-direction:column;gap:16px}
+@media(max-width:1000px){.order{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.order>form{grid-column:1/-1}}
+@media(max-width:620px){.order{grid-template-columns:minmax(0,1fr)}}
 .order h2{font-size:26px}
-.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sizes label{display:flex;flex-direction:column;gap:4px;font:700 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
+.sizes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:620px){.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sizes label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font:700 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
 .sizes input{text-align:center;padding:6px}
 .est{background:var(--ink);color:#F8F4ED;padding:18px;border:2px solid var(--ink)}
 .est .lbl{color:#D3CCC4}
@@ -290,10 +379,11 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 <aside class="order" aria-label="Sizes and price">
   <div>
     <h2>Sizes &amp; price</h2>
-    <p class="hint">Enter how many of each size. Mix sizes however you need.</p>
+    <p class="hint" style="margin:0">Enter how many of each size. Mix sizes however you need.</p>
+    <div class="sizes" id="sizes"></div>
+    <div class="inks" id="inks"></div>
   </div>
-  <div class="sizes" id="sizes"></div>
-  <div class="inks" id="inks"></div>
+  <div>
   <div class="est">
     <span class="lbl">Estimated total</span>
     <div class="big" id="total">$0.00</div>
@@ -302,6 +392,7 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
   </div>
   <p class="fine">Ballpark only. Final pricing depends on artwork and garment availability, and Joe confirms the real number before anything prints.</p>
   <button class="btn" id="mock">Save mockup image</button>
+  </div>
   <form id="send" style="display:grid;gap:10px" novalidate>
     <h2 style="font-size:22px">Send it to Joe</h2>
     <label class="lbl" for="cName" style="margin:0">Your name</label>
@@ -317,6 +408,25 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
   </form>
 </aside>
 </main>
+<section class="help" aria-labelledby="helpH">
+  <div class="helpin">
+    <p class="kick">Free design help</p>
+    <h2 id="helpH">Stuck on the design? Joe will help you make it, free.</h2>
+    <p>Not sure where to start, or only have a rough idea? Joe is happy to help design your shirts at no extra charge. Just let him know: mention it in the notes when you send your design, or call or text him.</p>
+    <div class="helpbtns"><a class="btn or" href="tel:+15124198594" target="_top">Call or text 512-419-8594</a><a class="btn" href="mailto:joe@designdogtees.com?subject=Free%20design%20help" target="_top">Email joe@designdogtees.com</a></div>
+  </div>
+</section>
+<style>
+.help{background:var(--ink);color:#F8F4ED;border-top:2px solid var(--ink);padding:44px clamp(16px,4vw,48px)}
+.helpin{max-width:880px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.help .kick{font:700 13px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--or);margin:0}
+.help h2{color:#F8F4ED;font-size:clamp(30px,4.4vw,52px)}
+.help p{margin:0;font-size:18px;max-width:680px;color:#E4DDD3}
+.helpbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
+.help .btn{text-decoration:none}
+.help .btn:not(.or){background:transparent;color:#F8F4ED;border-color:#F8F4ED}
+.help .btn:not(.or):hover{background:#F8F4ED;color:var(--ink)}
+</style>
 
 <style>
 .dlg{position:fixed;inset:0;background:rgba(26,22,19,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
@@ -345,7 +455,7 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 <script>
 {
 /* ===== DATA (shirts and pricing match the shirt cost calculator) ===== */
-const QUOTE_EMAIL="joe@designdogtees.com", SCREEN_FEE=20, PPI=14; // ~14 shirt units per inch on the photos
+const QUOTE_EMAIL="joe@designdogtees.com", SCREEN_FEE=20, PPI=12.8; // drawn-shirt fallback: ~12.8 units per inch
 const PRINT=[
   {min:1,max:11,p:[7.41,9.66,11.91,12.54,13.35,13.80]},
   {min:12,max:23,p:[5.70,6.87,8.22,8.40,9.66,11.91]},
@@ -359,17 +469,55 @@ const PRINT=[
   {min:744,max:Infinity,p:[2.37,3.09,3.54,3.72,3.90,4.26]}];
 const C=(n,h,ss)=>({n,h,ss});
 const GARMENTS=[
- {id:"boxy",name:"Basic Boxy Fit Tee",model:"Gildan 5000",shape:"tee",price:2.82,x2:4.66,x3:5.52,box:{front:[48,108,952,1140],back:[48,92,952,1152]},colors:[C("Black","#1d1d1f",16787),C("White","#ffffff",16813),C("Sport Grey","#a7a9ac",16810),C("Charcoal","#4a4a4d",16790),C("Navy","#1f2a44",16803),C("Royal","#1f4fa3",16806),C("Red","#c0242c",27239),C("Maroon","#5c1a28",27238),C("Forest Green","#1f3d2b",16793),C("Orange","#e9661c",16804),C("Gold","#f0a81c",30026),C("Sand","#d8c7a5",16807)]},
- {id:"light",name:"Premium Lightweight Tee",model:"Bella+Canvas 3001C",shape:"tee",price:4.62,x2:6.25,x3:7.27,box:{front:[48,92,948,1128],back:[52,88,948,1132]},colors:[C("Black","#1b1b1c",30657),C("White","#ffffff",30671),C("Solid Athletic Grey","#b4b4b2",91629),C("Dark Grey","#4b4b4d",43541),C("Navy","#202b45",30666),C("True Royal","#2357b5",30670),C("Red","#c42232",32568),C("Kelly","#1f8a4c",30663),C("Maroon","#5b1d2c",30673),C("Mauve","#b98a8c",66024),C("Soft Pink","#f3c9cf",32567),C("Mustard","#d9a12b",45722)]},
- {id:"vintage",name:"Premium Vintage Wash Tee",model:"Comfort Colors 1717",shape:"tee",price:6.82,x2:8.45,x3:10.29,box:{front:[48,124,952,1124],back:[48,96,952,1148]},colors:[C("Pepper","#545354",31074),C("Black","#2a2a2b",34669),C("White","#fbfaf6",34670),C("Ivory","#f1ead7",47202),C("Granite","#8f9092",47199),C("Blue Jean","#5d7590",31060),C("Crimson","#9c3a45",31065),C("Moss","#66714f",47210),C("Watermelon","#d9606a",32899),C("Mustard","#d9a33f",31073),C("Chalky Mint","#a9d8c8",47190),C("Yam","#c8682f",31077)]},
- {id:"dri",name:"Basic Dri Fit Tee",model:"Team 365 TT11",shape:"tee",pa:"wide",price:4.27,x2:5.30,x3:7.36,box:{front:[48,188,952,1060],back:[48,192,952,1052]},colors:[C("Black","#1c1c1e",121661),C("White","#ffffff",121685),C("Sport Graphite","#5b5c60",121674),C("Sport Silver","#b9bbbf",121683),C("Sport Dark Navy","#1c2640",121672),C("Sport Royal","#2050b0",121681),C("Sport Red","#c8202e",121680),C("Sport Kelly","#1d8a48",121675),C("Sport Orange","#ef6a1f",121678),C("Sport Athletic Gold","#f2b31d",121666)]},
- {id:"long",name:"Classic Long Sleeve Tee",model:"Gildan 5400",shape:"long",price:4.48,x2:5.43,x3:7.49,box:{front:[44,76,952,1168],back:[44,68,952,1180]},colors:[C("Black","#1d1d1f",17503),C("White","#ffffff",17508),C("Sport Grey","#a7a9ac",17507),C("Charcoal","#4a4a4d",87904),C("Navy","#1f2a44",17505),C("Royal","#1f4fa3",17506),C("Red","#c0242c",27345),C("Maroon","#5c1a28",52341),C("Forest","#1f3d2b",17504)]},
- {id:"hoody",name:"Classic Pullover Hoody",model:"Gildan G185",shape:"hood",price:13.14,x2:16.20,x3:18.99,box:{front:[44,76,952,1168],back:[68,56,928,1188]},colors:[C("Black","#1d1d1f",19728),C("White","#ffffff",19750),C("Sport Grey","#a7a9ac",19747),C("Dark Heather","#4d4f53",30711),C("Navy","#1f2a44",19741),C("Royal","#1f4fa3",30069),C("Red","#c0242c",27674),C("Maroon","#5c1a28",30067),C("Forest","#1f3d2b",30060),C("Sand","#d8c7a5",19746)]}];
+ {id:"boxy",ppi:{front:25.8,back:23.6},name:"Basic Boxy Fit Tee",model:"Gildan 5000",shape:"tee",price:2.82,x2:4.66,x3:5.52,box:{front:[48,108,952,1140],back:[48,92,952,1152]},colors:[C("Black","#1d1d1f",16787),C("White","#ffffff",16813),C("Sport Grey","#a7a9ac",16810),C("Charcoal","#4a4a4d",16790),C("Navy","#1f2a44",16803),C("Royal","#1f4fa3",16806),C("Red","#c0242c",27239),C("Maroon","#5c1a28",27238),C("Forest Green","#1f3d2b",16793),C("Orange","#e9661c",16804),C("Gold","#f0a81c",30026),C("Sand","#d8c7a5",16807)]},
+ {id:"light",ppi:{front:23.5,back:21.75},name:"Premium Lightweight Tee",model:"Bella+Canvas 3001C",shape:"tee",price:4.62,x2:6.25,x3:7.27,box:{front:[48,92,948,1128],back:[52,88,948,1132]},colors:[C("Black","#1b1b1c",30657),C("White","#ffffff",30671),C("Solid Athletic Grey","#b4b4b2",91629),C("Dark Grey","#4b4b4d",43541),C("Navy","#202b45",30666),C("True Royal","#2357b5",30670),C("Red","#c42232",32568),C("Kelly","#1f8a4c",30663),C("Maroon","#5b1d2c",30673),C("Mauve","#b98a8c",66024),C("Soft Pink","#f3c9cf",32567),C("Mustard","#d9a12b",45722)]},
+ {id:"vintage",ppi:{front:21.95,back:21.45},name:"Premium Vintage Wash Tee",model:"Comfort Colors 1717",shape:"tee",price:6.82,x2:8.45,x3:10.29,box:{front:[48,124,952,1124],back:[48,96,952,1148]},colors:[C("Pepper","#545354",31074),C("Black","#2a2a2b",34669),C("White","#fbfaf6",34670),C("Ivory","#f1ead7",47202),C("Granite","#8f9092",47199),C("Blue Jean","#5d7590",31060),C("Crimson","#9c3a45",31065),C("Moss","#66714f",47210),C("Watermelon","#d9606a",32899),C("Mustard","#d9a33f",31073),C("Chalky Mint","#a9d8c8",47190),C("Yam","#c8682f",31077)]},
+ {id:"dri",ppi:{front:21.5,back:23.4},name:"Basic Dri Fit Tee",model:"Team 365 TT11",shape:"tee",pa:"wide",price:4.27,x2:5.30,x3:7.36,box:{front:[48,188,952,1060],back:[48,192,952,1052]},colors:[C("Black","#1c1c1e",121661),C("White","#ffffff",121685),C("Sport Graphite","#5b5c60",121674),C("Sport Silver","#b9bbbf",121683),C("Sport Dark Navy","#1c2640",121672),C("Sport Royal","#2050b0",121681),C("Sport Red","#c8202e",121680),C("Sport Kelly","#1d8a48",121675),C("Sport Orange","#ef6a1f",121678),C("Sport Athletic Gold","#f2b31d",121666)]},
+ {id:"long",ppi:{front:27.05,back:25.05},name:"Classic Long Sleeve Tee",model:"Gildan 5400",shape:"long",price:4.48,x2:5.43,x3:7.49,box:{front:[44,76,952,1168],back:[44,68,952,1180]},colors:[C("Black","#1d1d1f",17503),C("White","#ffffff",17508),C("Sport Grey","#a7a9ac",17507),C("Charcoal","#4a4a4d",87904),C("Navy","#1f2a44",17505),C("Royal","#1f4fa3",17506),C("Red","#c0242c",27345),C("Maroon","#5c1a28",52341),C("Forest","#1f3d2b",17504)]},
+ {id:"hoody",ppi:{front:23.5,back:23.7},name:"Classic Pullover Hoody",model:"Gildan G185",shape:"hood",price:13.14,x2:16.20,x3:18.99,box:{front:[44,76,952,1168],back:[68,56,928,1188]},colors:[C("Black","#1d1d1f",19728),C("White","#ffffff",19750),C("Sport Grey","#a7a9ac",19747),C("Dark Heather","#4d4f53",30711),C("Navy","#1f2a44",19741),C("Royal","#1f4fa3",30069),C("Red","#c0242c",27674),C("Maroon","#5c1a28",30067),C("Forest","#1f3d2b",30060),C("Sand","#d8c7a5",19746)]}];
 // Print areas as fractions of the shirt in each S&S photo: [top, width, height], centered
-const PA={tee:{front:[.20,.40,.50],back:[.15,.42,.56]},wide:{front:[.24,.36,.48],back:[.20,.38,.52]},long:{front:[.17,.32,.44],back:[.13,.34,.48]},hood:{front:[.27,.35,.28],back:[.23,.36,.42]}};
+const PA={tee:{front:[.20,.40,.50],back:[.15,.42,.56]},wide:{front:[.24,.36,.48],back:[.20,.38,.52]},long:{front:[.17,.32,.44],back:[.13,.34,.48]},hood:{front:[.25,.35,.28],back:[.23,.36,.42]}};
 const IMG=(id,side)=>`https://cdn.ssactivewear.com/Images/Color/${id}_${side==="front"?"f":"b"}_fl.jpg`;
 const INKS=[C("Black","#111111"),C("White","#ffffff"),C("Dog Orange","#EB940E"),C("Gold","#f2c12e"),C("Red","#d0202e"),C("Royal","#1f4fb8"),C("Navy","#1b2a4a"),C("Kelly Green","#16924a"),C("Purple","#5b2d8e"),C("Pink","#ef7fb0"),C("Grey","#9a9a9a"),C("Brown","#6b4429"),C("Teal","#119a9a"),C("Cream","#efe6cf")];
-const FONTS=[["Anton","400"],["Bebas Neue","400"],["Oswald","700"],["Archivo Black","400"],["Russo One","400"],["Black Ops One","400"],["Bangers","400"],["Permanent Marker","400"],["Rye","400"],["Shrikhand","400"],["Lobster","400"],["Pacifico","400"],["Roboto Slab","700"],["Playfair Display","700"],["Courier Prime","700"],["Heebo","700"]];
+const FONT_DEF=[
+["athletic","Graduate",400],["athletic","Jersey 10",400],["athletic","Squada One",400],["athletic","Russo One",400],["athletic","Teko",700],["athletic","Bowlby One SC",400],["athletic","Staatliches",400],
+["bold","Anton",400],["bold","Archivo Black",400],["bold","Bebas Neue",400],["bold","Alfa Slab One",400],["bold","Titan One",400],["bold","Passion One",900],["bold","Dela Gothic One",400],["bold","Bowlby One",400],
+["brush","Permanent Marker",400],["brush","Kaushan Script",400],["brush","Caveat Brush",400],["brush","Knewave",400],["brush","Sedgwick Ave Display",400],["brush","Rock Salt",400],
+["classic","Playfair Display",700],["classic","Cinzel",700],["classic","Abril Fatface",400],["classic","Libre Baskerville",700],["classic","Roboto Slab",700],["classic","Merriweather",900],["classic","Old Standard TT",700],
+["comic","Bangers",400],["comic","Luckiest Guy",400],["comic","Chewy",400],["comic","Fredoka",700],["comic","Bubblegum Sans",400],["comic","Comic Neue",700],["comic","Boogaloo",400],
+["decorative","Monoton",400],["decorative","Bungee Shade",400],["decorative","Bungee Inline",400],["decorative","Fascinate",400],["decorative","Rye",400],["decorative","Ewert",400],["decorative","Shrikhand",400],
+["gothic","UnifrakturMaguntia",400],["gothic","UnifrakturCook",700],["gothic","Pirata One",400],["gothic","Grenze Gotisch",700],["gothic","New Rocker",400],["gothic","Metal Mania",400],
+["greek","GFS Didot",400],["greek","Roboto Slab",900,0,"Roboto Slab Black"],["greek","Fira Sans Extra Condensed",800],["greek","Advent Pro",700],["greek","Commissioner",900],["greek","Noto Serif",900],
+["hand","Caveat",700],["hand","Shadows Into Light",400],["hand","Patrick Hand",400],["hand","Gochi Hand",400],["hand","Indie Flower",400],["hand","Covered By Your Grace",400],["hand","Amatic SC",700],
+["italic","Barlow Condensed",800,1],["italic","Archivo",900,1],["italic","Exo 2",800,1],["italic","Roboto Condensed",800,1],["italic","Fira Sans",900,1],["italic","Playfair Display",900,1],["italic","Saira",800,1],
+["retro","Righteous",400],["retro","Lobster",400],["retro","Pacifico",400],["retro","Bungee",400],["retro","Cherry Bomb One",400],["retro","Rubik Mono One",400],["retro","Sniglet",800],
+["scifi","Orbitron",900],["scifi","Audiowide",400],["scifi","Michroma",400],["scifi","Cinzel Decorative",900],["scifi","MedievalSharp",400],["scifi","Uncial Antiqua",400],["scifi","Metamorphous",400],
+["script","Great Vibes",400],["script","Dancing Script",700],["script","Satisfy",400],["script","Yellowtail",400],["script","Allura",400],["script","Sacramento",400],["script","Pinyon Script",400],
+["standard","Roboto",700],["standard","Montserrat",800],["standard","Oswald",700],["standard","Open Sans",800],["standard","Lato",900],["standard","Inter",800],["standard","Poppins",800],["standard","Heebo",700],["standard","Courier Prime",700],
+["stencil","Black Ops One",400],["stencil","Stardos Stencil",700],["stencil","Allerta Stencil",400],["stencil","Big Shoulders Stencil Display",900],["stencil","Saira Stencil One",400],
+["worn","Rubik Dirt",400],["worn","Rubik Distressed",400],["worn","Special Elite",400],["worn","Rubik Wet Paint",400],["worn","Rubik Spray Paint",400],["worn","Frijole",400],["worn","Creepster",400]];
+const CATS=[["athletic","Athletic"],["bold","Bold"],["brush","Brush"],["classic","Classic"],["comic","Comic"],["decorative","Decorative"],["gothic","Gothic"],["greek","Greek Fonts"],["hand","Handwritten"],["italic","Italic"],["retro","Retro"],["scifi","Sci-Fi & Fantasy"],["script","Script"],["standard","Standard"],["stencil","Stencil"],["worn","Worn"]];
+const FONTS=FONT_DEF.map(([cat,fam,w,i,id])=>({cat,fam,w,i:!!i,id:id||(i?fam+" Italic":fam)}));
+const FMAP=Object.fromEntries(FONTS.map(f=>[f.id,f]));
+const fontInfo=id=>FMAP[id]||{fam:id,w:400,i:false,id,cat:""};
+const fontSpec=(f,px)=>`${f.i?"italic ":""}${f.w} ${px}px "${f.fam}"`;
+const FL={};
+function famParams(list){const by={};list.forEach(f=>{(by[f.fam]=by[f.fam]||[]).push(f)});
+ return Object.entries(by).map(([fam,v])=>{const q="family="+fam.replace(/ /g,"+");const it=v.some(f=>f.i);
+  const t=[...new Set(v.map(f=>it?`${f.i?1:0},${f.w}`:`${f.w}`))].sort();return q+":"+(it?"ital,wght@":"wght@")+t.join(";")})}
+function cssLink(url){return new Promise(r=>{const l=document.createElement("link");l.rel="stylesheet";l.href=url;l.onload=()=>r(true);l.onerror=()=>r(false);document.head.appendChild(l)})}
+const GURL=ps=>"https://fonts.googleapis.com/css2?"+ps.join("&")+"&display=swap";
+function ensureFonts(ids){
+ const need=[...new Set(ids)].map(fontInfo).filter(f=>FMAP[f.id]&&!FL[f.id]);
+ if(need.length){const ps=famParams(need);
+  const lp=cssLink(GURL(ps)).then(ok=>ok||Promise.all(ps.map(p=>cssLink(GURL([p])))));
+  need.forEach(f=>FL[f.id]=lp.then(()=>document.fonts.load(fontSpec(f,40),f.cat==="greek"?"AaΑΒΓΔ":"AaBb12")).catch(()=>0))}
+ return Promise.all(ids.map(id=>FL[id]||0))}
+let fontRedraw=0;
+function fontsThenRender(ids){ensureFonts(ids).then(()=>{cancelAnimationFrame(fontRedraw);fontRedraw=requestAnimationFrame(()=>{renderItems();renderEdit()})})}
+const SHAPES_T=[["none","None","M6 9H54M6 21H54"],["archUp","Arch up","M6 17Q30 -3 54 17M6 27Q30 7 54 27"],["archDown","Arch down","M6 3Q30 23 54 3M6 13Q30 33 54 13"],["bridge","Bridge","M6 11Q30 -3 54 11M6 25H54"],["valley","Valley","M6 4Q30 18 54 4M6 25H54"],["bulge","Bulge","M6 9Q30 -3 54 9M6 21Q30 33 54 21"],["pinch","Pinch","M6 3Q30 15 54 3M6 27Q30 15 54 27"],["wave","Wave","M6 11Q18 1 30 11T54 11M6 23Q18 13 30 23T54 23"],["rise","Rise","M6 15L54 4M6 27L54 16"],["persp","Perspective","M6 11L54 3M6 19L54 27"]];
+const SHAPE_NAME=Object.fromEntries(SHAPES_T.map(x=>[x[0],x[1]]));
+const GREEK="Α Β Γ Δ Ε Ζ Η Θ Ι Κ Λ Μ Ν Ξ Ο Π Ρ Σ Τ Υ Φ Χ Ψ Ω".split(" ");
 const SIZES=[["S","b"],["M","b"],["L","b"],["XL","b"],["2XL","x2"],["3XL","x3"]];
 
 /* ===== SHIRT SHAPES (viewBox 500 x 560) ===== */
@@ -378,14 +526,14 @@ const LONG_BODY=(neck)=>`M196 38 L128 58 C108 64 92 74 86 90 L50 426 L92 434 L12
 const HOOD_BODY=`M200 62 L130 74 C108 80 94 90 88 102 L52 440 L94 448 L122 178 C120 280 118 420 118 528 L382 528 C382 420 380 280 378 178 L406 448 L448 440 L412 102 C406 90 392 80 370 74 L300 62 Z`;
 const SHAPES={
  tee:{
-  front:{body:TEE_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:165,y:112,w:170,h:236},chest:{x:282,y:112,w:54,h:54}},
-  back:{body:TEE_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:160,y:86,w:180,h:270}}},
+  front:{body:TEE_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:173,y:112,w:154,h:179},chest:{x:270,y:116,w:51,h:51}},
+  back:{body:TEE_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:173,y:90,w:154,h:179}}},
  long:{
-  front:{body:LONG_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:165,y:112,w:170,h:236},chest:{x:282,y:112,w:54,h:54}},
-  back:{body:LONG_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:160,y:86,w:180,h:270}}},
+  front:{body:LONG_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:173,y:112,w:154,h:179},chest:{x:270,y:116,w:51,h:51}},
+  back:{body:LONG_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:173,y:90,w:154,h:179}}},
  hood:{
-  front:{body:HOOD_BODY,parts:[{d:"M200 64 C168 44 180 4 250 2 C320 4 332 44 300 64 C300 92 280 108 250 108 C220 108 200 92 200 64 Z"},{d:"M212 58 C206 32 224 16 250 16 C276 16 294 32 288 58 C284 82 270 94 250 94 C230 94 216 82 212 58 Z",dark:.38}],lines:["M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M170 372 L330 372 L352 470 L148 470 Z","M190 372 L170 470","M310 372 L330 470","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],strings:["M234 100 L229 176","M266 100 L271 176"],area:{x:168,y:150,w:164,h:190},chest:{x:282,y:150,w:52,h:52}},
-  back:{body:HOOD_BODY,parts:[{d:"M196 64 C176 38 196 8 250 6 C304 8 324 38 304 64 C290 92 270 110 250 112 C230 110 210 92 196 64 Z"}],lines:["M250 8 L250 110","M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],area:{x:160,y:132,w:180,h:250}}}};
+  front:{body:HOOD_BODY,parts:[{d:"M200 64 C168 44 180 4 250 2 C320 4 332 44 300 64 C300 92 280 108 250 108 C220 108 200 92 200 64 Z"},{d:"M212 58 C206 32 224 16 250 16 C276 16 294 32 288 58 C284 82 270 94 250 94 C230 94 216 82 212 58 Z",dark:.38}],lines:["M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M170 372 L330 372 L352 470 L148 470 Z","M190 372 L170 470","M310 372 L330 470","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],strings:["M234 100 L229 176","M266 100 L271 176"],area:{x:173,y:150,w:154,h:179},chest:{x:270,y:154,w:51,h:51}},
+  back:{body:HOOD_BODY,parts:[{d:"M196 64 C176 38 196 8 250 6 C304 8 324 38 304 64 C290 92 270 110 250 112 C230 110 210 92 196 64 Z"}],lines:["M250 8 L250 110","M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],area:{x:173,y:132,w:154,h:179}}}};
 
 /* ===== CLIP ART (100 x 100 boxes) ===== */
 const ell=(cx,cy,rx,ry,cw=1)=>`M${cx-rx} ${cy} a${rx} ${ry} 0 1 ${cw} ${2*rx} 0 a${rx} ${ry} 0 1 ${cw} ${-2*rx} 0 Z`;
@@ -409,21 +557,19 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"$"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
 let uid=1; const nid=()=>"i"+(Date.now().toString(36))+(uid++);
-const SAMPLE=()=>({garment:"boxy",color:"#1d1d1f",side:"front",qty:{S:0,M:6,L:6,XL:0,"2XL":0,"3XL":0},
- items:{front:[
-  {id:nid(),type:"text",text:"DESIGN DOG",font:"Anton",fill:"#EB940E",stroke:"#ffffff",sw:0,out:false,curve:38,x:250,y:206,s:.7,r:0},
-  {id:nid(),type:"art",art:3,fill:"#EB940E",x:250,y:266,s:.5,r:0},
-  {id:nid(),type:"text",text:"AUSTIN, TX",font:"Oswald",fill:"#ffffff",stroke:"#ffffff",sw:0,out:false,curve:0,x:250,y:320,s:.7,r:0}],
-  back:[]}});
+const SAMPLE=()=>({garment:"boxy",color:"#ffffff",side:"front",qty:{S:0,M:0,L:0,XL:0,"2XL":0,"3XL":0},items:{front:[],back:[]}});
 let S; const imgCache={};
 let sel=null, hist=[], fut=[];
 const G=()=>GARMENTS.find(g=>g.id===S.garment);
 const PHOTOOK={}, TINT={};
 function colorObj(g=G()){return S.custom?null:g.colors.find(c=>c.h===S.color)}
-function photoArea(g,side){const b=g.box[side],bw=b[2]-b[0],bh=b[3]-b[1],[t,w,h]=PA[g.pa||g.shape][side];return {x:(500-w*bw/2)/2,y:(b[1]+t*bh)/2,w:w*bw/2,h:h*bh/2}}
+// Print area is a true 12" x 14" on each shirt: ppi = photo pixels per inch, measured from the shirt body width in each S&S photo
+const PRINT_W=12,PRINT_H=14;
+function photoArea(g,side){const b=g.box[side],bh=b[3]-b[1],t=PA[g.pa||g.shape][side][0],k=g.ppi[side],aw=PRINT_W*k,ah=PRINT_H*k;return {x:(1000-aw)/4,y:(b[1]+t*bh)/2,w:aw/2,h:ah/2}}
+const unitsPerInch=()=>{const sh=SH();return sh.photo?G().ppi[S.side]/2:PPI};
 function shirtSrc(side,g=G()){const c=colorObj(g);if(c&&c.ss)return IMG(c.ss,side);const key=g.id+"|"+side+"|"+S.color;if(TINT[key])return TINT[key];makeTint(g,side,S.color);const w=g.colors.find(x=>/^white$/i.test(x.n));return w?IMG(w.ss,side):null}
 function shapeFor(side,g=G()){const src=shirtSrc(side,g);
- if(src&&PHOTOOK[src]!==false){const a=photoArea(g,side);return {photo:true,src,area:a,chest:side==="front"?{x:a.x+a.w*.6,y:a.y+6,w:a.w*.34,h:a.w*.34}:null}}
+ if(src&&PHOTOOK[src]!==false){const a=photoArea(g,side);const ci=g.ppi[side]*2;return {photo:true,src,area:a,chest:side==="front"?{x:a.x+a.w-ci-a.w*.04,y:a.y+4,w:ci,h:ci}:null}}
  const sh=SHAPES[g.shape][side],off=o=>o&&({...o,y:o.y+32});return {...sh,photo:false,area:off(sh.area),chest:off(sh.chest)}}
 const SH=()=>shapeFor(S.side);
 /* Tinted preview for custom colors: recolor the white S&S photo, keeping its folds and shading */
@@ -447,20 +593,64 @@ const findItem=id=>items().find(i=>i.id===id);
 const snap=()=>JSON.stringify(S);
 function commit(){hist.push(lastSaved);if(hist.length>80)hist.shift();fut=[];lastSaved=snap();persist();btns()}
 let lastSaved="";
-function undo(){if(!hist.length)return;fut.push(snap());S=JSON.parse(hist.pop());lastSaved=snap();sel=null;persist();renderAll()}
-function redo(){if(!fut.length)return;hist.push(snap());S=JSON.parse(fut.pop());lastSaved=snap();sel=null;persist();renderAll()}
+function undo(){if(!hist.length)return;fut.push(snap());S=normAll(JSON.parse(hist.pop()));lastSaved=snap();sel=null;persist();renderAll()}
+function redo(){if(!fut.length)return;hist.push(snap());S=normAll(JSON.parse(fut.pop()));lastSaved=snap();sel=null;persist();renderAll()}
 function btns(){$("undo").disabled=!hist.length;$("redo").disabled=!fut.length}
-function persist(){try{localStorage.setItem("ddt-designer-v2",snap())}catch(e){}}
+function persist(){try{localStorage.setItem("ddt-designer-v3",snap())}catch(e){}}
 
 /* ===== TEXT METRICS ===== */
 const mctx=document.createElement("canvas").getContext("2d");
-const fontW=f=>(FONTS.find(x=>x[0]===f)||[f,"400"])[1];
 const BASE=40; // base font size in shirt units at scale 1
-function measure(t,f){mctx.font=`${fontW(f)} ${BASE}px "${f}"`;return mctx.measureText(t).width}
-function arcGeom(it){const L=Math.max(10,measure(it.text,it.font));const k=Math.abs(it.curve)/100;const phi=Math.max(.05,k*Math.PI*1.1);const R=L/phi;const A=Math.min(Math.PI*.98,phi/2+.35);return {L,R,A,up:it.curve>0}}
-function arcPath(g){const {R,A,up}=g,sx=R*Math.sin(A),dy=R*(1-Math.cos(A)),big=2*A>Math.PI?1:0,o=BASE*.35;
- return up?`M${(-sx).toFixed(2)} ${(dy+o).toFixed(2)} A${R.toFixed(2)} ${R.toFixed(2)} 0 ${big} 1 ${sx.toFixed(2)} ${(dy+o).toFixed(2)}`
-          :`M${(-sx).toFixed(2)} ${(o-dy).toFixed(2)} A${R.toFixed(2)} ${R.toFixed(2)} 0 ${big} 0 ${sx.toFixed(2)} ${(o-dy).toFixed(2)}`}
+const TXT_DEF={align:"center",ls:0,lh:0,out:false,stroke:"#ffffff",sw:3,sh:false,shc:"#111111",shd:4,sha:45,shape:"none",amt:50};
+function normItem(it){
+ if(it.type==="text"){
+  if(it.shape===undefined){const c=+it.curve||0;it.shape=c>0?"archUp":c<0?"archDown":"none";it.amt=c?Math.min(100,Math.abs(c)):50}
+  delete it.curve;for(const k in TXT_DEF)if(it[k]===undefined)it[k]=TXT_DEF[k];
+ }
+ it.fx=!!it.fx;it.fy=!!it.fy;return it}
+function normAll(st){["front","back"].forEach(sd=>(st.items[sd]||[]).forEach(normItem));return st}
+function layoutText(it){
+ const f=fontInfo(it.font);mctx.font=fontSpec(f,BASE);
+ const ls=(+it.ls||0)*BASE/100,LH=BASE*(1.18+(+it.lh||0)/100);
+ const arc=it.shape==="archUp"||it.shape==="archDown";
+ let lines=String(it.text).split("\n");if(arc)lines=[lines.join(" ")];
+ const capH=mctx.measureText("H").actualBoundingBoxAscent||BASE*.7;
+ const L=lines.map(t=>{const ch=[...t],xs=[];let pre="",pw=0;ch.forEach((c,i)=>{pre+=c;const w1=mctx.measureText(pre).width;xs.push({c,cx:pw+(w1-pw)/2+i*ls});pw=w1});return {xs,W:pw+Math.max(0,ch.length-1)*ls}});
+ const maxW=Math.max(10,...L.map(l=>l.W)),n=L.length,hw=maxW/2,k=(+it.amt||50)/100,mid=-capH/2;
+ const G=[];
+ L.forEach((l,li)=>{const by=(li-(n-1)/2)*LH+capH/2,x0=it.align==="left"?-hw:it.align==="right"?hw-l.W:-l.W/2;
+  l.xs.forEach(g=>{if(/\s/.test(g.c))return;G.push({c:g.c,x:x0+g.cx,y:by,r:0,sy:1,ay:0})})});
+ const sp=it.shape;let skew=0;
+ if(arc){const phi=Math.max(.05,k*Math.PI*1.1),R=maxW/phi,y0=capH/2;
+  G.forEach(g=>{if(sp==="archUp"){const Rl=Math.max(5,R-(g.y-y0)),al=g.x/Rl,cy=y0+R;g.x=Rl*Math.sin(al);g.y=cy-Rl*Math.cos(al);g.r=al*180/Math.PI}
+   else{const Rl=R+(g.y-y0),al=g.x/Rl,cy=y0-R;g.x=Rl*Math.sin(al);g.y=cy+Rl*Math.cos(al);g.r=-al*180/Math.PI}})}
+ else G.forEach(g=>{const u=Math.max(-1,Math.min(1,g.x/hw));
+  if(sp==="bridge")g.sy=1+k*(1-u*u);
+  if(sp==="valley")g.sy=1+k*u*u;
+  if(sp==="bulge"){g.sy=1+k*(1-u*u);g.ay=mid}
+  if(sp==="pinch"){g.sy=1-.6*k*(1-u*u);g.ay=mid}
+  if(sp==="persp"){g.sy=1-.45*k+.9*k*(u+1)/2;g.ay=mid}
+  if(sp==="wave"){const A=k*BASE*.45;g.y+=-A*Math.sin(u*Math.PI);g.r=Math.atan(-A*Math.cos(u*Math.PI)*Math.PI/hw)*180/Math.PI}});
+ if(sp==="rise")skew=-k*24;
+ return {G,skew}}
+function glyphTf(g){return `translate(${g.x.toFixed(2)} ${g.y.toFixed(2)})${g.r?` rotate(${g.r.toFixed(2)})`:""}${g.sy!==1?` translate(0 ${g.ay.toFixed(2)}) scale(1 ${g.sy.toFixed(3)}) translate(0 ${(-g.ay).toFixed(2)})`:""}`}
+function textLayers(it){ // [{dx,dy,fill,stroke,sw}] back to front
+ const out=it.out&&it.sw>0,Ls=[];
+ if(it.sh){const a=it.sha*Math.PI/180,d=+it.shd||4;Ls.push({dx:Math.cos(a)*d,dy:Math.sin(a)*d,fill:it.shc,stroke:out?it.shc:null,sw:out?it.sw*2:0})}
+ if(out)Ls.push({dx:0,dy:0,fill:it.stroke,stroke:it.stroke,sw:it.sw*2});
+ Ls.push({dx:0,dy:0,fill:it.fill,stroke:null,sw:0});return Ls}
+
+/* ===== DISTRESS ===== */
+let DIS=null;
+function ensureDistress(){if(DIS)return DIS;const W=1000,H=1250,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ let sd=20251223;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
+ x.fillStyle="#000";x.strokeStyle="#000";
+ for(let i=0;i<3800;i++){x.beginPath();x.arc(rnd()*W,rnd()*H,Math.pow(rnd(),2.6)*2.2+.35,0,7);x.fill()}
+ for(let j=0;j<34;j++){const cx=rnd()*W,cy=rnd()*H,R=8+rnd()*30;for(let i=0;i<60;i++){const a=rnd()*7,d=Math.sqrt(rnd())*R;x.beginPath();x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,rnd()*1.7+.35,0,7);x.fill()}}
+ x.lineCap="round";for(let i=0;i<24;i++){x.lineWidth=.6+rnd()*1;x.beginPath();let px=rnd()*W,py=rnd()*H;x.moveTo(px,py);const a=rnd()*Math.PI,len=20+rnd()*100;for(let k=0;k<5;k++){px+=Math.cos(a+(rnd()-.5)*.6)*len/5;py+=Math.sin(a+(rnd()-.5)*.6)*len/5;x.lineTo(px,py)}x.stroke()}
+ const m=document.createElement("canvas");m.width=W;m.height=H;const mx=m.getContext("2d");mx.fillStyle="#fff";mx.fillRect(0,0,W,H);mx.drawImage(c,0,0);
+ DIS={alpha:c,lum:m.toDataURL("image/png")};$("dmaskImg").setAttribute("href",DIS.lum);return DIS}
+function renderDistress(){$("distress").setAttribute("aria-pressed",!!S.distress)}
 
 /* ===== RENDER: shirt ===== */
 const svg=$("stage");
@@ -490,22 +680,22 @@ function renderShirt(){
 /* ===== RENDER: items ===== */
 function itemInner(it){
  if(it.type==="text"){
-  const st=it.out?` stroke="${it.stroke}" stroke-width="${it.sw}" paint-order="stroke" stroke-linejoin="round"`:"";
-  const ff=`font-family="&quot;${esc(it.font)}&quot;" font-weight="${fontW(it.font)}" font-size="${BASE}"`;
-  if(!it.curve) return `<text x="0" y="0" text-anchor="middle" dominant-baseline="central" ${ff} fill="${it.fill}"${st}>${esc(it.text)}</text>`;
-  const g=arcGeom(it);
-  return `<path id="cp-${it.id}" d="${arcPath(g)}" fill="none"/><text ${ff} fill="${it.fill}"${st}><textPath href="#cp-${it.id}" startOffset="50%" text-anchor="middle">${esc(it.text)}</textPath></text>`;
+  const f=fontInfo(it.font),{G,skew}=layoutText(it);
+  const gl=G.map(g=>`<text transform="${glyphTf(g)}">${esc(g.c)}</text>`).join("");
+  const body=textLayers(it).map(l=>`<g fill="${l.fill}"${l.stroke?` stroke="${l.stroke}" stroke-width="${l.sw}" stroke-linejoin="round"`:""}${l.dx||l.dy?` transform="translate(${l.dx.toFixed(2)} ${l.dy.toFixed(2)})"`:""}>${gl}</g>`).join("");
+  return `<g font-family="&quot;${esc(f.fam)}&quot;" font-weight="${f.w}"${f.i?' font-style="italic"':""} font-size="${BASE}" text-anchor="middle"${skew?` transform="skewY(${skew.toFixed(2)})"`:""}>${body}</g>`;
  }
  if(it.type==="art") return `<path d="${ART[it.art][1]}" transform="translate(-50 -50)" fill="${it.fill}"/>`;
  if(it.type==="img") return `<image href="${it.src}" x="${-it.w/2}" y="${-it.h/2}" width="${it.w}" height="${it.h}" preserveAspectRatio="none"/>`;
  return "";
 }
-const tf=it=>`translate(${it.x.toFixed(2)} ${it.y.toFixed(2)}) rotate(${it.r.toFixed(1)}) scale(${it.s.toFixed(3)})`;
+const tf=it=>`translate(${it.x.toFixed(2)} ${it.y.toFixed(2)}) rotate(${it.r.toFixed(1)}) scale(${(it.s*(it.fx?-1:1)).toFixed(3)} ${(it.s*(it.fy?-1:1)).toFixed(3)})`;
 function renderItems(){
  $("items").innerHTML=items().map(it=>`<g class="it" data-id="${it.id}" transform="${tf(it)}">${itemInner(it)}</g>`).join("");
- renderSel();checkWarn();
+ $("items").setAttribute("mask",S.distress?"url(#dmask)":"");renderSel();checkWarn();
 }
-function localBox(id){const g=svg.querySelector(`.it[data-id="${id}"]`);if(!g)return null;try{const b=g.getBBox();return b.width?b:{x:-20,y:-20,width:40,height:40}}catch(e){return null}}
+function localBox(id){const g=svg.querySelector(`.it[data-id="${id}"]`);if(!g)return null;let b;try{b=g.getBBox();b=b.width?{x:b.x,y:b.y,width:b.width,height:b.height}:{x:-20,y:-20,width:40,height:40}}catch(e){return null}
+ const it=findItem(id);if(it&&it.fx)b.x=-(b.x+b.width);if(it&&it.fy)b.y=-(b.y+b.height);return b}
 const upx=()=>500/Math.max(1,svg.clientWidth);
 function renderSel(){
  const s=$("sel");const it=sel&&findItem(sel);
@@ -540,29 +730,57 @@ function renderGar(){
  $("garColorName").textContent=S.custom?"Color: custom preview. Joe will match it to the closest stock color.":"Color: "+(g.colors.find(c=>c.h===S.color)||{}).n;
 }
 function swatches(el,cur){el.innerHTML=INKS.map(c=>`<button data-ink="${c.h}" aria-pressed="${c.h.toLowerCase()===String(cur).toLowerCase()}" title="${esc(c.n)}" aria-label="${esc(c.n)}" style="background:${c.h}"></button>`).join("")+`<label title="Custom color" style="width:36px;height:36px;border:2px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);cursor:pointer;position:relative"><input type="color" data-custom value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:"#000000"}" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer" aria-label="Custom color"></label>`}
-$("fontList").innerHTML=FONTS.map(([f,w])=>`<button data-font="${esc(f)}" style="font-family:'${esc(f)}';font-weight:${w}">${esc(f)}</button>`).join("");
-$("artList").innerHTML=ART.map((a,i)=>`<button data-art="${i}" title="${esc(a[0])}" aria-label="Add ${esc(a[0])}"><svg viewBox="0 0 100 100"><path d="${a[1]}" fill="#1A1613"/></svg></button>`).join("");
 let lastInk="#EB940E";
 function renderEdit(){
  const it=sel&&findItem(sel),ed=$("edit");
  ed.classList.toggle("on",!!it);
- if(!it)return;
+ if(!it){showFonts(false);return}
  const t=it.type;
  $("editTitle").textContent=t==="text"?"Edit text":t==="art"?"Edit art":"Edit image";
  const show=(id,v)=>$(id).style.display=v?"":"none";
- show("edText",t==="text");show("edFont",t==="text");show("edOutline",t==="text");show("edCurve",t==="text");show("edColor",t!=="img");show("edImg",t==="img");
- if(t==="text"){
+ const tx=t==="text";
+ if(!tx)showFonts(false);
+ ["edText","rAlign","rFont","rOut","rShadow","rShape","rLs","rLh"].forEach(id=>show(id,tx));
+ if(!tx)["xOut","xShadow","xShape"].forEach(id=>{$(id).classList.remove("on")});
+ show("rColor",t!=="img");if(t==="img")$("xColor").classList.remove("on");show("edImg",t==="img");
+ $("flipH").setAttribute("aria-pressed",!!it.fx);$("flipV").setAttribute("aria-pressed",!!it.fy);
+ $("edColorLbl").textContent=tx?"Color":"Ink color";$("edColorDot").style.background=it.fill||"#000";
+ if(tx){
   if(document.activeElement!==$("edTextVal"))$("edTextVal").value=it.text;
+  const f=fontInfo(it.font),fn=$("edFontName");fn.textContent=f.fam;fn.style.fontFamily=`"${f.fam}"`;fn.style.fontWeight=f.w;fn.style.fontStyle=f.i?"italic":"normal";fn.style.color="var(--ink)";
   $("fontList").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.font===it.font));
-  $("edOut").checked=!!it.out;$("edOutOpts").style.display=it.out?"":"none";$("edOutW").value=it.sw||3;
-  swatches($("outColors"),it.stroke);$("edCurveV").value=it.curve;
+  $("edAlign").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.al===it.align));
+  $("edOut").checked=!!it.out;$("edOutOpts").style.display=it.out?"flex":"none";$("edOutW").value=it.sw||3;
+  $("edOutVal").innerHTML=it.out?`<em class="dot" style="background:${it.stroke}"></em>${(+it.sw).toFixed(1).replace(".0","")} pt`:"None";
+  $("edSh").checked=!!it.sh;$("edShOpts").style.display=it.sh?"flex":"none";$("edShD").value=it.shd;$("edShA").value=it.sha;
+  $("edShVal").innerHTML=it.sh?`<em class="dot" style="background:${it.shc}"></em>On`:"None";
+  if($("xOut").classList.contains("on"))swatches($("outColors"),it.stroke);
+  if($("xShadow").classList.contains("on"))swatches($("shColors"),it.shc);
+  $("edShapeVal").textContent=SHAPE_NAME[it.shape]||"None";
+  $("shapeList").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.shape===it.shape));
+  $("edAmtW").style.display=it.shape==="none"?"none":"";$("edAmt").value=it.amt;$("edAmtN").value=it.amt;
+  $("edLs").value=it.ls;$("edLsN").value=it.ls;$("edLh").value=it.lh;$("edLhN").value=it.lh;
+  $("rLh").style.opacity=String(it.text).includes("\n")?"1":".55";
  }
- if(t!=="img")swatches($("inkColors"),it.fill);
+ if(t!=="img"&&$("xColor").classList.contains("on"))swatches($("inkColors"),it.fill);
  if(t==="img")$("edImgColors").value=it.colors||2;
- $("edRot").value=Math.round(it.r);$("edSize").value=it.s;
+ $("edRot").value=Math.round(it.r);$("edRotN").value=Math.round(it.r);$("edSize").value=it.s;
  $("toChest").style.display=SH().chest?"":"none";
- const w=worldBox(it);$("edDim").textContent=w?`About ${(w.w/PPI).toFixed(1)}" wide × ${(w.h/PPI).toFixed(1)}" tall`:"";
+ const w=worldBox(it);$("edDim").textContent=w?`About ${(w.w/unitsPerInch()).toFixed(1)}" wide × ${(w.h/unitsPerInch()).toFixed(1)}" tall`:"";
 }
+/* font browser */
+let fontCat=null;
+function showFonts(on){$("edFonts").style.display=on?"flex":"none";$("edMain").style.display=on?"none":"flex";if(on)showCat(fontCat)}
+function showCat(c){fontCat=c;const it=cur();
+ $("catList").style.display=c?"none":"grid";$("fontList").style.display=c?"grid":"none";$("greekPad").style.display=c==="greek"?"grid":"none";
+ $("fCat").textContent=c?(c==="all"?"All Fonts":CATS.find(x=>x[0]===c)[1]):"Fonts";
+ if(!c){$("catList").innerHTML=CATS.map(([k,n])=>{const f=FONTS.find(x=>x.cat===k);return `<button data-cat="${k}" type="button">${esc(n)}</button>`}).join("")+`<button data-cat="all" class="all" type="button">All Fonts</button>`;return}
+ const list=c==="all"?FONTS.slice().sort((a,b)=>a.id.localeCompare(b.id)):FONTS.filter(f=>f.cat===c);
+ ensureFonts(list.map(f=>f.id));
+ const sample=it&&it.type==="text"&&c==="greek"?"ΑΒΓ ":"";
+ $("fontList").innerHTML=list.map(f=>`<button type="button" data-font="${esc(f.id)}" aria-pressed="${!!it&&it.font===f.id}" style="font-family:'${esc(f.fam)}';font-weight:${f.w};font-style:${f.i?"italic":"normal"}">${sample}${esc(f.fam)}${c==="all"?`<small>${esc(CATS.find(x=>x[0]===f.cat)[1])}</small>`:""}</button>`).join("");
+ if(c==="greek")$("greekPad").innerHTML=GREEK.map(g=>`<button type="button" data-gk="${g}" aria-label="Add ${g}">${g}</button>`).join("");
+ $("fontList").scrollTop=0}
 function renderLayers(){
  const L=items();$("layersSide").textContent=(S.side==="front"?"Front":"Back")+" of the shirt. Top of the list prints on top.";
  if(!L.length){$("layerList").innerHTML=`<li class="empty" style="display:block">Nothing on the ${S.side} yet. Add text, art or an upload.</li>`;return}
@@ -575,7 +793,7 @@ function renderSides(){$("sFront").setAttribute("aria-pressed",S.side==="front")
 /* ===== PRICE ===== */
 function sideColors(side){const set=new Set();let extra=0;
  S.items[side].forEach(it=>{if(it.type==="img"){extra=Math.max(extra,it.colors||2);return}
-  set.add(it.fill.toLowerCase());if(it.type==="text"&&it.out&&it.sw>0)set.add(it.stroke.toLowerCase())});
+  set.add(it.fill.toLowerCase());if(it.type==="text"&&it.out&&it.sw>0)set.add(it.stroke.toLowerCase());if(it.type==="text"&&it.sh)set.add(String(it.shc).toLowerCase())});
  return {list:[...set],n:Math.min(6,Math.max(set.size+extra,S.items[side].length?1:0)),raw:set.size+extra}}
 function price(){
  const g=G(),q=S.qty;let qty=0,gar=0,lines=[];
@@ -604,23 +822,103 @@ function renderPrice(){
 }
 function renderSizes(){$("sizes").innerHTML=SIZES.map(([k,t])=>`<label for="q-${k}">${k}${t==="b"?"":` <span style="color:var(--muted);font-weight:500">+${money(G()[t]-G().price)}</span>`}<input type="number" min="0" max="5000" inputmode="numeric" id="q-${k}" data-q="${k}" value="${S.qty[k]||0}"></label>`).join("")}
 
-function renderAll(){if(!sel&&!document.querySelector(".panel.on"))showTab(lastTab);renderShirt();renderItems();renderGar();renderEdit();renderLayers();renderSides();renderSizes();renderPrice();btns()}
+function renderAll(){renderDistress();if(!sel&&!document.querySelector(".panel.on"))showTab(lastTab);renderShirt();renderItems();renderGar();renderEdit();renderLayers();renderSides();renderSizes();renderPrice();btns()}
 const refresh=()=>{if(!sel&&!document.querySelector(".panel.on"))showTab(lastTab);renderShirt();renderItems();renderEdit();renderLayers();renderSides();renderPrice()};
 
 /* ===== ADDING ===== */
 function center(){const a=SH().area;return {x:a.x+a.w/2,y:a.y+a.h*.42}}
 function add(it){it.id=nid();it.r=it.r||0;items().push(it);sel=it.id;refresh();commit();showTab(null)}
-function addText(txt,o={}){const c=center();add({type:"text",text:txt||"Your text",font:"Anton",fill:lastInk,stroke:"#ffffff",sw:3,out:false,curve:0,x:c.x,y:c.y,s:1,...o})}
+function fitArea(it){const w=worldBox(it),a=SH().area;if(w&&w.w>a.w*.9){it.s*=a.w*.9/w.w;refresh()}}
+function addText(txt,o={}){const c=center();const it=normItem({type:"text",text:txt||"Your text",font:"Anton",fill:lastInk,...TXT_DEF,x:c.x,y:c.y,s:1,...o});add(it);fitArea(it);ensureFonts([it.font]).then(()=>{renderItems();fitArea(it);lastSaved=snap();persist()})}
 $("addText").onclick=()=>{const v=$("newText").value.trim();if(v)addText(v)};
 $("newText").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("addText").click()}});
 document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{
  const k=b.dataset.quick,a=SH().area;
  if(k==="team")addText("TEAM NAME",{font:"Bebas Neue",s:1.4,y:a.y+a.h*.3});
- if(k==="arch")addText("YOUR TITLE",{font:"Anton",s:1.1,curve:45,y:a.y+a.h*.25});
+ if(k==="arch")addText("YOUR TITLE",{font:"Anton",s:1.1,shape:"archUp",amt:45,y:a.y+a.h*.25});
  if(k==="number"){if(S.side!=="back"){S.side="back";renderShirt()}const b2=SH().area;addText("23",{font:"Russo One",s:3.4,x:b2.x+b2.w/2,y:b2.y+b2.h*.55})}
  if(k==="chest"){if(S.side!=="front"){S.side="front";renderShirt()}const c=SH().chest;addText("YOUR LOGO",{font:"Oswald",s:.32,x:c.x+c.w/2,y:c.y+c.h/2})}
 });
-$("artList").onclick=e=>{const b=e.target.closest("[data-art]");if(!b)return;const c=center();add({type:"art",art:+b.dataset.art,fill:lastInk,x:c.x,y:c.y,s:.9})};
+/* ===== AI ART ===== */
+// Free key from enter.pollinations.ai removes the watermark and raises limits. Paste a publishable (pk_) key here.
+const AI_KEY="";
+const AI_STYLES=[["mascot","Mascot","bold sports mascot logo, thick clean outlines"],["vintage","Vintage badge","vintage circular badge emblem, retro americana"],["line","Line art","single weight line art, minimal, clean strokes"],["cartoon","Cartoon","fun cartoon character, thick outlines"],["retro","Retro","retro 70s style, sunset stripes"],["grunge","Grunge","gritty hand drawn ink illustration"]];
+let aiStyle="mascot",aiBusy=false,aiLast=0;const aiResults=[];
+/* Paid AI art through the Wix site: the Wix page code relays requests to its backend, which holds the API key. */
+let WIX_AI=false;const aiWait={};
+const VISITOR=(()=>{try{let v=localStorage.getItem("ddt-visitor");if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("ddt-visitor",v)}return v}catch(e){return "anon"}})();
+window.addEventListener("message",e=>{const m=e.data;if(!m||typeof m!=="object")return;
+ if(m.type==="ddt-ai-ready")WIX_AI=true;
+ if(m.type==="ddt-ai-result"&&aiWait[m.id]){aiWait[m.id](m);delete aiWait[m.id]}});
+if(window.parent!==window){let k=0;const hi=()=>{if(WIX_AI||k++>20)return;try{window.parent.postMessage({type:"ddt-hello"},"*")}catch(e){}setTimeout(hi,700)};hi()}
+function wixArt(prompt){return new Promise((ok,no)=>{const id="a"+Date.now()+Math.random().toString(36).slice(2,6);
+ const t=setTimeout(()=>{delete aiWait[id];no(new Error("timeout"))},120000);
+ aiWait[id]=m=>{clearTimeout(t);m.ok?ok(m):no(new Error(m.error||"service"))};
+ window.parent.postMessage({type:"ddt-ai",id,prompt,visitor:VISITOR},"*")})}
+const AI_DAY_MAX=15;
+function aiCount(add){try{const d=new Date().toDateString(),o=JSON.parse(localStorage.getItem("ddt-ai-count")||"{}");const n=(o.d===d?o.n:0)+(add?1:0);if(add)localStorage.setItem("ddt-ai-count",JSON.stringify({d,n}));return n}catch(e){return 0}}
+$("aiStyles").innerHTML=AI_STYLES.map(([k,n])=>`<button type="button" data-st="${k}" aria-pressed="${k===aiStyle}">${n}</button>`).join("");
+$("aiStyles").onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;aiStyle=b.dataset.st;$("aiStyles").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+function aiPromptText(p,n){const st=AI_STYLES.find(x=>x[0]===aiStyle)[2];
+ return `${p}, ${st}, flat vector illustration, ${n<=2?"simple two tone design":"limited bold color palette"}, solid flat colors, no gradients, no shading, centered on a plain white background, no text`}
+function aiUrl(prompt,seed){const q=`width=768&height=768&seed=${seed}&nologo=true&model=flux`;
+ return AI_KEY?`https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}?${q}&key=${encodeURIComponent(AI_KEY)}`:`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?${q}`}
+function aiStatus(h,err){const el=$("aiStat");el.innerHTML=h;el.classList.toggle("err",!!err)}
+// cut an image down to n flat colors, optionally dropping the background
+function quantize(im,n,dropBg){
+ const W=im.naturalWidth,H=im.naturalHeight,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
+ const D=x.getImageData(0,0,W,H),d=D.data,N=W*H,keep=new Uint8Array(N).fill(1);
+ if(dropBg){ // flood fill from the edges through colors close to the corners
+  const cs=[0,W-1,(H-1)*W,N-1].map(i=>[d[i*4],d[i*4+1],d[i*4+2]]),bg=[0,1,2].map(k=>cs.reduce((a,c)=>a+c[k],0)/4);
+  const near=i=>{const r=d[i*4]-bg[0],g=d[i*4+1]-bg[1],b=d[i*4+2]-bg[2];return r*r+g*g+b*b<52*52};
+  const st=[];for(let i=0;i<W;i++){st.push(i,(H-1)*W+i)}for(let j=0;j<H;j++){st.push(j*W,j*W+W-1)}
+  while(st.length){const i=st.pop();if(!keep[i]||!near(i))continue;keep[i]=0;const px=i%W,py=(i/W)|0;if(px>0)st.push(i-1);if(px<W-1)st.push(i+1);if(py>0)st.push(i-W);if(py<H-1)st.push(i+W)}
+ }
+ // k-means on a sample of the kept pixels
+ const idx=[];for(let i=0;i<N;i+=3)if(keep[i])idx.push(i);if(!idx.length)return null;
+ let C=[];const pick=i=>[d[i*4],d[i*4+1],d[i*4+2]];
+ C.push(pick(idx[(idx.length/2)|0]));
+ while(C.length<n){let best=-1,bi=0;for(let t=0;t<idx.length;t+=7){const p=pick(idx[t]);let m=1e9;for(const c of C){const e=(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2;if(e<m)m=e}if(m>best){best=m;bi=idx[t]}}C.push(pick(bi))}
+ for(let it=0;it<10;it++){const sum=C.map(()=>[0,0,0,0]);for(const i of idx){const p=pick(i);let m=1e9,k=0;C.forEach((c,j)=>{const e=(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2;if(e<m){m=e;k=j}});const s=sum[k];s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];s[3]++}
+  C=C.map((c,j)=>sum[j][3]?[sum[j][0]/sum[j][3],sum[j][1]/sum[j][3],sum[j][2]/sum[j][3]]:c)}
+ C=C.map(c=>c.map(Math.round));const cnt=C.map(()=>0);
+ for(let i=0;i<N;i++){const o=i*4;if(!keep[i]){d[o+3]=0;continue}let m=1e9,k=0;for(let j=0;j<C.length;j++){const c=C[j],e=(d[o]-c[0])**2+(d[o+1]-c[1])**2+(d[o+2]-c[2])**2;if(e<m){m=e;k=j}}d[o]=C[k][0];d[o+1]=C[k][1];d[o+2]=C[k][2];d[o+3]=255;cnt[k]++}
+ x.putImageData(D,0,0);
+ // crop to the art
+ let x0=W,y0=H,x1=0,y1=0;for(let i=0;i<N;i++)if(d[i*4+3]){const px=i%W,py=(i/W)|0;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}
+ const cw=x1-x0+1,ch=y1-y0+1,out=document.createElement("canvas");out.width=cw;out.height=ch;out.getContext("2d").drawImage(cv,x0,y0,cw,ch,0,0,cw,ch);
+ const hex=c=>"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("");
+ const pal=C.map((c,j)=>[hex(c),cnt[j]]).filter(p=>p[1]>N*.0008).map(p=>p[0]);
+ return {src:out.toDataURL("image/png"),w:cw,h:ch,pal}}
+function renderAiRes(){$("aiRes").innerHTML=aiResults.map((r,i)=>`<figure><div class="chk"><img src="${r.src}" alt="AI art: ${esc(r.prompt)}"></div><div class="pal" title="${r.pal.length} ink colors">${r.pal.map(h=>`<span style="background:${h}"></span>`).join("")}</div><button type="button" data-ai="${i}">Add to shirt</button></figure>`).join("")}
+$("aiRes").onclick=e=>{const b=e.target.closest("[data-ai]");if(!b)return;const r=aiResults[+b.dataset.ai],a=SH().area,fit=Math.min(a.w*.8/r.w,a.h*.6/r.h),c=center();
+ add({type:"img",src:r.src,name:"AI art: "+r.prompt.slice(0,40),ai:r.prompt,w:r.w*fit,h:r.h*fit,x:c.x,y:c.y,s:1,colors:Math.max(1,r.pal.length)})};
+$("aiGo").onclick=async()=>{
+ const p=$("aiPrompt").value.trim();if(!p){aiStatus("Describe the art first, like “a howling wolf under a full moon”.",true);$("aiPrompt").focus();return}
+ if(aiBusy)return;
+ if(aiCount(false)>=AI_DAY_MAX){aiStatus(`You've made ${AI_DAY_MAX} AI designs today, which is the daily limit. Pick one of your results, upload your own art, or ask Joe for free design help.`,true);return}
+ const wait=(WIX_AI||AI_KEY)?0:Math.max(0,16000-(Date.now()-aiLast));
+ aiBusy=true;$("aiGo").disabled=true;
+ if(wait>0){aiStatus(`One moment, the free art service allows one picture every 15 seconds…<div class="bar"><i></i></div>`);await new Promise(r=>setTimeout(r,wait))}
+ aiStatus(`Drawing your art. This usually takes 10 to 30 seconds…<div class="bar"><i></i></div>`);
+ const n=+$("aiColors").value,seed=Math.floor(Math.random()*1e6);aiLast=Date.now();
+ try{
+  let url;
+  if(WIX_AI){const m=await wixArt(aiPromptText(p,n));url="data:"+(m.mime||"image/webp")+";base64,"+m.b64}
+  else{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),90000);
+   const r=await fetch(aiUrl(aiPromptText(p,n),seed),{signal:ctl.signal});clearTimeout(to);
+   if(!r.ok)throw new Error(r.status===429?"busy":"http "+r.status);
+   const blob=await r.blob();if(!/^image\//.test(blob.type))throw new Error("not an image");
+   url=URL.createObjectURL(blob)}
+  aiCount(true);const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  aiStatus("Cutting it down to "+n+" ink "+(n===1?"color":"colors")+"…");await new Promise(r=>setTimeout(r,30));
+  const q=quantize(im,n,$("aiBg").checked);if(url.startsWith("blob:"))URL.revokeObjectURL(url);
+  if(!q)throw new Error("empty");
+  aiResults.unshift({...q,prompt:p});if(aiResults.length>4)aiResults.pop();renderAiRes();
+  aiStatus(`Done. Add it to the shirt, or press Create art again for a different take.`);
+ }catch(err){const em=String(err.message);aiStatus(em==="busy"?"The art service is busy right now. Wait a few seconds and try again.":em==="limit"?"You've reached today's limit for AI designs. Pick one of your results, upload your own art, or ask Joe for free design help.":em==="cap"?"AI art has hit its daily limit for the whole site. Try again tomorrow, or ask Joe for free design help.":em==="blocked"?"That description couldn't be drawn. Try wording it a different way.":"The art couldn't be made just now. Try again in a moment, or upload your own image.",true)}
+ aiBusy=false;$("aiGo").disabled=false;
+};
 function loadFile(f){
  if(!f||!/^image\//.test(f.type)){return}
  const rd=new FileReader();rd.onload=()=>{const src=rd.result;const im=new Image();im.onload=()=>{
@@ -656,8 +954,31 @@ $("sFront").onclick=()=>setSide("front");$("sBack").onclick=()=>setSide("back");
 const cur=()=>sel&&findItem(sel);
 function upd(fn,doCommit=true){const it=cur();if(!it)return;fn(it);renderItems();renderEdit();renderLayers();renderPrice();renderSides();if(doCommit)commit()}
 $("edTextVal").addEventListener("input",e=>upd(it=>it.text=e.target.value||" ",false));
+$("edTextVal").addEventListener("keydown",e=>e.stopPropagation());
 $("edTextVal").addEventListener("change",()=>commit());
-$("fontList").onclick=e=>{const b=e.target.closest("[data-font]");if(b)upd(it=>it.font=b.dataset.font)};
+$("fontList").onclick=e=>{const b=e.target.closest("[data-font]");if(!b)return;const id=b.dataset.font;upd(it=>it.font=id);fontsThenRender([id])};
+$("rFont").onclick=()=>showFonts(true);
+$("fBack").onclick=()=>showFonts(false);
+$("fHome").onclick=()=>showCat(null);
+$("catList").onclick=e=>{const b=e.target.closest("[data-cat]");if(b)showCat(b.dataset.cat)};
+$("greekPad").onclick=e=>{const b=e.target.closest("[data-gk]");if(!b)return;upd(it=>{if(it.type!=="text")return;const t=String(it.text);it.text=(/^(your text( here)?|team name|your title|your logo)$/i.test(t.trim())?"":t)+b.dataset.gk})};
+document.querySelectorAll(".r[data-x]").forEach(r=>r.onclick=()=>{const x=$(r.dataset.x),on=!x.classList.contains("on");
+ document.querySelectorAll(".r[data-x]").forEach(o=>{o.setAttribute("aria-expanded","false");$(o.dataset.x).classList.remove("on")});
+ if(on){x.classList.add("on");r.setAttribute("aria-expanded","true")}renderEdit()});
+$("edAlign").onclick=e=>{const b=e.target.closest("[data-al]");if(b)upd(it=>it.align=b.dataset.al)};
+$("shapeList").innerHTML=SHAPES_T.map(([k,n,d])=>`<button type="button" data-shape="${k}"><svg viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join("");
+$("shapeList").onclick=e=>{const b=e.target.closest("[data-shape]");if(b)upd(it=>{it.shape=b.dataset.shape;if(it.shape!=="none"&&!it.amt)it.amt=50})};
+function pair(r,n,key,min,max){const f=v=>Math.max(min,Math.min(max,+v||0));
+ $(r).addEventListener("input",e=>{$(n).value=e.target.value;upd(it=>it[key]=f(e.target.value),false)});$(r).addEventListener("change",()=>commit());
+ $(n).addEventListener("input",e=>{if(e.target.value===""||e.target.value==="-")return;upd(it=>it[key]=f(e.target.value),false);$(r).value=f(e.target.value)});$(n).addEventListener("change",()=>{renderEdit();commit()})}
+pair("edAmt","edAmtN","amt",5,100);pair("edLs","edLsN","ls",-10,60);pair("edLh","edLhN","lh",-50,100);pair("edRot","edRotN","r",-180,180);
+$("flipH").onclick=()=>upd(it=>it.fx=!it.fx);$("flipV").onclick=()=>upd(it=>it.fy=!it.fy);
+$("shColors").onclick=e=>inkClick(e,"shc");
+$("shColors").addEventListener("change",e=>{if(e.target.dataset.custom!==undefined)upd(it=>it.shc=e.target.value)});
+$("edSh").onchange=e=>upd(it=>it.sh=e.target.checked);
+$("edShD").addEventListener("input",e=>upd(it=>it.shd=+e.target.value,false));$("edShD").addEventListener("change",()=>commit());
+$("edShA").addEventListener("input",e=>upd(it=>it.sha=+e.target.value,false));$("edShA").addEventListener("change",()=>commit());
+$("distress").onclick=()=>{S.distress=!S.distress;ensureDistress();renderDistress();renderItems();commit()};
 function inkClick(e,key){const b=e.target.closest("[data-ink]");if(b){upd(it=>it[key]=b.dataset.ink);if(key==="fill")lastInk=b.dataset.ink}}
 $("inkColors").onclick=e=>inkClick(e,"fill");$("outColors").onclick=e=>inkClick(e,"stroke");
 $("inkColors").addEventListener("input",e=>{if(e.target.dataset.custom!==undefined){const v=e.target.value;const it=cur();if(it){it.fill=v;renderItems();renderPrice()}}});
@@ -665,8 +986,6 @@ $("inkColors").addEventListener("change",e=>{if(e.target.dataset.custom!==undefi
 $("outColors").addEventListener("change",e=>{if(e.target.dataset.custom!==undefined)upd(it=>it.stroke=e.target.value)});
 $("edOut").onchange=e=>upd(it=>{it.out=e.target.checked;if(!it.sw)it.sw=3});
 $("edOutW").addEventListener("input",e=>upd(it=>it.sw=+e.target.value,false));$("edOutW").addEventListener("change",()=>commit());
-$("edCurveV").addEventListener("input",e=>upd(it=>it.curve=+e.target.value,false));$("edCurveV").addEventListener("change",()=>commit());
-$("edRot").addEventListener("input",e=>upd(it=>it.r=+e.target.value,false));$("edRot").addEventListener("change",()=>commit());
 $("edSize").addEventListener("input",e=>upd(it=>it.s=+e.target.value,false));$("edSize").addEventListener("change",()=>commit());
 $("edImgColors").onchange=e=>upd(it=>it.colors=+e.target.value);
 $("cH").onclick=()=>upd(it=>{const a=SH().area;it.x=a.x+a.w/2});
@@ -742,23 +1061,24 @@ async function drawSide(ctx,side,ox){
  ctx.lineCap="round";d0.lines.forEach(d=>{ctx.strokeStyle=light?"rgba(0,0,0,.28)":"rgba(0,0,0,.45)";ctx.lineWidth=1.4;ctx.stroke(new Path2D(d))});
  (d0.strings||[]).forEach(d=>{ctx.strokeStyle=light?"#9b9b9b":"#e9e6df";ctx.lineWidth=4;ctx.stroke(new Path2D(d))});
  ctx.restore()}
- const a=sh.area;ctx.beginPath();ctx.rect(a.x,a.y,a.w,a.h);ctx.clip();
+ const a=sh.area,K=2,LC=document.createElement("canvas");LC.width=500*K;LC.height=625*K;const c=LC.getContext("2d");c.scale(K,K);
+ c.beginPath();c.rect(a.x,a.y,a.w,a.h);c.clip();
  for(const it of S.items[side]){
-  ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.r*Math.PI/180);ctx.scale(it.s,it.s);
-  if(it.type==="art"){ctx.translate(-50,-50);ctx.fillStyle=it.fill;ctx.fill(new Path2D(ART[it.art][1]))}
-  if(it.type==="img"){const im=await getImg(it.src);if(im)ctx.drawImage(im,-it.w/2,-it.h/2,it.w,it.h)}
+  c.save();c.translate(it.x,it.y);c.rotate(it.r*Math.PI/180);c.scale(it.s*(it.fx?-1:1),it.s*(it.fy?-1:1));
+  if(it.type==="art"){c.translate(-50,-50);c.fillStyle=it.fill;c.fill(new Path2D(ART[it.art][1]))}
+  if(it.type==="img"){const im=await getImg(it.src);if(im)c.drawImage(im,-it.w/2,-it.h/2,it.w,it.h)}
   if(it.type==="text"){
-   ctx.font=`${fontW(it.font)} ${BASE}px "${it.font}"`;ctx.fillStyle=it.fill;ctx.strokeStyle=it.stroke;ctx.lineWidth=(it.sw||0)*2;ctx.lineJoin="round";
-   const paint=(t,x,y)=>{if(it.out&&it.sw)ctx.strokeText(t,x,y);ctx.fillText(t,x,y)};
-   if(!it.curve){ctx.textAlign="center";ctx.textBaseline="middle";paint(it.text,0,0)}
-   else{const g=arcGeom(it),o=BASE*.35;ctx.textAlign="center";ctx.textBaseline="alphabetic";
-    const chars=[...it.text],ws=chars.map(c=>ctx.measureText(c).width),tot=ws.reduce((x,y)=>x+y,0);let s=-tot/2;
-    chars.forEach((ch,i)=>{const m=s+ws[i]/2,al=m/g.R;ctx.save();
-     if(g.up){ctx.translate(g.R*Math.sin(al),o+g.R*(1-Math.cos(al)));ctx.rotate(al)}else{ctx.translate(g.R*Math.sin(al),o-g.R*(1-Math.cos(al)));ctx.rotate(-al)}
-     paint(ch,0,0);ctx.restore();s+=ws[i]})}
+   const f=fontInfo(it.font),{G,skew}=layoutText(it);
+   if(skew)c.transform(1,Math.tan(skew*Math.PI/180),0,1,0,0);
+   c.font=fontSpec(f,BASE);c.textAlign="center";c.textBaseline="alphabetic";c.lineJoin="round";
+   for(const l of textLayers(it)){c.fillStyle=l.fill;if(l.stroke){c.strokeStyle=l.stroke;c.lineWidth=l.sw}
+    for(const g of G){c.save();c.translate(g.x+l.dx,g.y+l.dy);if(g.r)c.rotate(g.r*Math.PI/180);if(g.sy!==1){c.translate(0,g.ay);c.scale(1,g.sy);c.translate(0,-g.ay)}
+     if(l.stroke)c.strokeText(g.c,0,0);c.fillText(g.c,0,0);c.restore()}}
   }
-  ctx.restore();
+  c.restore();
  }
+ if(S.distress){const D=ensureDistress();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation="destination-out";c.drawImage(D.alpha,0,0,LC.width,LC.height);c.globalCompositeOperation="source-over"}
+ ctx.drawImage(LC,0,0,500,625);
  ctx.restore();
 }
 async function mockup(){
@@ -787,10 +1107,10 @@ function summary(name,email,notes){
  t+="Total shirts: "+P.qty+"\n";
  ["front","back"].forEach(side=>{const L=S.items[side];if(!L.length)return;const c=sideColors(side);
   t+="\n"+side.toUpperCase()+" ("+c.n+" ink "+(c.n===1?"color":"colors")+": "+c.list.join(", ")+")\n";
-  L.forEach(it=>{const w=worldBox(it);const sz=w?` about ${(w.w/PPI).toFixed(1)}in x ${(w.h/PPI).toFixed(1)}in`:"";
-   if(it.type==="text")t+=`  - Text "${it.text}" in ${it.font}, ${it.fill}${it.out?`, outline ${it.stroke}`:""}${it.curve?`, curved ${it.curve}`:""},${sz}\n`;
+  L.forEach(it=>{const w=worldBox(it);const sz=w?` about ${(w.w/unitsPerInch()).toFixed(1)}in x ${(w.h/unitsPerInch()).toFixed(1)}in`:"";
+   if(it.type==="text")t+=`  - Text "${String(it.text).replace(/\n/g," / ")}" in ${it.font}, ${it.fill}${it.out?`, outline ${it.stroke}`:""}${it.sh?`, shadow ${it.shc}`:""}${it.shape!=="none"?`, shape ${SHAPE_NAME[it.shape]} ${it.amt}`:""}${it.ls?`, letter spacing ${it.ls}`:""}${it.fx||it.fy?", flipped":""},${sz}\n`;
    if(it.type==="art")t+=`  - Art: ${ART[it.art][0]} in ${it.fill},${sz}\n`;
-   if(it.type==="img")t+=`  - Uploaded image "${it.name||"upload"}" (${it.colors||2} colors est.),${sz}\n`})});
+   if(it.type==="img")t+=it.ai?`  - AI art from the prompt "${it.ai}" (${it.colors} colors),${sz}\n`:`  - Uploaded image "${it.name||"upload"}" (${it.colors||2} colors est.),${sz}\n`})});
  t+="\nEstimated total: "+money(P.total)+(P.qty?" (about "+money(P.total/P.qty)+" per shirt, screens included)":"")+"\n";
  if(notes)t+="\nNotes: "+notes+"\n";
  t+="\nMOCKUP AND ARTWORK: The customer was asked to email the mockup image and any artwork files separately.\n(Ballpark from the website shirt designer. Final price to be confirmed by Joe.)";
@@ -822,13 +1142,14 @@ $("send").addEventListener("submit",async e=>{
 
 /* ===== BOOT ===== */
 function start(d){
- let saved=null;try{saved=JSON.parse(localStorage.getItem("ddt-designer-v2")||"null")}catch(e){}
+ let saved=null;try{saved=JSON.parse(localStorage.getItem("ddt-designer-v3")||"null")}catch(e){}
  S=(d&&d.S)||saved||SAMPLE();
  if(!S.items||!S.qty)S=SAMPLE();
+ normAll(S);if(S.distress)ensureDistress();
  lastSaved=snap();
  window.claude?.hot?.snapshot?.(()=>({S}));
  renderAll();
- if(document.fonts&&document.fonts.load){Promise.all(FONTS.map(([f,w])=>document.fonts.load(`${w} 40px "${f}"`).catch(()=>0))).then(()=>{renderItems();renderEdit()})}
+ fontsThenRender(["front","back"].flatMap(sd=>S.items[sd].filter(i=>i.type==="text").map(i=>i.font)).concat(["Anton"]));
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
