@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shirt designer</title>
+<meta name="claude:search" content="A shirt design studio for a custom screen printing shop. Pick a tee, long sleeve or hoodie and a color, add text, art and uploaded images to the front and back, drag, resize and rotate them, then enter sizes for a live price and send the design for a quote. Dark, cream and orange shop styling, similar to online custom t-shirt designers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Courier+Prime:wght@700&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&family=Lobster&family=Oswald:wght@500;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@700&family=Roboto+Slab:wght@700&family=Russo+One&family=Rye&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F8F4ED;--paper:#EAE3D6;--ink:#1A1613;--text:#2B2520;--muted:#6B6158;--line:#1A1613;--or:#EB940E;--or2:#B36A00;--field:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;color:var(--ink);margin:0;line-height:1.05;text-transform:uppercase;letter-spacing:.01em}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.lbl{font:700 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:0 0 8px;display:block}
+.btn{font:700 13px/1 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.dark{background:var(--ink);color:#fff}.btn.dark:hover{background:var(--or);color:var(--ink);border-color:var(--or)}
+.btn.or{background:var(--or);border-color:var(--or);color:var(--ink)}.btn.or:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default;background:var(--bg);color:var(--ink)}
+input[type=text],input[type=email],input[type=number],select,textarea{width:100%;min-height:44px;padding:8px 12px;font-size:16px;border:2px solid var(--ink);background:var(--field);border-radius:0}
+input[type=range]{width:100%;accent-color:var(--or);height:32px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ink);color:#F8F4ED;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(16px,3vw,32px)}
+.top h1{color:#F8F4ED;font-size:clamp(24px,3vw,34px)}
+.top h1 span{color:var(--or)}
+.top p{margin:2px 0 0;color:#D3CCC4;font-size:14px}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
+.top .btn{background:transparent;color:#F8F4ED;border-color:#5A5047}
+.top .btn:hover{background:var(--or);color:var(--ink);border-color:var(--or)}
+</style>
+<header class="top">
+  <div>
+    <h1>Design Dog Tees <span>shirt designer</span></h1>
+    <p>Build your shirt, see a ballpark price, and send it to Joe for a real quote.</p>
+  </div>
+  <div class="acts">
+    <button class="btn" id="undo" title="Undo (Ctrl+Z)">&#8630; Undo</button>
+    <button class="btn" id="redo" title="Redo (Ctrl+Shift+Z)">&#8631; Redo</button>
+    <button class="btn" id="startOver">Start over</button>
+  </div>
+</header>
+
+<style>
+.studio{display:grid;grid-template-columns:320px minmax(0,1fr) 340px;gap:0;border-bottom:2px solid var(--ink)}
+@media(max-width:1100px){.studio{grid-template-columns:300px minmax(0,1fr)}.order{grid-column:1/-1;border-left:0!important;border-top:2px solid var(--ink)}}
+@media(max-width:760px){.studio{grid-template-columns:minmax(0,1fr)}.tools{order:2;border-right:0!important;border-top:2px solid var(--ink)}.stagewrap{order:1}.order{order:3}}
+.tools{border-right:2px solid var(--ink);background:var(--bg);display:flex;flex-direction:column}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:2px solid var(--ink)}
+.tabs button{border:0;border-right:2px solid var(--ink);background:var(--paper);min-height:58px;font:700 11px/1.1 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
+.tabs button:last-child{border-right:0}
+.tabs button svg{width:20px;height:20px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--or)}
+.panel{padding:18px;display:none;flex-direction:column;gap:16px}
+.panel.on{display:flex}
+.panel h2{font-size:26px}
+.hint{font-size:14px;color:var(--muted);margin:0}
+.gar{display:grid;gap:8px}
+.gar button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;border:2px solid var(--ink);background:var(--bg);padding:6px 10px 6px 6px;min-height:60px}
+.gar button[aria-pressed=true]{background:var(--ink);color:#fff}
+.gar button[aria-pressed=true] small{color:#D3CCC4}
+.gar svg{width:52px;height:52px}
+.gar b{display:block;font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:15px;line-height:1.1}
+.gar small{display:block;font-size:12px;color:var(--muted)}
+.gar em{font-style:normal;font:700 12px "IBM Plex Mono",monospace}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:36px;height:36px;border:2px solid var(--ink);padding:0;position:relative}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--or)}
+.swname{font-size:14px;margin:8px 0 0;color:var(--muted)}
+.fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:260px;overflow:auto;padding:2px}
+.fonts button{border:2px solid var(--ink);background:#fff;min-height:44px;font-size:19px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fonts button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.arts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.arts button{aspect-ratio:1;border:2px solid var(--ink);background:#fff;padding:10px}
+.arts button:hover{background:var(--paper)}
+.arts svg{width:100%;height:100%}
+.drop{border:2px dashed var(--ink);background:#fff;padding:22px 14px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.drop.over{background:var(--paper)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.layers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.layers li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px;align-items:center;border:2px solid var(--ink);background:#fff;padding:4px 4px 4px 10px}
+.layers li.sel{background:var(--ink);color:#fff}
+.layers li>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.layers .mini{min-height:36px;min-width:36px;padding:0;border:2px solid currentColor;background:transparent;color:inherit;font-size:16px}
+.empty{font-size:14px;color:var(--muted);border:2px dashed #b8ae9f;padding:14px;text-align:center}
+.edit{border-top:2px solid var(--ink);padding:18px;display:none;flex-direction:column;gap:14px;background:#fff}
+.edit.on{display:flex}
+.edit .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.edit h2{font-size:22px}
+.tog{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--or)}
+.dim{font:700 12px "IBM Plex Mono",monospace;color:var(--muted)}
+</style>
+
+<main class="studio">
+<section class="tools" aria-label="Design tools">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-product" aria-selected="true" data-p="product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/></svg>Product</button>
+    <button role="tab" id="t-text" aria-selected="false" data-p="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6V4h16v2M12 4v16M9 20h6"/></svg>Text</button>
+    <button role="tab" id="t-art" aria-selected="false" data-p="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.5 6 .8-4.4 4.1 1.1 6L12 16.6 6.7 19.4l1.1-6L3.4 9.3l6-.8Z"/></svg>Art</button>
+    <button role="tab" id="t-upload" aria-selected="false" data-p="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>Upload</button>
+    <button role="tab" id="t-layers" aria-selected="false" data-p="layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Layers</button>
+  </div>
+
+  <div class="panel on" id="p-product">
+    <h2>Pick your shirt</h2>
+    <p class="hint" style="margin-top:-8px">These are a few favorites to get you started. We carry every major brand, style and color, so if you want something different, just ask Joe.</p>
+    <div class="gar" id="garList"></div>
+    <div>
+      <span class="lbl">Shirt color</span>
+      <div class="sw" id="garColors"></div>
+      <p class="swname" id="garColorName"></p>
+    </div>
+  </div>
+
+  <div class="panel" id="p-text">
+    <h2>Add text</h2>
+    <label class="lbl" for="newText">Your text</label>
+    <input type="text" id="newText" value="Your text here" maxlength="60">
+    <button class="btn dark" id="addText">+ Add to shirt</button>
+    <span class="lbl">Quick adds</span>
+    <div class="two">
+      <button class="btn" data-quick="team">Team name</button>
+      <button class="btn" data-quick="number">Big number</button>
+      <button class="btn" data-quick="chest">Left chest</button>
+      <button class="btn" data-quick="arch">Arched title</button>
+    </div>
+    <p class="hint">Click any text on the shirt to change its font, color, outline and curve.</p>
+  </div>
+
+  <div class="panel" id="p-art">
+    <h2>Add art</h2>
+    <div class="arts" id="artList"></div>
+    <p class="hint">Art goes on in your selected ink color. Resize, rotate and recolor it after.</p>
+  </div>
+
+  <div class="panel" id="p-upload">
+    <h2>Upload your art</h2>
+    <label class="drop" id="drop">
+      <strong>Drop an image here</strong>
+      <span class="hint">PNG, JPG, GIF or SVG. Transparent PNGs look best.</span>
+      <span class="btn dark">Choose a file</span>
+      <input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/svg+xml,image/webp" hidden>
+    </label>
+    <p class="hint">For printing, Joe will ask for your best file: vector AI, EPS or PDF, or a 300 dpi image. This upload is for placement and the mockup.</p>
+  </div>
+
+  <div class="panel" id="p-layers">
+    <h2>Layers</h2>
+    <p class="hint" id="layersSide"></p>
+    <ul class="layers" id="layerList"></ul>
+  </div>
+
+  <div class="edit" id="edit" aria-live="polite">
+    <div class="head"><h2 id="editTitle">Edit text</h2><button class="btn" id="deselect">Done</button></div>
+    <div id="edText">
+      <label class="lbl" for="edTextVal">Text</label>
+      <input type="text" id="edTextVal" maxlength="60">
+    </div>
+    <div id="edFont">
+      <span class="lbl">Font</span>
+      <div class="fonts" id="fontList"></div>
+    </div>
+    <div id="edColor">
+      <span class="lbl" id="edColorLbl">Ink color</span>
+      <div class="sw" id="inkColors"></div>
+    </div>
+    <div id="edOutline">
+      <label class="tog"><input type="checkbox" id="edOut"> Outline</label>
+      <div id="edOutOpts">
+        <div class="sw" id="outColors"></div>
+        <label class="lbl" for="edOutW" style="margin-top:10px">Outline thickness</label>
+        <input type="range" id="edOutW" min="1" max="8" step="0.5">
+      </div>
+    </div>
+    <div id="edCurve">
+      <label class="lbl" for="edCurveV">Curve</label>
+      <input type="range" id="edCurveV" min="-100" max="100" step="1">
+    </div>
+    <div id="edImg">
+      <label class="lbl" for="edImgColors">Ink colors in this image</label>
+      <select id="edImgColors"><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select>
+      <p class="hint" style="margin-top:6px">Screen printing uses one screen per ink color. Not sure? Pick your best guess and Joe will confirm.</p>
+    </div>
+    <div>
+      <label class="lbl" for="edRot">Rotate</label>
+      <input type="range" id="edRot" min="-180" max="180" step="1">
+    </div>
+    <div>
+      <label class="lbl" for="edSize">Size</label>
+      <input type="range" id="edSize" min="0.15" max="4" step="0.01">
+      <span class="dim" id="edDim"></span>
+    </div>
+    <div class="two">
+      <button class="btn" id="cH">Center</button>
+      <button class="btn" id="toChest">Left chest</button>
+      <button class="btn" id="fwd">Bring forward</button>
+      <button class="btn" id="back">Send back</button>
+      <button class="btn" id="dup">Duplicate</button>
+      <button class="btn" id="del">Delete</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.stagewrap{background:var(--paper);display:flex;flex-direction:column;align-items:center;padding:18px clamp(10px,2vw,24px) 22px;gap:14px;position:relative}
+.stagewrap::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#c9bfae 1px,transparent 1.4px);background-size:16px 16px;opacity:.7;pointer-events:none}
+.stagebar{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;max-width:640px}
+.sides{display:flex;border:2px solid var(--ink)}
+.sides button{border:0;min-height:44px;padding:0 20px;background:var(--bg);font:700 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.sides button+button{border-left:2px solid var(--ink)}
+.sides button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.gname{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:15px;color:var(--ink)}
+#stage{position:relative;width:100%;max-width:640px;aspect-ratio:500/560;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+#stage .it{cursor:move}
+.warn{position:relative;font-size:14px;background:#fff;border:2px solid var(--ink);padding:8px 12px;max-width:640px;display:none}
+.warn.on{display:block}
+.legend{position:relative;font-size:13px;color:var(--muted);text-align:center;max-width:640px;margin:0}
+</style>
+<section class="stagewrap" aria-label="Shirt preview">
+  <div class="stagebar">
+    <div class="sides" role="group" aria-label="Shirt side">
+      <button id="sFront" aria-pressed="true">Front</button>
+      <button id="sBack" aria-pressed="false">Back</button>
+    </div>
+    <span class="gname" id="gName"></span>
+  </div>
+  <svg id="stage" viewBox="0 0 500 560" aria-label="Shirt design preview" role="img">
+    <defs>
+      <linearGradient id="shade" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".22"/>
+        <stop offset=".18" stop-color="#000" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#fff" stop-opacity=".07"/>
+        <stop offset=".82" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".22"/>
+      </linearGradient>
+      <linearGradient id="shadeV" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".06"/>
+        <stop offset=".7" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".12"/>
+      </linearGradient>
+      <clipPath id="pa"><rect id="paRect"/></clipPath>
+      <clipPath id="shirtClip"><path id="shirtClipPath"/></clipPath>
+    </defs>
+    <g id="shirt"></g>
+    <rect id="area" fill="none" stroke-dasharray="6 5" stroke-width="1.5" pointer-events="none"/>
+    <rect id="chestBox" fill="none" stroke-dasharray="3 4" stroke-width="1" pointer-events="none"/>
+    <line id="guide" stroke="#EB940E" stroke-width="1.5" stroke-dasharray="4 3" visibility="hidden" pointer-events="none"/>
+    <g id="items" clip-path="url(#pa)"></g>
+    <g id="sel"></g>
+  </svg>
+  <p class="warn" id="warn"></p>
+  <p class="legend">Starts with a sample design, so change anything. Dashed box is the print area. Drag to move, use the corner handle to resize and the top handle to rotate. Arrow keys nudge.</p>
+</section>
+
+<style>
+.order{border-left:2px solid var(--ink);background:var(--bg);padding:18px;display:flex;flex-direction:column;gap:18px}
+.order h2{font-size:26px}
+.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sizes label{display:flex;flex-direction:column;gap:4px;font:700 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
+.sizes input{text-align:center;padding:6px}
+.est{background:var(--ink);color:#F8F4ED;padding:18px;border:2px solid var(--ink)}
+.est .lbl{color:#D3CCC4}
+.big{font-family:Anton,Impact,sans-serif;font-size:54px;line-height:1;color:var(--or)}
+.per{font-size:15px;margin:4px 0 12px;color:#F8F4ED}
+.brk{display:grid;gap:4px;font-size:13px;border-top:1px solid #4A423B;padding-top:10px;color:#D3CCC4}
+.brk div{display:flex;justify-content:space-between;gap:10px}
+.brk b{color:#F8F4ED;font-weight:500;white-space:nowrap}
+.inks{display:grid;gap:6px;font-size:14px}
+.inks div{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid var(--ink);background:#fff;padding:6px 10px}
+.inks i{display:inline-flex;gap:3px;vertical-align:middle}
+.inks i span{width:14px;height:14px;border:1px solid var(--ink);display:inline-block}
+.fine{font-size:12px;color:var(--muted);margin:0}
+.msg{font-size:14px;padding:10px 12px;border:2px solid var(--ink);display:none}
+.msg.on{display:block}.msg.ok{background:#e4f4e6}.msg.err{background:#fbe3dc}
+.msg a{color:var(--ink);font-weight:700}
+.hp{position:absolute;left:-9999px}
+</style>
+<aside class="order" aria-label="Sizes and price">
+  <div>
+    <h2>Sizes &amp; price</h2>
+    <p class="hint">Enter how many of each size. Mix sizes however you need.</p>
+  </div>
+  <div class="sizes" id="sizes"></div>
+  <div class="inks" id="inks"></div>
+  <div class="est">
+    <span class="lbl">Estimated total</span>
+    <div class="big" id="total">$0.00</div>
+    <div class="per" id="each"></div>
+    <div class="brk" id="brk"></div>
+  </div>
+  <p class="fine">Ballpark only. Final pricing depends on artwork and garment availability, and Joe confirms the real number before anything prints.</p>
+  <button class="btn" id="mock">Save mockup image</button>
+  <form id="send" style="display:grid;gap:10px" novalidate>
+    <h2 style="font-size:22px">Send it to Joe</h2>
+    <label class="lbl" for="cName" style="margin:0">Your name</label>
+    <input type="text" id="cName" autocomplete="name">
+    <label class="lbl" for="cEmail" style="margin:0">Email</label>
+    <input type="email" id="cEmail" autocomplete="email">
+    <label class="lbl" for="cNotes" style="margin:0">Notes (optional)</label>
+    <textarea id="cNotes" rows="3" placeholder="Deadline, ink colors, anything Joe should know"></textarea>
+    <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn or" id="sendBtn" type="submit">Send my design &#8594;</button>
+    <div class="msg" id="msg" role="status"></div>
+    <p class="fine">Rather talk it through? Call or text Joe at 512-419-8594, or email joe@designdogtees.com.</p>
+  </form>
+</aside>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(26,22,19,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.dlg.on{display:flex}
+.dlg>div{background:var(--bg);border:2px solid var(--ink);max-width:900px;width:100%;max-height:92vh;overflow:auto;padding:18px;display:grid;gap:12px}
+.dlg img{width:100%;height:auto;border:2px solid var(--ink);background:#fff}
+.dlg .row{justify-content:flex-end}
+.dlg .row>*{flex:0 0 auto}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div>
+    <h2 id="dlgT" style="font-size:26px">Your mockup</h2>
+    <p class="hint" id="dlgHint">Front and back of your design. Save the image and attach it when you email Joe.</p>
+    <img id="dlgImg" alt="Mockup of the shirt design, front and back">
+    <div class="row"><button class="btn dark" id="dlgSave">Download PNG</button><button class="btn" id="dlgClose">Close</button></div>
+  </div>
+</div>
+<div class="dlg" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfT">
+  <div style="max-width:420px">
+    <h2 id="cfT" style="font-size:24px">Start over?</h2>
+    <p class="hint">This clears both sides of your design. You can undo it.</p>
+    <div class="row"><button class="btn dark" id="cfYes">Clear design</button><button class="btn" id="cfNo">Keep it</button></div>
+  </div>
+</div>
+
+<script>
+{
+/* ===== DATA (shirts and pricing match the shirt cost calculator) ===== */
+const QUOTE_EMAIL="joe@designdogtees.com", SCREEN_FEE=20, PPI=13; // ~13 shirt units per inch
+const PRINT=[
+  {min:1,max:11,p:[7.41,9.66,11.91,12.54,13.35,13.80]},
+  {min:12,max:23,p:[5.70,6.87,8.22,8.40,9.66,11.91]},
+  {min:24,max:47,p:[5.34,5.88,6.69,7.50,8.31,9.12]},
+  {min:48,max:71,p:[4.35,4.89,5.52,6.06,6.60,7.14]},
+  {min:72,max:95,p:[3.99,4.62,5.16,5.70,6.24,6.78]},
+  {min:96,max:143,p:[3.72,4.26,4.80,5.34,5.97,6.51]},
+  {min:144,max:288,p:[3.18,3.90,4.44,4.98,5.61,5.97]},
+  {min:289,max:480,p:[2.82,3.54,4.26,4.98,5.25,5.61]},
+  {min:481,max:743,p:[2.55,3.27,3.72,4.17,4.44,4.80]},
+  {min:744,max:Infinity,p:[2.37,3.09,3.54,3.72,3.90,4.26]}];
+const C=(n,h)=>({n,h});
+const GARMENTS=[
+ {id:"boxy",name:"Basic Boxy Fit Tee",model:"Gildan 5000",shape:"tee",price:2.82,x2:4.66,x3:5.52,colors:[C("Black","#1d1d1f"),C("White","#ffffff"),C("Sport Grey","#a7a9ac"),C("Charcoal","#4a4a4d"),C("Navy","#1f2a44"),C("Royal","#1f4fa3"),C("Red","#c0242c"),C("Maroon","#5c1a28"),C("Forest Green","#1f3d2b"),C("Orange","#e9661c"),C("Gold","#f0a81c"),C("Sand","#d8c7a5")]},
+ {id:"light",name:"Premium Lightweight Tee",model:"Bella+Canvas 3001C",shape:"tee",price:4.62,x2:6.25,x3:7.27,colors:[C("Black","#1b1b1c"),C("White","#ffffff"),C("Athletic Heather","#b4b4b2"),C("Dark Grey Heather","#4b4b4d"),C("Navy","#202b45"),C("True Royal","#2357b5"),C("Red","#c42232"),C("Kelly","#1f8a4c"),C("Maroon","#5b1d2c"),C("Heather Mauve","#b98a8c"),C("Soft Pink","#f3c9cf"),C("Mustard","#d9a12b")]},
+ {id:"vintage",name:"Premium Vintage Wash Tee",model:"Comfort Colors 1717",shape:"tee",price:6.82,x2:8.45,x3:10.29,colors:[C("Pepper","#545354"),C("Black","#2a2a2b"),C("White","#fbfaf6"),C("Ivory","#f1ead7"),C("Granite","#8f9092"),C("Blue Jean","#5d7590"),C("Crimson","#9c3a45"),C("Moss","#66714f"),C("Watermelon","#d9606a"),C("Mustard","#d9a33f"),C("Chalky Mint","#a9d8c8"),C("Yam","#c8682f")]},
+ {id:"dri",name:"Basic Dri Fit Tee",model:"Team 365 TT11",shape:"tee",price:4.27,x2:5.30,x3:7.36,colors:[C("Black","#1c1c1e"),C("White","#ffffff"),C("Sport Graphite","#5b5c60"),C("Sport Silver","#b9bbbf"),C("Sport Dark Navy","#1c2640"),C("Sport Royal","#2050b0"),C("Sport Red","#c8202e"),C("Sport Kelly","#1d8a48"),C("Sport Orange","#ef6a1f"),C("Sport Athletic Gold","#f2b31d")]},
+ {id:"long",name:"Classic Long Sleeve Tee",model:"Gildan 5400",shape:"long",price:4.48,x2:5.43,x3:7.49,colors:[C("Black","#1d1d1f"),C("White","#ffffff"),C("Sport Grey","#a7a9ac"),C("Charcoal","#4a4a4d"),C("Navy","#1f2a44"),C("Royal","#1f4fa3"),C("Red","#c0242c"),C("Maroon","#5c1a28"),C("Forest Green","#1f3d2b")]},
+ {id:"hoody",name:"Classic Pullover Hoody",model:"Gildan G185",shape:"hood",price:13.14,x2:16.20,x3:18.99,colors:[C("Black","#1d1d1f"),C("White","#ffffff"),C("Sport Grey","#a7a9ac"),C("Dark Heather","#4d4f53"),C("Navy","#1f2a44"),C("Royal","#1f4fa3"),C("Red","#c0242c"),C("Maroon","#5c1a28"),C("Forest Green","#1f3d2b"),C("Sand","#d8c7a5")]}];
+const INKS=[C("Black","#111111"),C("White","#ffffff"),C("Dog Orange","#EB940E"),C("Gold","#f2c12e"),C("Red","#d0202e"),C("Royal","#1f4fb8"),C("Navy","#1b2a4a"),C("Kelly Green","#16924a"),C("Purple","#5b2d8e"),C("Pink","#ef7fb0"),C("Grey","#9a9a9a"),C("Brown","#6b4429"),C("Teal","#119a9a"),C("Cream","#efe6cf")];
+const FONTS=[["Anton","400"],["Bebas Neue","400"],["Oswald","700"],["Archivo Black","400"],["Russo One","400"],["Black Ops One","400"],["Bangers","400"],["Permanent Marker","400"],["Rye","400"],["Shrikhand","400"],["Lobster","400"],["Pacifico","400"],["Roboto Slab","700"],["Playfair Display","700"],["Courier Prime","700"],["Heebo","700"]];
+const SIZES=[["S","b"],["M","b"],["L","b"],["XL","b"],["2XL","x2"],["3XL","x3"]];
+
+/* ===== SHIRT SHAPES (viewBox 500 x 560) ===== */
+const TEE_BODY=(neck)=>`M196 38 L128 58 C108 64 92 74 84 86 L40 170 L96 196 L122 150 C122 250 120 400 122 520 Q250 532 378 520 C380 400 378 250 378 150 L404 196 L460 170 L416 86 C408 74 392 64 372 58 L304 38 ${neck} Z`;
+const LONG_BODY=(neck)=>`M196 38 L128 58 C108 64 92 74 86 90 L50 426 L92 434 L122 162 C122 260 120 400 122 520 Q250 532 378 520 C380 400 378 260 378 162 L408 434 L450 426 L414 90 C408 74 392 64 372 58 L304 38 ${neck} Z`;
+const HOOD_BODY=`M200 62 L130 74 C108 80 94 90 88 102 L52 440 L94 448 L122 178 C120 280 118 420 118 528 L382 528 C382 420 380 280 378 178 L406 448 L448 440 L412 102 C406 90 392 80 370 74 L300 62 Z`;
+const SHAPES={
+ tee:{
+  front:{body:TEE_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:165,y:112,w:170,h:236},chest:{x:282,y:112,w:54,h:54}},
+  back:{body:TEE_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:160,y:86,w:180,h:270}}},
+ long:{
+  front:{body:LONG_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:165,y:112,w:170,h:236},chest:{x:282,y:112,w:54,h:54}},
+  back:{body:LONG_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:160,y:86,w:180,h:270}}},
+ hood:{
+  front:{body:HOOD_BODY,parts:[{d:"M200 64 C168 44 180 4 250 2 C320 4 332 44 300 64 C300 92 280 108 250 108 C220 108 200 92 200 64 Z"},{d:"M212 58 C206 32 224 16 250 16 C276 16 294 32 288 58 C284 82 270 94 250 94 C230 94 216 82 212 58 Z",dark:.38}],lines:["M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M170 372 L330 372 L352 470 L148 470 Z","M190 372 L170 470","M310 372 L330 470","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],strings:["M234 100 L229 176","M266 100 L271 176"],area:{x:168,y:150,w:164,h:190},chest:{x:282,y:150,w:52,h:52}},
+  back:{body:HOOD_BODY,parts:[{d:"M196 64 C176 38 196 8 250 6 C304 8 324 38 304 64 C290 92 270 110 250 112 C230 110 210 92 196 64 Z"}],lines:["M250 8 L250 110","M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],area:{x:160,y:132,w:180,h:250}}}};
+
+/* ===== CLIP ART (100 x 100 boxes) ===== */
+const ell=(cx,cy,rx,ry,cw=1)=>`M${cx-rx} ${cy} a${rx} ${ry} 0 1 ${cw} ${2*rx} 0 a${rx} ${ry} 0 1 ${cw} ${-2*rx} 0 Z`;
+const burst=(()=>{let d="";for(let i=0;i<32;i++){const a=i/32*Math.PI*2-Math.PI/2,r=i%2?34:48;d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+" "+(50+r*Math.sin(a)).toFixed(1)+" "}return d+"Z"})();
+const ART=[
+ ["Star","M50 4 L61.5 37 L96 37.5 L68.5 58.5 L78.5 92 L50 72 L21.5 92 L31.5 58.5 L4 37.5 L38.5 37 Z"],
+ ["Heart","M50 90 C20 68 5 52 5 32 C5 17 17 6 31 6 C40 6 47 11 50 19 C53 11 60 6 69 6 C83 6 95 17 95 32 C95 52 80 68 50 90 Z"],
+ ["Bolt","M60 3 L18 57 L46 57 L36 97 L84 39 L55 39 L64 3 Z"],
+ ["Paw","M50 50 C68 50 82 66 82 79 C82 91 70 95 50 95 C30 95 18 91 18 79 C18 66 32 50 50 50 Z "+ell(20,44,9,12)+ell(38,24,9,12)+ell(62,24,9,12)+ell(80,44,9,12)],
+ ["Bone","M25 42 L75 42 L75 58 L25 58 Z "+ell(20,38,13,13)+ell(20,62,13,13)+ell(80,38,13,13)+ell(80,62,13,13)],
+ ["Crown","M8 78 L14 26 L34 52 L50 16 L66 52 L86 26 L92 78 Z M10 84 L90 84 L90 94 L10 94 Z"],
+ ["Flame","M50 3 C60 24 80 34 80 60 C80 81 66 97 50 97 C34 97 20 83 20 64 C20 47 30 40 34 29 C38 43 44 48 48 50 C45 34 43 19 50 3 Z"],
+ ["Burst",burst],
+ ["Ring",ell(50,50,46,46,1)+" "+ell(50,50,34,34,0)],
+ ["Banner","M3 36 L22 36 L22 28 L78 28 L78 36 L97 36 L88 51 L97 66 L78 66 L78 72 L22 72 L22 66 L3 66 L12 51 Z"],
+ ["Arrow","M6 40 L60 40 L60 20 L95 50 L60 80 L60 60 L6 60 Z"],
+ ["Music note","M40 14 L86 4 L86 68 C86 77 78 84 68 84 C59 84 53 79 53 72 C53 64 61 58 70 58 C73 58 76 59 78 60 L78 24 L48 31 L48 78 C48 87 40 94 30 94 C21 94 15 89 15 82 C15 74 23 68 32 68 C35 68 38 69 40 70 Z"]];
+
+/* ===== STATE ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+let uid=1; const nid=()=>"i"+(Date.now().toString(36))+(uid++);
+const SAMPLE=()=>({garment:"boxy",color:"#1d1d1f",side:"front",qty:{S:0,M:6,L:6,XL:0,"2XL":0,"3XL":0},
+ items:{front:[
+  {id:nid(),type:"text",text:"DESIGN DOG",font:"Anton",fill:"#EB940E",stroke:"#ffffff",sw:0,out:false,curve:38,x:250,y:182,s:.85,r:0},
+  {id:nid(),type:"art",art:3,fill:"#EB940E",x:250,y:246,s:.5,r:0},
+  {id:nid(),type:"text",text:"AUSTIN, TX",font:"Oswald",fill:"#ffffff",stroke:"#ffffff",sw:0,out:false,curve:0,x:250,y:300,s:.7,r:0}],
+  back:[]}});
+let S; const imgCache={};
+let sel=null, hist=[], fut=[];
+const G=()=>GARMENTS.find(g=>g.id===S.garment);
+const SH=()=>SHAPES[G().shape][S.side];
+const items=()=>S.items[S.side];
+const findItem=id=>items().find(i=>i.id===id);
+
+/* ===== HISTORY ===== */
+const snap=()=>JSON.stringify(S);
+function commit(){hist.push(lastSaved);if(hist.length>80)hist.shift();fut=[];lastSaved=snap();persist();btns()}
+let lastSaved="";
+function undo(){if(!hist.length)return;fut.push(snap());S=JSON.parse(hist.pop());lastSaved=snap();sel=null;persist();renderAll()}
+function redo(){if(!fut.length)return;hist.push(snap());S=JSON.parse(fut.pop());lastSaved=snap();sel=null;persist();renderAll()}
+function btns(){$("undo").disabled=!hist.length;$("redo").disabled=!fut.length}
+function persist(){try{localStorage.setItem("ddt-designer",snap())}catch(e){}}
+
+/* ===== TEXT METRICS ===== */
+const mctx=document.createElement("canvas").getContext("2d");
+const fontW=f=>(FONTS.find(x=>x[0]===f)||[f,"400"])[1];
+const BASE=40; // base font size in shirt units at scale 1
+function measure(t,f){mctx.font=`${fontW(f)} ${BASE}px "${f}"`;return mctx.measureText(t).width}
+function arcGeom(it){const L=Math.max(10,measure(it.text,it.font));const k=Math.abs(it.curve)/100;const phi=Math.max(.05,k*Math.PI*1.1);const R=L/phi;const A=Math.min(Math.PI*.98,phi/2+.35);return {L,R,A,up:it.curve>0}}
+function arcPath(g){const {R,A,up}=g,sx=R*Math.sin(A),dy=R*(1-Math.cos(A)),big=2*A>Math.PI?1:0,o=BASE*.35;
+ return up?`M${(-sx).toFixed(2)} ${(dy+o).toFixed(2)} A${R.toFixed(2)} ${R.toFixed(2)} 0 ${big} 1 ${sx.toFixed(2)} ${(dy+o).toFixed(2)}`
+          :`M${(-sx).toFixed(2)} ${(o-dy).toFixed(2)} A${R.toFixed(2)} ${R.toFixed(2)} 0 ${big} 0 ${sx.toFixed(2)} ${(o-dy).toFixed(2)}`}
+
+/* ===== RENDER: shirt ===== */
+const svg=$("stage");
+function lum(h){const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)/255}
+function renderShirt(){
+ const sh=SH(),col=S.color,light=lum(col)>.6;
+ const line=light?"rgba(0,0,0,.28)":"rgba(0,0,0,.45)", hi=light?"rgba(0,0,0,.10)":"rgba(255,255,255,.10)";
+ let h=`<path d="${sh.body}" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width="1.5" stroke-linejoin="round"/>`;
+ h+=`<path d="${sh.body}" fill="url(#shade)"/><path d="${sh.body}" fill="url(#shadeV)"/>`;
+ sh.parts.forEach(p=>{h+=`<path d="${p.d}" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>`;h+=p.dark?`<path d="${p.d}" fill="#000" opacity="${p.dark}"/>`:`<path d="${p.d}" fill="url(#shadeV)"/>`});
+ sh.lines.forEach(d=>{h+=`<path d="${d}" fill="none" stroke="${line}" stroke-width="1.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${hi}" stroke-width="1" transform="translate(0 1.5)"/>`});
+ (sh.strings||[]).forEach(d=>{h+=`<path d="${d}" stroke="${light?"#9b9b9b":"#e9e6df"}" stroke-width="4" stroke-linecap="round"/>`});
+ $("shirt").innerHTML=h;
+ const a=sh.area,ar=$("area"),pr=$("paRect");
+ [ar,pr].forEach(r=>{r.setAttribute("x",a.x);r.setAttribute("y",a.y);r.setAttribute("width",a.w);r.setAttribute("height",a.h)});
+ ar.setAttribute("stroke",light?"rgba(0,0,0,.45)":"rgba(255,255,255,.55)");
+ const cb=$("chestBox");
+ if(sh.chest&&sel&&dragMode){cb.setAttribute("x",sh.chest.x);cb.setAttribute("y",sh.chest.y);cb.setAttribute("width",sh.chest.w);cb.setAttribute("height",sh.chest.h);cb.setAttribute("stroke",light?"rgba(0,0,0,.35)":"rgba(255,255,255,.4)");cb.style.display=""}else cb.style.display="none";
+ $("gName").textContent=G().name+" · "+G().model;
+}
+
+/* ===== RENDER: items ===== */
+function itemInner(it){
+ if(it.type==="text"){
+  const st=it.out?` stroke="${it.stroke}" stroke-width="${it.sw}" paint-order="stroke" stroke-linejoin="round"`:"";
+  const ff=`font-family="&quot;${esc(it.font)}&quot;" font-weight="${fontW(it.font)}" font-size="${BASE}"`;
+  if(!it.curve) return `<text x="0" y="0" text-anchor="middle" dominant-baseline="central" ${ff} fill="${it.fill}"${st}>${esc(it.text)}</text>`;
+  const g=arcGeom(it);
+  return `<path id="cp-${it.id}" d="${arcPath(g)}" fill="none"/><text ${ff} fill="${it.fill}"${st}><textPath href="#cp-${it.id}" startOffset="50%" text-anchor="middle">${esc(it.text)}</textPath></text>`;
+ }
+ if(it.type==="art") return `<path d="${ART[it.art][1]}" transform="translate(-50 -50)" fill="${it.fill}"/>`;
+ if(it.type==="img") return `<image href="${it.src}" x="${-it.w/2}" y="${-it.h/2}" width="${it.w}" height="${it.h}" preserveAspectRatio="none"/>`;
+ return "";
+}
+const tf=it=>`translate(${it.x.toFixed(2)} ${it.y.toFixed(2)}) rotate(${it.r.toFixed(1)}) scale(${it.s.toFixed(3)})`;
+function renderItems(){
+ $("items").innerHTML=items().map(it=>`<g class="it" data-id="${it.id}" transform="${tf(it)}">${itemInner(it)}</g>`).join("");
+ renderSel();checkWarn();
+}
+function localBox(id){const g=svg.querySelector(`.it[data-id="${id}"]`);if(!g)return null;try{const b=g.getBBox();return b.width?b:{x:-20,y:-20,width:40,height:40}}catch(e){return null}}
+const upx=()=>500/Math.max(1,svg.clientWidth);
+function renderSel(){
+ const s=$("sel");const it=sel&&findItem(sel);
+ if(!it){s.innerHTML="";return}
+ const b=localBox(it.id);if(!b){s.innerHTML="";return}
+ const u=upx(),pad=6*u,x0=b.x*it.s-pad,y0=b.y*it.s-pad,w=b.width*it.s+2*pad,h=b.height*it.s+2*pad,hr=11*u,sw=1.6*u;
+ s.innerHTML=`<g transform="translate(${it.x} ${it.y}) rotate(${it.r})">
+  <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="#EB940E" stroke-width="${sw}" stroke-dasharray="${5*u} ${3*u}"/>
+  <line x1="${x0+w/2}" y1="${y0}" x2="${x0+w/2}" y2="${y0-24*u}" stroke="#EB940E" stroke-width="${sw}"/>
+  <circle data-h="rot" cx="${x0+w/2}" cy="${y0-24*u}" r="${hr}" fill="#1A1613" stroke="#EB940E" stroke-width="${sw}" style="cursor:grab"/>
+  <path d="M${x0+w/2-4*u} ${y0-24*u} a${4*u} ${4*u} 0 1 1 ${4*u} ${4*u}" fill="none" stroke="#EB940E" stroke-width="${sw}" pointer-events="none"/>
+  <rect data-h="scale" x="${x0+w-hr}" y="${y0+h-hr}" width="${2*hr}" height="${2*hr}" fill="#EB940E" stroke="#1A1613" stroke-width="${sw}" style="cursor:nwse-resize"/>
+  <g data-h="del" style="cursor:pointer"><circle cx="${x0}" cy="${y0}" r="${hr}" fill="#1A1613" stroke="#EB940E" stroke-width="${sw}"/><path d="M${x0-4*u} ${y0-4*u} l${8*u} ${8*u} m0 ${-8*u} l${-8*u} ${8*u}" stroke="#fff" stroke-width="${sw*1.2}" pointer-events="none"/></g>
+ </g>`;
+}
+function worldBox(it){const b=localBox(it.id);if(!b)return null;const c=Math.cos(it.r*Math.PI/180),s=Math.sin(it.r*Math.PI/180);
+ const pts=[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].map(([px,py])=>[it.x+(px*c-py*s)*it.s,it.y+(px*s+py*c)*it.s]);
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);return {x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
+function checkWarn(){
+ const a=SH().area;let out=false;
+ for(const it of items()){const w=worldBox(it);if(w&&(w.x<a.x-1||w.y<a.y-1||w.x+w.w>a.x+a.w+1||w.y+w.h>a.y+a.h+1)){out=true;break}}
+ const el=$("warn");el.textContent=out?"Part of your design is outside the print area, so it gets cut off. Drag it back inside the dashed box or make it smaller.":"";el.classList.toggle("on",out);
+}
+
+/* ===== PANELS ===== */
+const shirtIcon=(shape,col)=>{const sh=SHAPES[shape].front;return `<svg viewBox="20 -10 460 560" aria-hidden="true"><path d="${sh.body}" fill="${col}" stroke="#1A1613" stroke-width="10" stroke-linejoin="round"/>${sh.parts.map(p=>`<path d="${p.d}" fill="${col}" stroke="#1A1613" stroke-width="10"/>`).join("")}</svg>`};
+function renderGar(){
+ $("garList").innerHTML=GARMENTS.map(g=>`<button data-g="${g.id}" aria-pressed="${g.id===S.garment}">${shirtIcon(g.shape,g.id===S.garment?"#EB940E":"#F8F4ED")}<span><b>${esc(g.name)}</b><small>${esc(g.model)}</small></span><em>${money(g.price)}</em></button>`).join("");
+ const g=G();if(!g.colors.some(c=>c.h===S.color))S.color=g.colors[0].h;
+ $("garColors").innerHTML=g.colors.map(c=>`<button data-c="${c.h}" aria-pressed="${c.h===S.color}" title="${esc(c.n)}" aria-label="${esc(c.n)}" style="background:${c.h}"></button>`).join("");
+ $("garColorName").textContent="Color: "+(g.colors.find(c=>c.h===S.color)||{}).n;
+}
+function swatches(el,cur){el.innerHTML=INKS.map(c=>`<button data-ink="${c.h}" aria-pressed="${c.h.toLowerCase()===String(cur).toLowerCase()}" title="${esc(c.n)}" aria-label="${esc(c.n)}" style="background:${c.h}"></button>`).join("")+`<label title="Custom color" style="width:36px;height:36px;border:2px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);cursor:pointer;position:relative"><input type="color" data-custom value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:"#000000"}" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer" aria-label="Custom color"></label>`}
+$("fontList").innerHTML=FONTS.map(([f,w])=>`<button data-font="${esc(f)}" style="font-family:'${esc(f)}';font-weight:${w}">${esc(f)}</button>`).join("");
+$("artList").innerHTML=ART.map((a,i)=>`<button data-art="${i}" title="${esc(a[0])}" aria-label="Add ${esc(a[0])}"><svg viewBox="0 0 100 100"><path d="${a[1]}" fill="#1A1613"/></svg></button>`).join("");
+let lastInk="#EB940E";
+function renderEdit(){
+ const it=sel&&findItem(sel),ed=$("edit");
+ ed.classList.toggle("on",!!it);
+ if(!it)return;
+ const t=it.type;
+ $("editTitle").textContent=t==="text"?"Edit text":t==="art"?"Edit art":"Edit image";
+ const show=(id,v)=>$(id).style.display=v?"":"none";
+ show("edText",t==="text");show("edFont",t==="text");show("edOutline",t==="text");show("edCurve",t==="text");show("edColor",t!=="img");show("edImg",t==="img");
+ if(t==="text"){
+  if(document.activeElement!==$("edTextVal"))$("edTextVal").value=it.text;
+  $("fontList").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.font===it.font));
+  $("edOut").checked=!!it.out;$("edOutOpts").style.display=it.out?"":"none";$("edOutW").value=it.sw||3;
+  swatches($("outColors"),it.stroke);$("edCurveV").value=it.curve;
+ }
+ if(t!=="img")swatches($("inkColors"),it.fill);
+ if(t==="img")$("edImgColors").value=it.colors||2;
+ $("edRot").value=Math.round(it.r);$("edSize").value=it.s;
+ $("toChest").style.display=SH().chest?"":"none";
+ const w=worldBox(it);$("edDim").textContent=w?`About ${(w.w/PPI).toFixed(1)}" wide × ${(w.h/PPI).toFixed(1)}" tall`:"";
+}
+function renderLayers(){
+ const L=items();$("layersSide").textContent=(S.side==="front"?"Front":"Back")+" of the shirt. Top of the list prints on top.";
+ if(!L.length){$("layerList").innerHTML=`<li class="empty" style="display:block">Nothing on the ${S.side} yet. Add text, art or an upload.</li>`;return}
+ $("layerList").innerHTML=L.slice().reverse().map(it=>{const name=it.type==="text"?"Text: "+it.text:it.type==="art"?"Art: "+ART[it.art][0]:"Image: "+(it.name||"upload");
+  return `<li class="${it.id===sel?"sel":""}"><span data-pick="${it.id}">${esc(name)}</span><button class="mini" data-up="${it.id}" aria-label="Move up">&#9650;</button><button class="mini" data-down="${it.id}" aria-label="Move down">&#9660;</button><button class="mini" data-rm="${it.id}" aria-label="Delete">&#10005;</button></li>`}).join("");
+}
+function renderSides(){$("sFront").setAttribute("aria-pressed",S.side==="front");$("sBack").setAttribute("aria-pressed",S.side==="back");
+ $("sFront").textContent="Front"+(S.items.front.length?" •":"");$("sBack").textContent="Back"+(S.items.back.length?" •":"")}
+
+/* ===== PRICE ===== */
+function sideColors(side){const set=new Set();let extra=0;
+ S.items[side].forEach(it=>{if(it.type==="img"){extra=Math.max(extra,it.colors||2);return}
+  set.add(it.fill.toLowerCase());if(it.type==="text"&&it.out&&it.sw>0)set.add(it.stroke.toLowerCase())});
+ return {list:[...set],n:Math.min(6,Math.max(set.size+extra,S.items[side].length?1:0)),raw:set.size+extra}}
+function price(){
+ const g=G(),q=S.qty;let qty=0,gar=0,lines=[];
+ SIZES.forEach(([k,t])=>{const n=Math.max(0,parseInt(q[k],10)||0);qty+=n;gar+=n*(t==="b"?g.price:g[t])});
+ const locs=["front","back"].filter(s=>S.items[s].length).map(s=>({side:s,...sideColors(s)}));
+ const tier=PRINT.find(t=>qty>=t.min&&qty<=t.max)||PRINT[0];
+ let pp=0,screens=0;locs.forEach(l=>{l.per=tier.p[l.n-1];pp+=l.per;screens+=l.n*SCREEN_FEE});
+ const total=qty?gar+pp*qty+screens:0;
+ return {g,qty,gar,locs,pp,screens,total}
+}
+function renderPrice(){
+ const P=price();
+ $("total").textContent=money(P.total);
+ $("each").textContent=P.qty?`About ${money(P.total/P.qty)} per shirt for ${P.qty} shirts, screens included`:"Enter your sizes to see a price";
+ let h="";
+ if(P.qty){
+  h+=`<div><span>${esc(P.g.name)} × ${P.qty}</span><b>${money(P.gar)}</b></div>`;
+  P.locs.forEach(l=>h+=`<div><span>${l.side==="front"?"Front":"Back"} print, ${l.n} ${l.n===1?"color":"colors"} (${P.qty} × ${money(l.per)})</span><b>${money(l.per*P.qty)}</b></div>`);
+  const sc=P.locs.reduce((a,l)=>a+l.n,0);
+  if(sc)h+=`<div><span>Screen setup (${sc} × $${SCREEN_FEE})</span><b>${money(P.screens)}</b></div>`;
+  if(!P.locs.length)h+=`<div><span>No print yet. Add a design to the front or back.</span><b></b></div>`;
+ }
+ $("brk").innerHTML=h;
+ $("inks").innerHTML=["front","back"].map(s=>{const c=sideColors(s);if(!S.items[s].length)return "";
+  const over=c.raw>6;return `<div><span>${s==="front"?"Front":"Back"}: ${c.n} ink ${c.n===1?"color":"colors"} <i>${c.list.slice(0,8).map(h=>`<span style="background:${h}"></span>`).join("")}</i></span>${over?`<small style="color:#9c2a12">Over 6 colors. Joe will help simplify.</small>`:""}</div>`}).join("");
+}
+function renderSizes(){$("sizes").innerHTML=SIZES.map(([k,t])=>`<label for="q-${k}">${k}${t==="b"?"":` <span style="color:var(--muted);font-weight:500">+${money(G()[t]-G().price)}</span>`}<input type="number" min="0" max="5000" inputmode="numeric" id="q-${k}" data-q="${k}" value="${S.qty[k]||0}"></label>`).join("")}
+
+function renderAll(){if(!sel&&!document.querySelector(".panel.on"))showTab(lastTab);renderShirt();renderItems();renderGar();renderEdit();renderLayers();renderSides();renderSizes();renderPrice();btns()}
+const refresh=()=>{if(!sel&&!document.querySelector(".panel.on"))showTab(lastTab);renderShirt();renderItems();renderEdit();renderLayers();renderSides();renderPrice()};
+
+/* ===== ADDING ===== */
+function center(){const a=SH().area;return {x:a.x+a.w/2,y:a.y+a.h*.42}}
+function add(it){it.id=nid();it.r=it.r||0;items().push(it);sel=it.id;refresh();commit();showTab(null)}
+function addText(txt,o={}){const c=center();add({type:"text",text:txt||"Your text",font:"Anton",fill:lastInk,stroke:"#ffffff",sw:3,out:false,curve:0,x:c.x,y:c.y,s:1,...o})}
+$("addText").onclick=()=>{const v=$("newText").value.trim();if(v)addText(v)};
+$("newText").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("addText").click()}});
+document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{
+ const k=b.dataset.quick,a=SH().area;
+ if(k==="team")addText("TEAM NAME",{font:"Bebas Neue",s:1.4,y:a.y+a.h*.3});
+ if(k==="arch")addText("YOUR TITLE",{font:"Anton",s:1.1,curve:45,y:a.y+a.h*.25});
+ if(k==="number"){if(S.side!=="back"){S.side="back";renderShirt()}const b2=SH().area;addText("23",{font:"Russo One",s:3.4,x:b2.x+b2.w/2,y:b2.y+b2.h*.55})}
+ if(k==="chest"){if(S.side!=="front"){S.side="front";renderShirt()}const c=SH().chest;addText("YOUR LOGO",{font:"Oswald",s:.32,x:c.x+c.w/2,y:c.y+c.h/2})}
+});
+$("artList").onclick=e=>{const b=e.target.closest("[data-art]");if(!b)return;const c=center();add({type:"art",art:+b.dataset.art,fill:lastInk,x:c.x,y:c.y,s:.9})};
+function loadFile(f){
+ if(!f||!/^image\//.test(f.type)){return}
+ const rd=new FileReader();rd.onload=()=>{const src=rd.result;const im=new Image();im.onload=()=>{
+  let w=im.naturalWidth||300,h=im.naturalHeight||300;
+  // shrink very large photos so the design stays light
+  let data=src;if(f.type!=="image/svg+xml"&&(w>1400||h>1400)){const k=1400/Math.max(w,h),cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);data=cv.toDataURL(f.type==="image/jpeg"?"image/jpeg":"image/png",.9);w=cv.width;h=cv.height}
+  const a=SH().area,fit=Math.min(a.w*.8/w,a.h*.6/h),c=center();
+  add({type:"img",src:data,name:f.name,w:w*fit,h:h*fit,x:c.x,y:c.y,s:1,colors:2});
+ };im.src=src};rd.readAsDataURL(f)}
+$("file").onchange=e=>{loadFile(e.target.files[0]);e.target.value=""};
+const dr=$("drop");["dragenter","dragover"].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.add("over")}));
+["dragleave","drop"].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.remove("over")}));
+dr.addEventListener("drop",e=>loadFile(e.dataTransfer.files[0]));
+svg.addEventListener("dragover",e=>e.preventDefault());svg.addEventListener("drop",e=>{e.preventDefault();loadFile(e.dataTransfer.files[0])});
+
+/* ===== TABS ===== */
+let lastTab="product";
+function showTab(p){if(p)lastTab=p;document.querySelectorAll(".tabs button").forEach(b=>{const on=b.dataset.p===p;b.setAttribute("aria-selected",on)});document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("on",x.id==="p-"+p));if(p==="layers")renderLayers()}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(b){showTab(b.dataset.p)}};
+
+/* ===== PRODUCT ===== */
+$("garList").onclick=e=>{const b=e.target.closest("[data-g]");if(!b||b.dataset.g===S.garment)return;S.garment=b.dataset.g;
+ const g=G(),same=g.colors.find(c=>c.n===((GARMENTS.find(x=>x.colors.some(y=>y.h===S.color))||g).colors.find(c=>c.h===S.color)||{}).n);S.color=same?same.h:g.colors[0].h;
+ sel=null;renderAll();commit()};
+$("garColors").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;S.color=b.dataset.c;renderGar();renderShirt();commit()};
+
+/* ===== SIDES ===== */
+function setSide(s){if(S.side===s)return;S.side=s;sel=null;refresh();lastSaved=snap();persist()}
+$("sFront").onclick=()=>setSide("front");$("sBack").onclick=()=>setSide("back");
+
+/* ===== EDIT CONTROLS ===== */
+const cur=()=>sel&&findItem(sel);
+function upd(fn,doCommit=true){const it=cur();if(!it)return;fn(it);renderItems();renderEdit();renderLayers();renderPrice();renderSides();if(doCommit)commit()}
+$("edTextVal").addEventListener("input",e=>upd(it=>it.text=e.target.value||" ",false));
+$("edTextVal").addEventListener("change",()=>commit());
+$("fontList").onclick=e=>{const b=e.target.closest("[data-font]");if(b)upd(it=>it.font=b.dataset.font)};
+function inkClick(e,key){const b=e.target.closest("[data-ink]");if(b){upd(it=>it[key]=b.dataset.ink);if(key==="fill")lastInk=b.dataset.ink}}
+$("inkColors").onclick=e=>inkClick(e,"fill");$("outColors").onclick=e=>inkClick(e,"stroke");
+$("inkColors").addEventListener("input",e=>{if(e.target.dataset.custom!==undefined){const v=e.target.value;const it=cur();if(it){it.fill=v;renderItems();renderPrice()}}});
+$("inkColors").addEventListener("change",e=>{if(e.target.dataset.custom!==undefined){lastInk=e.target.value;upd(it=>it.fill=e.target.value)}});
+$("outColors").addEventListener("change",e=>{if(e.target.dataset.custom!==undefined)upd(it=>it.stroke=e.target.value)});
+$("edOut").onchange=e=>upd(it=>{it.out=e.target.checked;if(!it.sw)it.sw=3});
+$("edOutW").addEventListener("input",e=>upd(it=>it.sw=+e.target.value,false));$("edOutW").addEventListener("change",()=>commit());
+$("edCurveV").addEventListener("input",e=>upd(it=>it.curve=+e.target.value,false));$("edCurveV").addEventListener("change",()=>commit());
+$("edRot").addEventListener("input",e=>upd(it=>it.r=+e.target.value,false));$("edRot").addEventListener("change",()=>commit());
+$("edSize").addEventListener("input",e=>upd(it=>it.s=+e.target.value,false));$("edSize").addEventListener("change",()=>commit());
+$("edImgColors").onchange=e=>upd(it=>it.colors=+e.target.value);
+$("cH").onclick=()=>upd(it=>{const a=SH().area;it.x=a.x+a.w/2});
+$("toChest").onclick=()=>upd(it=>{const c=SH().chest;if(!c)return;const w=worldBox(it);const k=w?Math.min(c.w/w.w,c.h/w.h,1.5):1;it.s*=k;it.r=0;it.x=c.x+c.w/2;it.y=c.y+c.h/2});
+function move(id,d){const L=items(),i=L.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];refresh();commit()}
+function remove(id){S.items[S.side]=items().filter(x=>x.id!==id);if(sel===id)sel=null;refresh();commit()}
+$("fwd").onclick=()=>sel&&move(sel,1);$("back").onclick=()=>sel&&move(sel,-1);
+$("del").onclick=()=>sel&&remove(sel);
+$("dup").onclick=()=>{const it=cur();if(!it)return;const c=JSON.parse(JSON.stringify(it));c.x+=14;c.y+=14;add(c)};
+$("deselect").onclick=()=>{sel=null;refresh()};
+$("layerList").onclick=e=>{const t=e.target.closest("[data-pick],[data-up],[data-down],[data-rm]");if(!t)return;
+ if(t.dataset.pick){sel=t.dataset.pick;refresh()}if(t.dataset.up)move(t.dataset.up,1);if(t.dataset.down)move(t.dataset.down,-1);if(t.dataset.rm)remove(t.dataset.rm)};
+
+/* ===== DIRECT MANIPULATION ===== */
+let dragMode=null,d0=null;
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener("pointerdown",e=>{
+ const h=e.target.closest("[data-h]"),g=e.target.closest(".it");
+ const p=pt(e);
+ if(h&&sel){const it=cur();if(h.dataset.h==="del"){remove(sel);return}
+  dragMode=h.dataset.h;d0={x:p.x,y:p.y,s:it.s,r:it.r,dist:Math.hypot(p.x-it.x,p.y-it.y)||1,ang:Math.atan2(p.y-it.y,p.x-it.x)}}
+ else if(g){sel=g.dataset.id;const it=cur();dragMode="move";d0={x:p.x,y:p.y,ix:it.x,iy:it.y};refresh();showTab(null)}
+ else{if(sel){sel=null;refresh()}return}
+ svg.setPointerCapture(e.pointerId);e.preventDefault();renderShirt();
+});
+svg.addEventListener("pointermove",e=>{
+ if(!dragMode)return;const it=cur();if(!it)return;const p=pt(e);
+ if(dragMode==="move"){let nx=d0.ix+p.x-d0.x,ny=d0.iy+p.y-d0.y;const a=SH().area,cx=a.x+a.w/2,gd=$("guide");
+  if(Math.abs(nx-cx)<4){nx=cx;gd.setAttribute("x1",cx);gd.setAttribute("x2",cx);gd.setAttribute("y1",a.y);gd.setAttribute("y2",a.y+a.h);gd.setAttribute("visibility","visible")}else gd.setAttribute("visibility","hidden");
+  it.x=nx;it.y=ny}
+ if(dragMode==="scale"){it.s=Math.max(.08,Math.min(8,d0.s*Math.hypot(p.x-it.x,p.y-it.y)/d0.dist))}
+ if(dragMode==="rot"){let a=Math.atan2(p.y-it.y,p.x-it.x)*180/Math.PI+90;a=((a+540)%360)-180;if(!e.shiftKey){for(const s of[-180,-90,0,90,180])if(Math.abs(a-s)<4)a=s}else a=Math.round(a/15)*15;it.r=a}
+ const g=svg.querySelector(`.it[data-id="${it.id}"]`);if(g)g.setAttribute("transform",tf(it));renderSel();
+});
+function endDrag(){if(!dragMode)return;dragMode=null;$("guide").setAttribute("visibility","hidden");renderShirt();checkWarn();renderEdit();if(snap()!==lastSaved)commit()}
+svg.addEventListener("pointerup",endDrag);svg.addEventListener("pointercancel",endDrag);
+window.addEventListener("resize",()=>renderSel());
+document.addEventListener("keydown",e=>{
+ const tag=(e.target.tagName||"").toLowerCase();const typing=/input|textarea|select/.test(tag);
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!typing){e.preventDefault();e.shiftKey?redo():undo();return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"&&!typing){e.preventDefault();redo();return}
+ if(typing||!sel)return;const it=cur();if(!it)return;
+ if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();remove(sel);return}
+ const st=e.shiftKey?10:1,m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+ if(m){e.preventDefault();it.x+=m[0];it.y+=m[1];renderItems();clearTimeout(window.__nt);window.__nt=setTimeout(commit,400)}
+ if(e.key==="Escape"){sel=null;refresh()}
+});
+$("undo").onclick=undo;$("redo").onclick=redo;
+
+/* ===== SIZES ===== */
+$("sizes").addEventListener("input",e=>{const k=e.target.dataset.q;if(!k)return;S.qty[k]=Math.max(0,parseInt(e.target.value,10)||0);renderPrice();clearTimeout(window.__qt);window.__qt=setTimeout(commit,500)});
+
+/* ===== START OVER ===== */
+$("startOver").onclick=()=>$("confirm").classList.add("on");
+$("cfNo").onclick=()=>$("confirm").classList.remove("on");
+$("cfYes").onclick=()=>{S.items={front:[],back:[]};sel=null;$("confirm").classList.remove("on");refresh();commit()};
+
+/* ===== MOCKUP (canvas) ===== */
+function getImg(src){return new Promise(r=>{if(imgCache[src]&&imgCache[src].complete)return r(imgCache[src]);const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;imgCache[src]=im})}
+async function drawSide(ctx,side,ox){
+ const sh=SHAPES[G().shape][side],col=S.color,light=lum(col)>.6;
+ ctx.save();ctx.translate(ox,0);
+ const body=new Path2D(sh.body);
+ ctx.fillStyle=col;ctx.fill(body);
+ let gr=ctx.createLinearGradient(40,0,460,0);[[0,"rgba(0,0,0,.22)"],[.18,"rgba(0,0,0,0)"],[.5,"rgba(255,255,255,.07)"],[.82,"rgba(0,0,0,0)"],[1,"rgba(0,0,0,.22)"]].forEach(([o,c])=>gr.addColorStop(o,c));
+ ctx.fillStyle=gr;ctx.fill(body);
+ ctx.lineWidth=1.5;ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineJoin="round";ctx.stroke(body);
+ sh.parts.forEach(p=>{const pp=new Path2D(p.d);ctx.fillStyle=col;ctx.fill(pp);ctx.stroke(pp);if(p.dark){ctx.fillStyle=`rgba(0,0,0,${p.dark})`;ctx.fill(pp)}});
+ ctx.lineCap="round";sh.lines.forEach(d=>{ctx.strokeStyle=light?"rgba(0,0,0,.28)":"rgba(0,0,0,.45)";ctx.lineWidth=1.4;ctx.stroke(new Path2D(d))});
+ (sh.strings||[]).forEach(d=>{ctx.strokeStyle=light?"#9b9b9b":"#e9e6df";ctx.lineWidth=4;ctx.stroke(new Path2D(d))});
+ const a=sh.area;ctx.beginPath();ctx.rect(a.x,a.y,a.w,a.h);ctx.clip();
+ for(const it of S.items[side]){
+  ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.r*Math.PI/180);ctx.scale(it.s,it.s);
+  if(it.type==="art"){ctx.translate(-50,-50);ctx.fillStyle=it.fill;ctx.fill(new Path2D(ART[it.art][1]))}
+  if(it.type==="img"){const im=await getImg(it.src);if(im)ctx.drawImage(im,-it.w/2,-it.h/2,it.w,it.h)}
+  if(it.type==="text"){
+   ctx.font=`${fontW(it.font)} ${BASE}px "${it.font}"`;ctx.fillStyle=it.fill;ctx.strokeStyle=it.stroke;ctx.lineWidth=(it.sw||0)*2;ctx.lineJoin="round";
+   const paint=(t,x,y)=>{if(it.out&&it.sw)ctx.strokeText(t,x,y);ctx.fillText(t,x,y)};
+   if(!it.curve){ctx.textAlign="center";ctx.textBaseline="middle";paint(it.text,0,0)}
+   else{const g=arcGeom(it),o=BASE*.35;ctx.textAlign="center";ctx.textBaseline="alphabetic";
+    const chars=[...it.text],ws=chars.map(c=>ctx.measureText(c).width),tot=ws.reduce((x,y)=>x+y,0);let s=-tot/2;
+    chars.forEach((ch,i)=>{const m=s+ws[i]/2,al=m/g.R;ctx.save();
+     if(g.up){ctx.translate(g.R*Math.sin(al),o+g.R*(1-Math.cos(al)));ctx.rotate(al)}else{ctx.translate(g.R*Math.sin(al),o-g.R*(1-Math.cos(al)));ctx.rotate(-al)}
+     paint(ch,0,0);ctx.restore();s+=ws[i]})}
+  }
+  ctx.restore();
+ }
+ ctx.restore();
+}
+async function mockup(){
+ const k=2,W=1000,H=600,cv=document.createElement("canvas");cv.width=W*k;cv.height=H*k;const ctx=cv.getContext("2d");ctx.scale(k,k);
+ ctx.fillStyle="#F8F4ED";ctx.fillRect(0,0,W,H);
+ await drawSide(ctx,"front",0);await drawSide(ctx,"back",500);
+ ctx.fillStyle="#1A1613";ctx.font='700 13px "IBM Plex Mono", monospace';ctx.textAlign="center";
+ ctx.fillText("FRONT",250,585);ctx.fillText("BACK",750,585);
+ ctx.textAlign="left";ctx.font='700 12px "IBM Plex Mono", monospace';ctx.fillText(("DESIGN DOG TEES · "+G().model+" · "+(G().colors.find(c=>c.h===S.color)||{}).n).toUpperCase(),16,22);
+ return cv;
+}
+let mockURL="",lastCv=null;
+$("mock").onclick=async()=>{const cv=await mockup();lastCv=cv;mockURL=cv.toDataURL("image/png");$("dlgImg").src=mockURL;$("dlg").classList.add("on");$("dlgClose").focus()};
+$("dlgClose").onclick=()=>$("dlg").classList.remove("on");
+let dl=null;if(window.claude&&window.claude.use){window.claude.use("downloads").then(x=>{dl=x}).catch(()=>{})}
+$("dlgSave").onclick=async()=>{
+ if(dl){try{const b=await new Promise(r=>lastCv.toBlob(r,"image/png"));await dl.save({filename:"design-dog-tees-mockup.png",data:b});return}catch(e){}}
+ try{const a=document.createElement("a");a.href=mockURL;a.download="design-dog-tees-mockup.png";document.body.appendChild(a);a.click();a.remove();$("dlgHint").textContent="If nothing downloaded, right-click or long-press the image and choose Save image."}catch(e){$("dlgHint").textContent="Right-click or long-press the image and choose Save image."}};
+document.querySelectorAll(".dlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.classList.remove("on")}));
+
+/* ===== SEND ===== */
+function summary(name,email,notes){
+ const P=price(),g=P.g;let t="SHIRT DESIGNER QUOTE REQUEST\n\nCustomer: "+name+"\nEmail: "+email+"\n\n";
+ t+="Shirt: "+g.name+" ("+g.model+")\nColor: "+((g.colors.find(c=>c.h===S.color)||{}).n||S.color)+"\n\nSizes:\n";
+ SIZES.forEach(([k])=>{const n=+S.qty[k]||0;if(n)t+="  "+k+": "+n+"\n"});
+ t+="Total shirts: "+P.qty+"\n";
+ ["front","back"].forEach(side=>{const L=S.items[side];if(!L.length)return;const c=sideColors(side);
+  t+="\n"+side.toUpperCase()+" ("+c.n+" ink "+(c.n===1?"color":"colors")+": "+c.list.join(", ")+")\n";
+  L.forEach(it=>{const w=worldBox(it);const sz=w?` about ${(w.w/PPI).toFixed(1)}in x ${(w.h/PPI).toFixed(1)}in`:"";
+   if(it.type==="text")t+=`  - Text "${it.text}" in ${it.font}, ${it.fill}${it.out?`, outline ${it.stroke}`:""}${it.curve?`, curved ${it.curve}`:""},${sz}\n`;
+   if(it.type==="art")t+=`  - Art: ${ART[it.art][0]} in ${it.fill},${sz}\n`;
+   if(it.type==="img")t+=`  - Uploaded image "${it.name||"upload"}" (${it.colors||2} colors est.),${sz}\n`})});
+ t+="\nEstimated total: "+money(P.total)+(P.qty?" (about "+money(P.total/P.qty)+" per shirt, screens included)":"")+"\n";
+ if(notes)t+="\nNotes: "+notes+"\n";
+ t+="\nMOCKUP AND ARTWORK: The customer was asked to email the mockup image and any artwork files separately.\n(Ballpark from the website shirt designer. Final price to be confirmed by Joe.)";
+ return t}
+function show(cls,html){const m=$("msg");m.className="msg on "+cls;m.innerHTML=html}
+$("send").addEventListener("submit",async e=>{
+ e.preventDefault();if($("hp").value)return;
+ const name=$("cName").value.trim(),email=$("cEmail").value.trim(),notes=$("cNotes").value.trim();
+ if(!name){show("err","Please enter your name.");return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show("err","Please enter a valid email address.");return}
+ if(!S.items.front.length&&!S.items.back.length){show("err","Add something to your shirt first.");return}
+ if(!price().qty){show("err","Enter how many of each size you need.");return}
+ const text=summary(name,email,notes),P=price(),btn=$("sendBtn");btn.disabled=true;btn.textContent="Sending...";
+ const subj="Artwork for my shirt design - "+name;
+ const mail=`mailto:${QUOTE_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent("Hi Joe,\n\nMy mockup and artwork are attached.\n\nThanks,\n"+name)}`;
+ try{
+  const r=await fetch("https://formsubmit.co/ajax/"+QUOTE_EMAIL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+   body:JSON.stringify({_subject:"Shirt Designer Quote - "+name+" - "+P.qty+" x "+P.g.name,_template:"box",_captcha:"false",name,email,quote:text})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||String(j.success)==="false")throw new Error("not sent");
+  show("ok",`Got it, ${esc(name)}. Joe has your design and will get back to you soon.<br><br><strong>Next step:</strong> save your mockup and email it with any artwork to <a href="${mail}">${QUOTE_EMAIL}</a>.`);
+  $("send").reset();
+ }catch(err){
+  show("err",`Your design couldn't be sent from here. Copy the summary and email it to ${QUOTE_EMAIL}, or call or text 512-419-8594.<br><br><button class="btn" type="button" id="copySum">Copy summary</button>`);
+  const cb=$("copySum");if(cb)cb.onclick=async()=>{try{await navigator.clipboard.writeText(text);cb.textContent="Copied"}catch(x){cb.textContent="Copy didn't work here"}};
+ }
+ btn.disabled=false;btn.innerHTML="Send my design &#8594;";
+});
+
+/* ===== BOOT ===== */
+function start(d){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem("ddt-designer")||"null")}catch(e){}
+ S=(d&&d.S)||saved||SAMPLE();
+ if(!S.items||!S.qty)S=SAMPLE();
+ lastSaved=snap();
+ window.claude?.hot?.snapshot?.(()=>({S}));
+ renderAll();
+ if(document.fonts&&document.fonts.load){Promise.all(FONTS.map(([f,w])=>document.fonts.load(`${w} 40px "${f}"`).catch(()=>0))).then(()=>{renderItems();renderEdit()})}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
