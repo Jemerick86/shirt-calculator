@@ -346,7 +346,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
     <g id="sel"></g>
   </svg>
   <p class="warn" id="warn"></p>
-  <p class="legend">You start with a blank white Gildan 5000. Pick a different shirt or color under Product, then add text, art or your own image with the tabs on the left. Anything inside the dashed box can print (up to 12" × 14"). Drag to move, use the corner handle to resize and the top handle to rotate. Arrow keys nudge. Shirt photos courtesy of S&amp;S Activewear.</p>
+  <p class="legend">You start with a blank white Gildan 5000. Pick a different shirt or color under Product, then add text, art or your own image with the tabs on the left. Anything inside the dashed box can print, up to 13" × 16" on the front or back, or 4" × 4" on the left chest. Drag to move, use the corner handle to resize and the top handle to rotate. Arrow keys nudge. Shirt photos courtesy of S&amp;S Activewear.</p>
 </section>
 
 <style>
@@ -526,14 +526,14 @@ const LONG_BODY=(neck)=>`M196 38 L128 58 C108 64 92 74 86 90 L50 426 L92 434 L12
 const HOOD_BODY=`M200 62 L130 74 C108 80 94 90 88 102 L52 440 L94 448 L122 178 C120 280 118 420 118 528 L382 528 C382 420 380 280 378 178 L406 448 L448 440 L412 102 C406 90 392 80 370 74 L300 62 Z`;
 const SHAPES={
  tee:{
-  front:{body:TEE_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:173,y:112,w:154,h:179},chest:{x:270,y:116,w:51,h:51}},
-  back:{body:TEE_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:173,y:90,w:154,h:179}}},
+  front:{body:TEE_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:167,y:93,w:166,h:205},chest:{x:276,y:99,w:51,h:51}},
+  back:{body:TEE_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:167,y:80,w:166,h:205}}},
  long:{
-  front:{body:LONG_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:173,y:112,w:154,h:179},chest:{x:270,y:116,w:51,h:51}},
-  back:{body:LONG_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:173,y:90,w:154,h:179}}},
+  front:{body:LONG_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:167,y:93,w:166,h:205},chest:{x:276,y:99,w:51,h:51}},
+  back:{body:LONG_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:167,y:80,w:166,h:205}}},
  hood:{
-  front:{body:HOOD_BODY,parts:[{d:"M200 64 C168 44 180 4 250 2 C320 4 332 44 300 64 C300 92 280 108 250 108 C220 108 200 92 200 64 Z"},{d:"M212 58 C206 32 224 16 250 16 C276 16 294 32 288 58 C284 82 270 94 250 94 C230 94 216 82 212 58 Z",dark:.38}],lines:["M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M170 372 L330 372 L352 470 L148 470 Z","M190 372 L170 470","M310 372 L330 470","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],strings:["M234 100 L229 176","M266 100 L271 176"],area:{x:173,y:150,w:154,h:179},chest:{x:270,y:154,w:51,h:51}},
-  back:{body:HOOD_BODY,parts:[{d:"M196 64 C176 38 196 8 250 6 C304 8 324 38 304 64 C290 92 270 110 250 112 C230 110 210 92 196 64 Z"}],lines:["M250 8 L250 110","M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],area:{x:173,y:132,w:154,h:179}}}};
+  front:{body:HOOD_BODY,parts:[{d:"M200 64 C168 44 180 4 250 2 C320 4 332 44 300 64 C300 92 280 108 250 108 C220 108 200 92 200 64 Z"},{d:"M212 58 C206 32 224 16 250 16 C276 16 294 32 288 58 C284 82 270 94 250 94 C230 94 216 82 212 58 Z",dark:.38}],lines:["M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M170 372 L330 372 L352 470 L148 470 Z","M190 372 L170 470","M310 372 L330 470","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],strings:["M234 100 L229 176","M266 100 L271 176"],area:{x:167,y:131,w:166,h:205},chest:{x:276,y:137,w:51,h:51}},
+  back:{body:HOOD_BODY,parts:[{d:"M196 64 C176 38 196 8 250 6 C304 8 324 38 304 64 C290 92 270 110 250 112 C230 110 210 92 196 64 Z"}],lines:["M250 8 L250 110","M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],area:{x:167,y:122,w:166,h:205}}}};
 
 /* ===== CLIP ART (100 x 100 boxes) ===== */
 const ell=(cx,cy,rx,ry,cw=1)=>`M${cx-rx} ${cy} a${rx} ${ry} 0 1 ${cw} ${2*rx} 0 a${rx} ${ry} 0 1 ${cw} ${-2*rx} 0 Z`;
@@ -564,12 +564,15 @@ const G=()=>GARMENTS.find(g=>g.id===S.garment);
 const PHOTOOK={}, TINT={};
 function colorObj(g=G()){return S.custom?null:g.colors.find(c=>c.h===S.color)}
 // Print area is a true 12" x 14" on each shirt: ppi = photo pixels per inch, measured from the shirt body width in each S&S photo
-const PRINT_W=12,PRINT_H=14;
-function photoArea(g,side){const b=g.box[side],bh=b[3]-b[1],t=PA[g.pa||g.shape][side][0],k=g.ppi[side],aw=PRINT_W*k,ah=PRINT_H*k;return {x:(1000-aw)/4,y:(b[1]+t*bh)/2,w:aw/2,h:ah/2}}
+// Print areas in inches (size L). "up" moves the box up from the base placement.
+const PAREA={front:{w:13,h:16,up:1.45},back:{w:13,h:16,up:.8}};
+const CHEST={w:4,h:4,fromCenter:2,down:.5};
+function photoArea(g,side){const b=g.box[side],bh=b[3]-b[1],t=PA[g.pa||g.shape][side][0],k=g.ppi[side],P=PAREA[side],aw=P.w*k,ah=P.h*k;return {x:(1000-aw)/4,y:(b[1]+t*bh-P.up*k)/2,w:aw/2,h:ah/2}}
+function chestBox(a,u){return {x:250+CHEST.fromCenter*u,y:a.y+CHEST.down*u,w:CHEST.w*u,h:CHEST.h*u}}
 const unitsPerInch=()=>{const sh=SH();return sh.photo?G().ppi[S.side]/2:PPI};
 function shirtSrc(side,g=G()){const c=colorObj(g);if(c&&c.ss)return IMG(c.ss,side);const key=g.id+"|"+side+"|"+S.color;if(TINT[key])return TINT[key];makeTint(g,side,S.color);const w=g.colors.find(x=>/^white$/i.test(x.n));return w?IMG(w.ss,side):null}
 function shapeFor(side,g=G()){const src=shirtSrc(side,g);
- if(src&&PHOTOOK[src]!==false){const a=photoArea(g,side);const ci=g.ppi[side]*2;return {photo:true,src,area:a,chest:side==="front"?{x:a.x+a.w-ci-a.w*.04,y:a.y+4,w:ci,h:ci}:null}}
+ if(src&&PHOTOOK[src]!==false){const a=photoArea(g,side);return {photo:true,src,area:a,chest:side==="front"?chestBox(a,g.ppi.front/2):null}}
  const sh=SHAPES[g.shape][side],off=o=>o&&({...o,y:o.y+32});return {...sh,photo:false,area:off(sh.area),chest:off(sh.chest)}}
 const SH=()=>shapeFor(S.side);
 /* Tinted preview for custom colors: recolor the white S&S photo, keeping its folds and shading */
