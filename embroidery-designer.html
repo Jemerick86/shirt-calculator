@@ -222,7 +222,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .places{display:flex;flex-direction:column;gap:10px}
 .pl{border:2px solid var(--ink);background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .pl.on{box-shadow:inset 6px 0 0 var(--or)}
-.pl .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.pl .plh{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .pl .tog{min-height:32px;font-weight:700}
 .pl .go{border:0;background:none;font:700 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;text-decoration:underline;padding:4px}
 .pl .sz{display:flex;align-items:center;gap:8px}
@@ -408,21 +408,19 @@ const PRICE_ROWS=[
 const tierOf=st=>TIER_MAX.findIndex(m=>st<=m); // -1 when over 50k
 const rowOf=q=>{let r=PRICE_ROWS[0];for(const x of PRICE_ROWS)if(q>=x[0])r=x;return r};
 // Blank cap/polo prices: fill these in to include the item in the total (null = Joe quotes it)
-const ITEM_PRICE={"112":null,"5079":null,"6089m":null,"k500":null,"8800":null,"dg20":null,"a230":null};
+const ITEM_PRICE={"112":11,"5079":11,"6089m":11,"8800":12,"dg20":20,"a230":28};
 
 /* ===== PRODUCTS (photos: S&S Activewear) ===== */
 const C=(n,id)=>({n,id});
 const CAP_PLACES={front:{label:"Front",view:"f",maxW:4.5,maxH:2.25,def:3.75,cyF:.38},side:{label:"Left side",view:"d",maxW:2.25,maxH:1.5,def:2,cxF:.63,cyF:.42},back:{label:"Back",view:"b",maxW:2.5,maxH:1.25,def:2.25,cyF:.30}};
 const POLO_PLACES={lc:{label:"Left chest",view:"f",maxW:4,maxH:4,def:3.5,off:4,topF:.23},rc:{label:"Right chest",view:"f",maxW:4,maxH:4,def:3.5,off:-4,topF:.23},back:{label:"Upper back",view:"b",maxW:10,maxH:4,def:9,topF:.17}};
 const PRODUCTS=[
- {id:"112",type:"cap",name:"Trucker Snapback Cap",model:"Richardson 112",ppi:120,box:{f:[46,232,952,1018],d:[48,404,952,846],b:[48,270,952,980]},
+ {id:"112",type:"cap",name:"Trucker Snapback Cap",model:"Richardson 112",ppi:120,adj:{side:{cxF:.4,cyF:.42}},box:{f:[46,232,952,1018],d:[48,404,952,846],b:[48,270,952,980]},
   colors:[C("White",51163),C("Black",51140),C("Charcoal",140509),C("Heather Grey/ Black",51153),C("Navy",51155),C("Black/ White",51143),C("Charcoal/ White",51151),C("Navy/ White",51157),C("Royal/ White",51162),C("Red/ White",51161),C("Cardinal/ White",62150),C("Orange/ White",51158),C("Columbia Blue/ White",51167),C("Loden",71159),C("Khaki/ Coffee",51171),C("Heather Grey/ Birch/ Amber Gold",108867)]},
- {id:"5079",type:"cap",name:"Retro Trucker Snapback",model:"YP Classics 5079",ppi:120,adj:{front:{cyF:.34}},box:{f:[48,136,952,1114],d:[48,370,952,880],b:[48,268,952,982]},
+ {id:"5079",type:"cap",name:"Retro Trucker Snapback",model:"YP Classics 5079",ppi:120,adj:{front:{cyF:.34},side:{cxF:.42,cyF:.42}},box:{f:[48,136,952,1114],d:[48,370,952,880],b:[48,268,952,982]},
   colors:[C("Black",129838),C("Grey",129839),C("Navy",129840),C("Black/ White",141690),C("Grey/ White",141692),C("Navy/ White",141691)]},
  {id:"6089m",type:"cap",name:"Classic Flat Bill Snapback",model:"YP Classics 6089M",ppi:120,box:{f:[46,260,954,988],d:[48,402,954,848],b:[48,284,952,966]},
   colors:[C("White",62753),C("Black",34673),C("Dark Grey",34677),C("Heather Grey",43707),C("Dark Navy",34678),C("Navy",34679),C("Royal Blue",34681),C("Red",34680),C("Maroon",35534),C("Spruce",35539),C("Natural",35535),C("Orange",35536),C("Black/ Red",34675),C("Heather Grey/ Navy",44718),C("Green Camo",50860),C("Multicam Black",70854)]},
- {id:"k500",type:"polo",name:"Silk Touch Polo",model:"Port Authority K500",ppi:24.5,drawn:true,box:{f:[46,80,954,1170],b:[46,80,954,1170]},
-  colors:[{n:"Black",h:"#18181a"},{n:"White",h:"#ffffff"},{n:"Navy",h:"#1f2a44"},{n:"Royal",h:"#2552a8"},{n:"Red",h:"#c0242c"},{n:"Steel Grey",h:"#6e7176"},{n:"Maroon",h:"#5c1a28"},{n:"Kelly Green",h:"#1f8a4c"},{n:"Dark Green",h:"#1f3d2b"},{n:"Light Blue",h:"#a9c6e8"},{n:"Gold",h:"#f2b51c"},{n:"Purple",h:"#4b2a80"}]},
  {id:"8800",type:"polo",name:"DryBlend Jersey Polo",model:"Gildan 8800",ppi:24.8,box:{f:[46,78,954,1172],b:[46,72,954,1180]},
   colors:[C("White",18514),C("Black",18499),C("Ash",18498),C("Sport Grey",18513),C("Dark Heather",32212),C("Navy",18507),C("Royal",18510),C("Red",27483),C("Maroon",27482),C("Forest Green",18502),C("Kelly Green",40524),C("Carolina Blue",18501),C("Light Blue",18505),C("Gold",18503),C("Orange",18508),C("Purple",18509)]},
  {id:"dg20",type:"polo",name:"Performance Polo",model:"Devon & Jones DG20",ppi:21.6,box:{f:[52,148,948,1102],b:[48,144,948,1106]},
@@ -587,7 +585,7 @@ function renderLogoPanel(){
 function renderPlaces(){
  const p=P(),PL=PLACES(p);
  $("places").innerHTML=Object.keys(PL).map(k=>{const pl=PL[k],st=S.place[p.type][k],mw=maxWidth(p,k),w=placeW(p,k),hIn=LOGO?w*LOGO.h/LOGO.w:0,sc=LOGO?stitches(w):0;
-  return `<div class="pl${st.on?" on":""}"><div class="top"><label class="tog"><input type="checkbox" data-on="${k}" ${st.on?"checked":""}> ${esc(pl.label)}</label><button class="go" type="button" data-go="${k}">View</button></div>
+  return `<div class="pl${st.on?" on":""}"><div class="plh"><label class="tog"><input type="checkbox" data-on="${k}" ${st.on?"checked":""}> ${esc(pl.label)}</label><button class="go" type="button" data-go="${k}">View</button></div>
   ${st.on?`<div class="sz"><input type="range" min="0.5" max="${mw.toFixed(2)}" step="0.05" value="${w.toFixed(2)}" data-w="${k}" aria-label="${esc(pl.label)} width"><span class="dim">${w.toFixed(2)}"</span></div>
   <div class="meta"><span>${LOGO?`${w.toFixed(2)}" × ${hIn.toFixed(2)}"`:`Up to ${pl.maxW}" × ${pl.maxH}"`}</span><span>${LOGO?`≈ ${sc.toLocaleString()} stitches`:""}</span></div>`:`<div class="meta"><span>Up to ${pl.maxW}" wide × ${pl.maxH}" tall</span></div>`}</div>`}).join("");
 }
