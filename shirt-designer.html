@@ -213,7 +213,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
     </div>
     <div class="two">
       <div><label class="lbl" for="aiColors">Ink colors</label>
-      <select id="aiColors"><option value="1">1 color</option><option value="2">2 colors</option><option value="3" selected>3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select></div>
+      <select id="aiColors"><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4" selected>4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select></div>
       <label class="tog" style="align-self:end"><input type="checkbox" id="aiBg" checked> Remove background</label>
     </div>
     <button class="btn dark" id="aiGo" type="button">&#10022; Create art</button>
@@ -849,7 +849,13 @@ document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{
 /* ===== AI ART ===== */
 // Free key from enter.pollinations.ai removes the watermark and raises limits. Paste a publishable (pk_) key here.
 const AI_KEY="";
-const AI_STYLES=[["mascot","Mascot","bold sports mascot logo, thick clean outlines"],["vintage","Vintage badge","vintage circular badge emblem, retro americana"],["line","Line art","single weight line art, minimal, clean strokes"],["cartoon","Cartoon","fun cartoon character, thick outlines"],["retro","Retro","retro 70s style, sunset stripes"],["grunge","Grunge","gritty hand drawn ink illustration"]];
+const AI_STYLES=[
+ ["mascot","Mascot","professional sports team mascot logo illustration, dynamic powerful pose, thick black outlines, detailed shading built from solid color shapes, college athletics logo quality"],
+ ["vintage","Vintage badge","vintage americana t-shirt graphic, circular badge emblem, detailed engraving and woodcut style linework, retro 1970s screen print look"],
+ ["line","Line art","detailed black ink line art illustration, mix of bold and fine lines, hand-drawn tattoo flash quality"],
+ ["cartoon","Cartoon","fun bold cartoon character illustration, thick outlines, expressive face, retro rubber hose cartoon influence"],
+ ["retro","Retro","retro 1970s t-shirt graphic, sunset stripes, bold groovy shapes, vintage color palette"],
+ ["grunge","Grunge","gritty hand-inked illustration, rough brush strokes and ink splatter texture, punk rock show poster style, high contrast"]];
 let aiStyle="mascot",aiBusy=false,aiLast=0;const aiResults=[];
 /* Paid AI art through the Wix site: the Wix page code relays requests to its backend, which holds the API key. */
 let WIX_AI=false;const aiWait={};
@@ -867,7 +873,7 @@ function aiCount(add){try{const d=new Date().toDateString(),o=JSON.parse(localSt
 $("aiStyles").innerHTML=AI_STYLES.map(([k,n])=>`<button type="button" data-st="${k}" aria-pressed="${k===aiStyle}">${n}</button>`).join("");
 $("aiStyles").onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;aiStyle=b.dataset.st;$("aiStyles").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
 function aiPromptText(p,n){const st=AI_STYLES.find(x=>x[0]===aiStyle)[2];
- return `${p}, ${st}, flat vector illustration, ${n<=2?"simple two tone design":"limited bold color palette"}, solid flat colors, no gradients, no shading, centered on a plain white background, no text`}
+ return `${p}. ${st}. Professional t-shirt graphic design made for screen printing: centered composition, bold clean linework, crisp edges, rich detail, ${n<=2?"strong two-color design":"limited palette of about "+n+" solid ink colors"}, high contrast, isolated on a plain white background. No shirt or mockup. No words or letters unless they are described above.`}
 function aiUrl(prompt,seed){const q=`width=768&height=768&seed=${seed}&nologo=true&model=flux`;
  return AI_KEY?`https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}?${q}&key=${encodeURIComponent(AI_KEY)}`:`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?${q}`}
 function aiStatus(h,err){const el=$("aiStat");el.innerHTML=h;el.classList.toggle("err",!!err)}
@@ -911,7 +917,9 @@ $("aiGo").onclick=async()=>{
  const n=+$("aiColors").value,seed=Math.floor(Math.random()*1e6);aiLast=Date.now();
  try{
   let url;
-  if(WIX_AI){const m=await wixArt(aiPromptText(p,n));url="data:"+(m.mime||"image/webp")+";base64,"+m.b64}
+  if(WIX_AI){const pr=aiPromptText(p,n);let m;
+   try{m=await wixArt(pr)}catch(e){if(/^(limit|cap|blocked)$/.test(e.message))throw e;aiStatus(`Still drawing, giving it one more try…<div class="bar"><i></i></div>`);m=await wixArt(pr)}
+   url="data:"+(m.mime||"image/webp")+";base64,"+m.b64}
   else{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),90000);
    const r=await fetch(aiUrl(aiPromptText(p,n),seed),{signal:ctl.signal});clearTimeout(to);
    if(!r.ok)throw new Error(r.status===429?"busy":"http "+r.status);
