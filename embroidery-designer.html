@@ -412,8 +412,8 @@ const ITEM_PRICE={"112":11,"5079":11,"6089m":11,"8800":12,"dg20":20,"a230":28};
 
 /* ===== PRODUCTS (photos: S&S Activewear) ===== */
 const C=(n,id)=>({n,id});
-const CAP_PLACES={front:{label:"Front",view:"f",maxW:4.5,maxH:2.25,def:3.75,cyF:.38},side:{label:"Left side",view:"d",maxW:2.25,maxH:1.5,def:2,cxF:.63,cyF:.42},back:{label:"Back",view:"b",maxW:2.5,maxH:1.25,def:2.25,cyF:.30}};
-const POLO_PLACES={lc:{label:"Left chest",view:"f",maxW:4,maxH:4,def:3.5,off:4,topF:.23},rc:{label:"Right chest",view:"f",maxW:4,maxH:4,def:3.5,off:-4,topF:.23},back:{label:"Upper back",view:"b",maxW:10,maxH:4,def:9,topF:.17}};
+const CAP_PLACES={front:{label:"Front",view:"f",maxW:4.5,maxH:2.25,def:3.75,cyF:.38,dyIn:.63},side:{label:"Left side",view:"d",maxW:2.25,maxH:1.5,def:2,cxF:.63,cyF:.42},back:{label:"Back",view:"b",maxW:2.5,maxH:1.25,def:2.25,cyF:.30}};
+const POLO_PLACES={lc:{label:"Left chest",view:"f",maxW:5.5,maxH:4,def:3.5,off:5.5,topF:.23},rc:{label:"Right chest",view:"f",maxW:5.5,maxH:4,def:3.5,off:-5.5,topF:.23},back:{label:"Upper back",view:"b",maxW:10,maxH:4,def:9,topF:.17}};
 const PRODUCTS=[
  {id:"112",type:"cap",name:"Trucker Snapback Cap",model:"Richardson 112",ppi:120,adj:{side:{cxF:.4,cyF:.42}},box:{f:[46,232,952,1018],d:[48,404,952,846],b:[48,270,952,980]},
   colors:[C("White",51163),C("Black",51140),C("Charcoal",140509),C("Heather Grey/ Black",51153),C("Navy",51155),C("Black/ White",51143),C("Charcoal/ White",51151),C("Navy/ White",51157),C("Royal/ White",51162),C("Red/ White",51161),C("Cardinal/ White",62150),C("Orange/ White",51158),C("Columbia Blue/ White",51167),C("Loden",71159),C("Khaki/ Coffee",51171),C("Heather Grey/ Birch/ Amber Gold",108867)]},
@@ -522,7 +522,7 @@ const threadColors=()=>LOGO?LOGO.pal.map((h,k)=>(S.logo.threads&&S.logo.threads[
 
 /* ===== GEOMETRY (photo px, 1000 x 1250) ===== */
 function placeRect(p,key){const pl={...PLACES(p)[key],...((p.adj||{})[key]||{})},b=p.box[pl.view],k=p.ppi,w=pl.maxW*k,h=pl.maxH*k;
- if(p.type==="cap"){const cx=pl.cxF?b[0]+pl.cxF*(b[2]-b[0]):500,cy=b[1]+pl.cyF*(b[3]-b[1]);return {x:cx-w/2,y:cy-h/2,w,h,cx,mid:true}}
+ if(p.type==="cap"){const cx=pl.cxF?b[0]+pl.cxF*(b[2]-b[0]):500,cy=b[1]+pl.cyF*(b[3]-b[1])+(pl.dyIn||0)*k;return {x:cx-w/2,y:cy-h/2,w,h,cx,mid:true}}
  const cx=500+(pl.off||0)*k,top=b[1]+pl.topF*(b[3]-b[1]);return {x:cx-w/2,y:top,w,h,cx,mid:false}}
 function maxWidth(p,key){const pl=PLACES(p)[key];if(!LOGO)return pl.maxW;return Math.max(.5,Math.min(pl.maxW,pl.maxH*LOGO.w/LOGO.h))}
 function placeW(p,key){const st=S.place[p.type][key];return Math.min(st.w,maxWidth(p,key))}
