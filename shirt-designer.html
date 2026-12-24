@@ -457,6 +457,8 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 <script>
 {
 /* ===== DATA (shirts and pricing match the shirt cost calculator) ===== */
+// Web3Forms access key: public by design, it only lets this form email joe@designdogtees.com
+const WEB3FORMS_KEY="7a337a5e-ab07-40d0-b6bb-70d1aa866b41";
 const QUOTE_EMAIL="joe@designdogtees.com", SCREEN_FEE=20, PPI=12.8; // drawn-shirt fallback: ~12.8 units per inch
 // Per-shirt print price by quantity and TOTAL ink colors across front + back (1-12). Orders over 1,200 use the last row.
 const PRINT=[
@@ -1150,10 +1152,10 @@ $("send").addEventListener("submit",async e=>{
  const subj="Artwork for my shirt design - "+name;
  const mail=`mailto:${QUOTE_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent("Hi Joe,\n\nMy mockup and artwork are attached.\n\nThanks,\n"+name)}`;
  try{
-  const r=await fetch("https://formsubmit.co/ajax/"+QUOTE_EMAIL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-   body:JSON.stringify({_subject:"Shirt Designer Quote - "+name+" - "+P.qty+" x "+P.g.name,_template:"box",_captcha:"false",name,email,quote:text})});
+  const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+   body:JSON.stringify({access_key:WEB3FORMS_KEY,subject:"Shirt Designer Quote - "+name+" - "+P.qty+" x "+P.g.name,from_name:"Design Dog Tees website",name,email,replyto:email,message:text,botcheck:""})});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok||String(j.success)==="false")throw new Error("not sent");
+  if(!r.ok||j.success!==true)throw new Error("not sent");
   show("ok",`Got it, ${esc(name)}. Joe has your design and will get back to you soon.<br><br><strong>Next step:</strong> save your mockup and email it with any artwork to <a href="${mail}">${QUOTE_EMAIL}</a>.`);
   $("send").reset();
  }catch(err){

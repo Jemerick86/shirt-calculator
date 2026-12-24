@@ -153,6 +153,8 @@
 (function(){
   // ====== CONFIG ======
   var QUOTE_EMAIL = "joe@designdogtees.com";
+  // Web3Forms access key: public by design, it only lets this form email joe@designdogtees.com
+  var WEB3FORMS_KEY = "7a337a5e-ab07-40d0-b6bb-70d1aa866b41";
   var SCREEN_FEE  = 20;     // per color, per location
   var MAX_LOCS    = 3;
 
@@ -344,19 +346,21 @@
     var text=quoteText(name,email,notes);
     var btn=$("sendBtn"); btn.disabled=true; btn.textContent="Sending...";
 
-    fetch("https://formsubmit.co/ajax/"+QUOTE_EMAIL,{
+    fetch("https://api.web3forms.com/submit",{
       method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
       body:JSON.stringify({
-        _subject:"Ballpark Quote Request - "+name+" - "+last.qty+" x "+last.style,
-        _template:"box",
-        _captcha:"false",
+        access_key:WEB3FORMS_KEY,
+        subject:"Ballpark Quote Request - "+name+" - "+last.qty+" x "+last.style,
+        from_name:"Design Dog Tees website",
         name:name,
         email:email,
-        quote:text
+        replyto:email,
+        message:text,
+        botcheck:""
       })
     }).then(function(r){return r.json()}).then(function(res){
-      if(res && (res.success===true||res.success==="true")){
+      if(res && res.success===true){
         show("ok","",
           "Thanks, "+esc(name)+"! Your ballpark quote was sent. Joe will confirm the final price with you.<br><br>"+
           "<strong>Next step:</strong> please <a href=\""+artworkLink(name)+"\" target=\"_top\">click here to email your artwork files to Joe</a> "+
