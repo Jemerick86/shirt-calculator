@@ -11,7 +11,8 @@
 <style>
 :root{color-scheme:light;--bg:#F8F4ED;--paper:#EAE3D6;--ink:#1A1613;--text:#2B2520;--muted:#6B6158;--line:#1A1613;--or:#EB940E;--or2:#B36A00;--field:#fff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+body>main.studio{flex:1 0 auto}body>.help{flex:0 0 auto}
 h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;color:var(--ink);margin:0;line-height:1.05;text-transform:uppercase;letter-spacing:.01em}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -296,20 +297,20 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 </section>
 
 <style>
-.stagewrap{background:var(--paper);display:flex;flex-direction:column;align-items:center;padding:18px clamp(10px,2vw,24px) 22px;gap:14px;position:relative}
+.stagewrap{--sw:min(100%,1000px,max(780px,calc((var(--vh,900px) - 130px)*.8)));background:var(--paper);display:flex;flex-direction:column;align-items:center;padding:18px clamp(10px,2vw,24px) 22px;gap:14px;position:relative}
 .stagewrap::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#c9bfae 1px,transparent 1.4px);background-size:16px 16px;opacity:.7;pointer-events:none}
-.stagebar{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;max-width:780px}
+.stagebar{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;max-width:var(--sw)}
 .sides{display:flex;border:2px solid var(--ink)}
 .sides button{border:0;min-height:44px;padding:0 20px;background:var(--bg);font:700 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
 .sides button+button{border-left:2px solid var(--ink)}
 .sides button[aria-pressed=true]{background:var(--ink);color:var(--or)}
 #distress[aria-pressed=true]{background:var(--ink);color:var(--or)}
 .gname{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:15px;color:var(--ink)}
-#stage{position:relative;width:min(100%,780px,calc((100vh - 150px)*.8));min-width:min(100%,420px);aspect-ratio:500/625;background:#fff;border:2px solid var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+#stage{position:relative;width:var(--sw);min-width:min(100%,420px);aspect-ratio:500/625;background:#fff;border:2px solid var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;display:block}
 #stage .it{cursor:move}
-.warn{position:relative;font-size:14px;background:#fff;border:2px solid var(--ink);padding:8px 12px;max-width:780px;display:none}
+.warn{position:relative;font-size:14px;background:#fff;border:2px solid var(--ink);padding:8px 12px;max-width:var(--sw);display:none}
 .warn.on{display:block}
-.legend{position:relative;font-size:13px;color:var(--muted);text-align:center;max-width:780px;margin:0}
+.legend{position:relative;font-size:13px;color:var(--muted);text-align:center;max-width:var(--sw);margin:0}
 </style>
 <section class="stagewrap" aria-label="Shirt preview">
   <div class="stagebar">
@@ -352,11 +353,12 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 <style>
 .order{border-top:2px solid var(--ink);background:var(--bg);padding:24px clamp(16px,3vw,40px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
 .order>div{display:flex;flex-direction:column;gap:16px}
-@media(max-width:1000px){.order{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.order>form{grid-column:1/-1}}
+@media(max-width:900px){.order{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.order>form{grid-column:1/-1}}
 @media(max-width:620px){.order{grid-template-columns:minmax(0,1fr)}}
 .order h2{font-size:26px}
 .sizes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 @media(max-width:620px){.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1560px){.studio{grid-template-columns:360px minmax(0,1fr) 380px}.order{grid-column:3;grid-row:1;border-top:0;border-left:2px solid var(--ink);grid-template-columns:minmax(0,1fr);align-content:start;gap:22px;padding:20px 22px}.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .sizes label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font:700 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
 .sizes input{text-align:center;padding:6px}
 .est{background:var(--ink);color:#F8F4ED;padding:18px;border:2px solid var(--ink)}
@@ -862,7 +864,10 @@ let WIX_AI=false;const aiWait={};
 const VISITOR=(()=>{try{let v=localStorage.getItem("ddt-visitor");if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("ddt-visitor",v)}return v}catch(e){return "anon"}})();
 window.addEventListener("message",e=>{const m=e.data;if(!m||typeof m!=="object")return;
  if(m.type==="ddt-ai-ready")WIX_AI=true;
+ if(m.type==="ddt-vp"&&m.h>300)document.documentElement.style.setProperty("--vh",m.h+"px");if(typeof renderSel==="function")requestAnimationFrame(()=>renderSel());
  if(m.type==="ddt-ai-result"&&aiWait[m.id]){aiWait[m.id](m);delete aiWait[m.id]}});
+if(window.parent!==window){let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{try{window.parent.postMessage({type:"ddt-vp-req"},"*")}catch(e){}},300)})}
+else document.documentElement.style.setProperty("--vh",innerHeight+"px");
 if(window.parent!==window){let k=0;const hi=()=>{if(WIX_AI||k++>20)return;try{window.parent.postMessage({type:"ddt-hello"},"*")}catch(e){}setTimeout(hi,700)};hi()}
 function wixArt(prompt){return new Promise((ok,no)=>{const id="a"+Date.now()+Math.random().toString(36).slice(2,6);
  const t=setTimeout(()=>{delete aiWait[id];no(new Error("timeout"))},120000);
