@@ -48,6 +48,10 @@
   @media(max-width:560px){.row{grid-template-columns:1fr}}
   .qty-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
   .qty-val{font-family:var(--head);font-weight:700;font-size:44px;line-height:1;color:var(--ink);background:var(--accent);padding:4px 12px;border-radius:6px}
+  input.qty-val{width:150px;text-align:center;border:2px solid var(--accent);background:var(--accent);color:var(--ink);font-family:var(--head);font-weight:700;font-size:44px;line-height:1;padding:4px 12px;-moz-appearance:textfield;appearance:textfield}
+  input.qty-val::-webkit-outer-spin-button,input.qty-val::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input.qty-val:focus{outline:3px solid #fff;outline-offset:2px}
+  input.qty-val:hover{cursor:text}
   input[type=range]{width:100%;accent-color:var(--accent);height:34px;margin:0}
   .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
   .loc{display:grid;grid-template-columns:1.6fr 1fr auto;gap:10px;align-items:end;margin-bottom:12px}
@@ -92,12 +96,12 @@
 
   <div class="card">
     <div class="qty-head">
-      <label for="qty" style="margin:0">Quantity</label>
-      <div class="qty-val" id="qtyVal">12</div>
+      <label for="qtyVal" style="margin:0">Quantity</label>
+      <input type="number" class="qty-val" id="qtyVal" min="12" max="5000" step="1" value="12" inputmode="numeric" aria-label="Quantity, type a number or use the slider">
     </div>
-    <input type="range" id="qty" min="12" max="1000" step="1" value="12">
+    <input type="range" id="qty" min="12" max="1000" step="1" value="12" aria-label="Quantity slider">
     <div class="scale"><span>12 min</span><span>250</span><span>500</span><span>750</span><span>1000+</span></div>
-    <div class="fine" id="qtyNote">Need more than 1,000? Send a quote request and Joe will price it out.</div>
+    <div class="fine" id="qtyNote">Drag the slider or type your quantity in the box. Need more than 1,000? Just type it in.</div>
   </div>
 
   <div class="card">
@@ -113,7 +117,7 @@
     <label>Print Locations</label>
     <div id="locs"></div>
     <button type="button" class="link-btn" id="addLoc">+ Add another print location</button>
-    <div class="fine">Up to 6 ink colors per location. Screen fee is $20 per color, per location.</div>
+    <div class="fine">Up to 6 ink colors per location and 12 in total. Printing is priced on the total colors across all locations (a 6 color front plus a 1 color back is priced as 7 colors). Screen fee is $20 per color, per location.</div>
   </div>
   </div>
 
@@ -152,18 +156,20 @@
   var SCREEN_FEE  = 20;     // per color, per location
   var MAX_LOCS    = 3;
 
-  // Printing cost per shirt, per print location. Index 0 = 1 color ... 5 = 6 colors
+  // Printing cost per shirt, by TOTAL ink colors across all print locations.
+  // Index 0 = 1 color ... 11 = 12 colors. Orders over 1,200 use the last row.
+  var MAX_TOTAL_COLORS = 12;
   var PRINT = [
-    {min:1,   max:11,       p:[7.41,9.66,11.91,12.54,13.35,13.80]},
-    {min:12,  max:23,       p:[5.70,6.87,8.22,8.40,9.66,11.91]},
-    {min:24,  max:47,       p:[5.34,5.88,6.69,7.50,8.31,9.12]},
-    {min:48,  max:71,       p:[4.35,4.89,5.52,6.06,6.60,7.14]},
-    {min:72,  max:95,       p:[3.99,4.62,5.16,5.70,6.24,6.78]},
-    {min:96,  max:143,      p:[3.72,4.26,4.80,5.34,5.97,6.51]},
-    {min:144, max:288,      p:[3.18,3.90,4.44,4.98,5.61,5.97]},
-    {min:289, max:480,      p:[2.82,3.54,4.26,4.98,5.25,5.61]},
-    {min:481, max:743,      p:[2.55,3.27,3.72,4.17,4.44,4.80]},
-    {min:744, max:Infinity, p:[2.37,3.09,3.54,3.72,3.90,4.26]}
+    {min:1,   max:11,       p:[7.41,9.12,10.74,12.18,13.35,14.34,14.88,15.42,15.96,16.50,17.04,17.58]},
+    {min:12,  max:23,       p:[5.70,6.87,8.04,9.12,10.20,11.28,11.82,12.36,12.90,13.44,13.98,14.52]},
+    {min:24,  max:47,       p:[5.34,5.88,6.69,7.50,8.31,9.12,9.57,10.02,10.47,10.92,11.37,11.82]},
+    {min:48,  max:71,       p:[4.35,4.89,5.52,6.06,6.60,7.14,7.59,8.04,8.49,8.94,9.39,9.84]},
+    {min:72,  max:95,       p:[3.99,4.62,5.16,5.70,6.24,6.78,7.23,7.68,8.13,8.58,9.03,9.48]},
+    {min:96,  max:143,      p:[3.72,4.26,4.80,5.34,5.97,6.51,6.96,7.41,7.86,8.31,8.76,9.21]},
+    {min:144, max:288,      p:[3.18,3.90,4.44,4.98,5.52,5.97,6.24,6.51,6.78,7.05,7.32,7.59]},
+    {min:289, max:480,      p:[2.82,3.54,4.08,4.62,5.07,5.43,5.70,5.97,6.24,6.51,6.78,7.05]},
+    {min:481, max:743,      p:[2.55,3.27,3.72,4.17,4.53,4.89,5.16,5.43,5.70,5.97,6.24,6.51]},
+    {min:744, max:Infinity, p:[2.37,3.09,3.54,3.81,4.08,4.35,4.53,4.71,4.89,5.07,5.25,5.43]}
   ];
 
   // Garment cost per shirt. price = base (S - XL), x2 = 2XL, x3 = 3XL
@@ -204,8 +210,11 @@
       var cl=document.createElement("div");
       cl.innerHTML='<label>Ink Colors</label>';
       var cs=document.createElement("select");
-      for(var c=1;c<=6;c++){var o=document.createElement("option");o.value=c;o.textContent=c+(c===1?" color":" colors");if(c===loc.colors)o.selected=true;cs.appendChild(o)}
-      cs.onchange=function(){loc.colors=parseInt(cs.value,10);calc()};
+      var others=0; locations.forEach(function(o,j){if(j!==i)others+=o.colors});
+      var maxC=Math.max(1,Math.min(6,MAX_TOTAL_COLORS-others));
+      if(loc.colors>maxC)loc.colors=maxC;
+      for(var c=1;c<=maxC;c++){var o=document.createElement("option");o.value=c;o.textContent=c+(c===1?" color":" colors");if(c===loc.colors)o.selected=true;cs.appendChild(o)}
+      cs.onchange=function(){loc.colors=parseInt(cs.value,10);renderLocs();calc()};
       cl.appendChild(cs);
 
       d.appendChild(pl); d.appendChild(cl);
@@ -216,11 +225,13 @@
       } else { d.appendChild(document.createElement("div")); }
       box.appendChild(d);
     });
-    $("addLoc").style.display = locations.length>=MAX_LOCS ? "none" : "inline-block";
+    var used=locations.reduce(function(a,l){return a+l.colors},0);
+    $("addLoc").style.display = (locations.length>=MAX_LOCS || used>=MAX_TOTAL_COLORS) ? "none" : "inline-block";
   }
 
   $("addLoc").onclick=function(){
     if(locations.length>=MAX_LOCS) return;
+    if(locations.reduce(function(a,l){return a+l.colors},0)>=MAX_TOTAL_COLORS) return;
     var used=locations.map(function(l){return l.placement});
     var next=PLACEMENTS.filter(function(p){return used.indexOf(p)===-1})[0]||PLACEMENTS[0];
     locations.push({placement:next,colors:1});
@@ -230,16 +241,17 @@
   // ====== CALC ======
   var last=null;
   function calc(){
-    var qty=parseInt($("qty").value,10);
+    var qty=QTY;
     var g=GARMENTS.filter(function(x){return x.id===$("style").value})[0];
     var tier=PRINT.filter(function(t){return qty>=t.min&&qty<=t.max})[0];
 
-    var printPerShirt=0, totalColors=0, lines=[];
+    // Print price comes from the total colors across every location (6 front + 1 back = 7 colors)
+    var totalColors=0, lines=[];
     locations.forEach(function(l){
-      var pp=tier.p[l.colors-1];
-      printPerShirt+=pp; totalColors+=l.colors;
-      lines.push({placement:l.placement,colors:l.colors,perShirt:pp});
+      totalColors+=l.colors;
+      lines.push({placement:l.placement,colors:l.colors});
     });
+    var printPerShirt=tier.p[Math.min(MAX_TOTAL_COLORS,totalColors)-1];
 
     // Size counts (2XL / 3XL), clamped so they never exceed the quantity
     var n2=Math.max(0,parseInt($("n2").value,10)||0);
@@ -253,10 +265,9 @@
     var total=garmentTotal+printPerShirt*qty+screens;
     var perShirt=total/qty;
 
-    $("qtyVal").textContent=qty;
     $("qtyNote").textContent = qty>=1000
       ? "Ordering 1,000 or more? Send a quote request and Joe will price it out."
-      : "Need more than 1,000? Send a quote request and Joe will price it out.";
+      : "Drag the slider or type your quantity in the box. Need more than 1,000? Just type it in.";
     $("total").textContent=money(total);
     $("each").textContent="about "+money((total/qty))+" per shirt, screens included";
 
@@ -264,16 +275,31 @@
     if(nBase>0) h+='<div><span>'+g.name+', S-XL ('+nBase+' x '+money(g.price)+')</span><span>'+money(nBase*g.price)+'</span></div>';
     if(n2>0) h+='<div><span>'+g.name+', 2XL ('+n2+' x '+money(g.x2)+')</span><span>'+money(n2*g.x2)+'</span></div>';
     if(n3>0) h+='<div><span>'+g.name+', 3XL ('+n3+' x '+money(g.x3)+')</span><span>'+money(n3*g.x3)+'</span></div>';
-    lines.forEach(function(l){
-      h+='<div><span>'+l.placement+', '+l.colors+(l.colors===1?' color':' colors')+' ('+qty+' x '+money(l.perShirt)+')</span><span>'+money(l.perShirt*qty)+'</span></div>';
-    });
+    var parts=lines.map(function(l){return l.placement+' '+l.colors}).join(' + ');
+    h+='<div><span>Printing, '+totalColors+(totalColors===1?' color':' colors')+' total'+(lines.length>1?' ('+parts+')':'')+' ('+qty+' x '+money(printPerShirt)+')</span><span>'+money(printPerShirt*qty)+'</span></div>';
     h+='<div><span>Screen fees ('+totalColors+(totalColors===1?' screen':' screens')+' x $'+SCREEN_FEE+')</span><span>'+money(screens)+'</span></div>';
     $("break").innerHTML=h;
 
-    last={qty:qty,style:g.name,g:g,nBase:nBase,n2:n2,n3:n3,garmentTotal:garmentTotal,lines:lines,screens:screens,totalColors:totalColors,perShirt:perShirt,total:total};
+    last={qty:qty,style:g.name,g:g,nBase:nBase,n2:n2,n3:n3,garmentTotal:garmentTotal,lines:lines,printPerShirt:printPerShirt,screens:screens,totalColors:totalColors,perShirt:perShirt,total:total};
   }
 
-  $("qty").addEventListener("input",calc);
+  // Quantity: type it in the box or drag the slider. They stay in sync.
+  var MIN_QTY=12, MAX_QTY=5000, QTY=12;
+  $("qty").addEventListener("input",function(){QTY=parseInt($("qty").value,10);$("qtyVal").value=QTY;calc()});
+  $("qtyVal").addEventListener("input",function(){
+    var n=parseInt($("qtyVal").value,10);
+    if(isNaN(n)||n<MIN_QTY) return;           // wait until a full number is typed
+    QTY=Math.min(MAX_QTY,n);
+    $("qty").value=Math.min(1000,QTY); calc();
+  });
+  function fixQty(){
+    var n=parseInt($("qtyVal").value,10);
+    QTY=isNaN(n)?MIN_QTY:Math.max(MIN_QTY,Math.min(MAX_QTY,n));
+    $("qtyVal").value=QTY; $("qty").value=Math.min(1000,QTY); calc();
+  }
+  $("qtyVal").addEventListener("change",fixQty);
+  $("qtyVal").addEventListener("blur",fixQty);
+  $("qtyVal").addEventListener("keydown",function(e){if(e.key==="Enter"){fixQty();$("qtyVal").blur()}});
   $("style").addEventListener("change",calc);
   $("n2").addEventListener("input",calc);
   $("n3").addEventListener("input",calc);
@@ -289,7 +315,8 @@
     if(last.n2>0) t+="  - 2XL: "+last.n2+" x "+money(last.g.x2)+"\n";
     if(last.n3>0) t+="  - 3XL: "+last.n3+" x "+money(last.g.x3)+"\n";
     t+="Garments subtotal: "+money(last.garmentTotal)+"\n";
-    t+="Printing: "+money(last.lines.reduce(function(a,l){return a+l.perShirt},0))+" each\n";
+    t+="Total ink colors (all locations): "+last.totalColors+"\n";
+    t+="Printing: "+money(last.printPerShirt)+" each\n";
     t+="Screen fees: "+last.totalColors+" x $"+SCREEN_FEE+" = "+money(last.screens)+"\n";
     t+="\nEstimated per shirt: "+money(last.total/last.qty)+" (screens included)\n";
     t+="ESTIMATED TOTAL: "+money(last.total)+"\n";
