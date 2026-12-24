@@ -476,7 +476,7 @@ const GARMENTS=[
  {id:"long",ppi:{front:27.05,back:25.05},name:"Classic Long Sleeve Tee",model:"Gildan 5400",shape:"long",price:4.48,x2:5.43,x3:7.49,box:{front:[44,76,952,1168],back:[44,68,952,1180]},colors:[C("Black","#1d1d1f",17503),C("White","#ffffff",17508),C("Sport Grey","#a7a9ac",17507),C("Charcoal","#4a4a4d",87904),C("Navy","#1f2a44",17505),C("Royal","#1f4fa3",17506),C("Red","#c0242c",27345),C("Maroon","#5c1a28",52341),C("Forest","#1f3d2b",17504)]},
  {id:"hoody",ppi:{front:23.5,back:23.7},name:"Classic Pullover Hoody",model:"Gildan G185",shape:"hood",price:13.14,x2:16.20,x3:18.99,box:{front:[44,76,952,1168],back:[68,56,928,1188]},colors:[C("Black","#1d1d1f",19728),C("White","#ffffff",19750),C("Sport Grey","#a7a9ac",19747),C("Dark Heather","#4d4f53",30711),C("Navy","#1f2a44",19741),C("Royal","#1f4fa3",30069),C("Red","#c0242c",27674),C("Maroon","#5c1a28",30067),C("Forest","#1f3d2b",30060),C("Sand","#d8c7a5",19746)]}];
 // Print areas as fractions of the shirt in each S&S photo: [top, width, height], centered
-const PA={tee:{front:[.20,.40,.50],back:[.15,.42,.56]},wide:{front:[.24,.36,.48],back:[.20,.38,.52]},long:{front:[.17,.32,.44],back:[.13,.34,.48]},hood:{front:[.25,.35,.28],back:[.23,.36,.42]}};
+const PA={tee:{front:[.20,.40,.50],back:[.15,.42,.56]},wide:{front:[.24,.36,.48],back:[.20,.38,.52]},long:{front:[.17,.32,.44],back:[.13,.34,.48]},hood:{front:[.25,.35,.28],back:[.26,.36,.42]}};
 const IMG=(id,side)=>`https://cdn.ssactivewear.com/Images/Color/${id}_${side==="front"?"f":"b"}_fl.jpg`;
 const INKS=[C("Black","#111111"),C("White","#ffffff"),C("Dog Orange","#EB940E"),C("Gold","#f2c12e"),C("Red","#d0202e"),C("Royal","#1f4fb8"),C("Navy","#1b2a4a"),C("Kelly Green","#16924a"),C("Purple","#5b2d8e"),C("Pink","#ef7fb0"),C("Grey","#9a9a9a"),C("Brown","#6b4429"),C("Teal","#119a9a"),C("Cream","#efe6cf")];
 const FONT_DEF=[
@@ -526,14 +526,14 @@ const LONG_BODY=(neck)=>`M196 38 L128 58 C108 64 92 74 86 90 L50 426 L92 434 L12
 const HOOD_BODY=`M200 62 L130 74 C108 80 94 90 88 102 L52 440 L94 448 L122 178 C120 280 118 420 118 528 L382 528 C382 420 380 280 378 178 L406 448 L448 440 L412 102 C406 90 392 80 370 74 L300 62 Z`;
 const SHAPES={
  tee:{
-  front:{body:TEE_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:167,y:93,w:166,h:205},chest:{x:276,y:99,w:51,h:51}},
-  back:{body:TEE_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:167,y:80,w:166,h:205}}},
+  front:{body:TEE_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:152.5,y:93,w:195,h:211}},
+  back:{body:TEE_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 152 Q112 100 130 58","M378 152 Q388 100 370 58","M47 158 L101 183","M453 158 L399 183","M124 506 Q250 517 376 506"],area:{x:144,y:80,w:212,h:277}}},
  long:{
-  front:{body:LONG_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:167,y:93,w:166,h:205},chest:{x:276,y:99,w:51,h:51}},
-  back:{body:LONG_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:167,y:80,w:166,h:205}}},
+  front:{body:LONG_BODY("C290 74 210 74 196 38"),parts:[],lines:["M204 40 C218 66 282 66 296 40","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:152.5,y:93,w:195,h:211}},
+  back:{body:LONG_BODY("C290 52 210 52 196 38"),parts:[],lines:["M203 41 C216 50 284 50 297 41","M122 164 Q112 104 130 58","M378 164 Q388 104 370 58","M54 404 L95 411","M446 404 L405 411","M124 506 Q250 517 376 506"],area:{x:144,y:80,w:212,h:277}}},
  hood:{
-  front:{body:HOOD_BODY,parts:[{d:"M200 64 C168 44 180 4 250 2 C320 4 332 44 300 64 C300 92 280 108 250 108 C220 108 200 92 200 64 Z"},{d:"M212 58 C206 32 224 16 250 16 C276 16 294 32 288 58 C284 82 270 94 250 94 C230 94 216 82 212 58 Z",dark:.38}],lines:["M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M170 372 L330 372 L352 470 L148 470 Z","M190 372 L170 470","M310 372 L330 470","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],strings:["M234 100 L229 176","M266 100 L271 176"],area:{x:167,y:131,w:166,h:205},chest:{x:276,y:137,w:51,h:51}},
-  back:{body:HOOD_BODY,parts:[{d:"M196 64 C176 38 196 8 250 6 C304 8 324 38 304 64 C290 92 270 110 250 112 C230 110 210 92 196 64 Z"}],lines:["M250 8 L250 110","M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],area:{x:167,y:122,w:166,h:205}}}};
+  front:{body:HOOD_BODY,parts:[{d:"M200 64 C168 44 180 4 250 2 C320 4 332 44 300 64 C300 92 280 108 250 108 C220 108 200 92 200 64 Z"},{d:"M212 58 C206 32 224 16 250 16 C276 16 294 32 288 58 C284 82 270 94 250 94 C230 94 216 82 212 58 Z",dark:.38}],lines:["M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M170 372 L330 372 L352 470 L148 470 Z","M190 372 L170 470","M310 372 L330 470","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],strings:["M234 100 L229 176","M266 100 L271 176"],area:{x:152.5,y:131,w:195,h:211}},
+  back:{body:HOOD_BODY,parts:[{d:"M196 64 C176 38 196 8 250 6 C304 8 324 38 304 64 C290 92 270 110 250 112 C230 110 210 92 196 64 Z"}],lines:["M250 8 L250 110","M118 500 L382 500","M58 418 L98 425","M442 418 L402 425","M122 178 Q112 110 132 74","M378 178 Q388 110 368 74"],area:{x:144,y:122,w:212,h:277}}}};
 
 /* ===== CLIP ART (100 x 100 boxes) ===== */
 const ell=(cx,cy,rx,ry,cw=1)=>`M${cx-rx} ${cy} a${rx} ${ry} 0 1 ${cw} ${2*rx} 0 a${rx} ${ry} 0 1 ${cw} ${-2*rx} 0 Z`;
@@ -565,15 +565,19 @@ const PHOTOOK={}, TINT={};
 function colorObj(g=G()){return S.custom?null:g.colors.find(c=>c.h===S.color)}
 // Print area is a true 12" x 14" on each shirt: ppi = photo pixels per inch, measured from the shirt body width in each S&S photo
 // Print areas in inches (size L). "up" moves the box up from the base placement.
-const PAREA={front:{w:13,h:16,up:1.45},back:{w:13,h:16,up:.8}};
-const CHEST={w:4,h:4,fromCenter:2,down:.5};
-function photoArea(g,side){const b=g.box[side],bh=b[3]-b[1],t=PA[g.pa||g.shape][side][0],k=g.ppi[side],P=PAREA[side],aw=P.w*k,ah=P.h*k;return {x:(1000-aw)/4,y:(b[1]+t*bh-P.up*k)/2,w:aw/2,h:ah/2}}
-function chestBox(a,u){return {x:250+CHEST.fromCenter*u,y:a.y+CHEST.down*u,w:CHEST.w*u,h:CHEST.h*u}}
-const unitsPerInch=()=>{const sh=SH();return sh.photo?G().ppi[S.side]/2:PPI};
+// Print boxes are drawn to Joe's marked proportions on the mockups, and that box is labeled 13" x 16".
+const LABEL={w:13,h:16};
+const DRAW={front:{w:15.25,h:16.45,up:1.44},back:{w:16.6,h:21.65,up:.81}}; // size on the photo, in photo inches
+const CHEST={w:4,h:4,center:4.1,down:.5}; // labeled inches, measured with the front box's scale
+// Body center of each photo in photo px (some shots are a little off center)
+const CX={boxy:{front:499,back:500},light:{front:504,back:494},vintage:{front:511,back:490},dri:{front:499,back:501},long:{front:501,back:500},hoody:{front:518,back:511}};
+function photoArea(g,side){const b=g.box[side],bh=b[3]-b[1],t=PA[g.pa||g.shape][side][0],k=g.ppi[side],P=DRAW[side],aw=P.w*k,ah=P.h*k,cx=(CX[g.id]||{})[side]||500;return {x:(cx-aw/2)/2,y:(b[1]+t*bh-P.up*k)/2,w:aw/2,h:ah/2}}
+function chestBox(a){const ux=a.w/LABEL.w,uy=a.h/LABEL.h,cx=a.x+a.w/2+CHEST.center*ux;return {x:cx-CHEST.w*ux/2,y:a.y+CHEST.down*uy,w:CHEST.w*ux,h:CHEST.h*uy}}
+const upiX=()=>SH().area.w/LABEL.w, upiY=()=>SH().area.h/LABEL.h;
 function shirtSrc(side,g=G()){const c=colorObj(g);if(c&&c.ss)return IMG(c.ss,side);const key=g.id+"|"+side+"|"+S.color;if(TINT[key])return TINT[key];makeTint(g,side,S.color);const w=g.colors.find(x=>/^white$/i.test(x.n));return w?IMG(w.ss,side):null}
 function shapeFor(side,g=G()){const src=shirtSrc(side,g);
- if(src&&PHOTOOK[src]!==false){const a=photoArea(g,side);return {photo:true,src,area:a,chest:side==="front"?chestBox(a,g.ppi.front/2):null}}
- const sh=SHAPES[g.shape][side],off=o=>o&&({...o,y:o.y+32});return {...sh,photo:false,area:off(sh.area),chest:off(sh.chest)}}
+ if(src&&PHOTOOK[src]!==false){const a=photoArea(g,side);return {photo:true,src,area:a,chest:side==="front"?chestBox(a):null}}
+ const sh=SHAPES[g.shape][side],off=o=>o&&({...o,y:o.y+32}),a=off(sh.area);return {...sh,photo:false,area:a,chest:side==="front"?chestBox(a):null}}
 const SH=()=>shapeFor(S.side);
 /* Tinted preview for custom colors: recolor the white S&S photo, keeping its folds and shading */
 const tintBusy={};
@@ -769,7 +773,7 @@ function renderEdit(){
  if(t==="img")$("edImgColors").value=it.colors||2;
  $("edRot").value=Math.round(it.r);$("edRotN").value=Math.round(it.r);$("edSize").value=it.s;
  $("toChest").style.display=SH().chest?"":"none";
- const w=worldBox(it);$("edDim").textContent=w?`About ${(w.w/unitsPerInch()).toFixed(1)}" wide × ${(w.h/unitsPerInch()).toFixed(1)}" tall`:"";
+ const w=worldBox(it);$("edDim").textContent=w?`About ${(w.w/upiX()).toFixed(1)}" wide × ${(w.h/upiY()).toFixed(1)}" tall`:"";
 }
 /* font browser */
 let fontCat=null;
@@ -1110,7 +1114,7 @@ function summary(name,email,notes){
  t+="Total shirts: "+P.qty+"\n";
  ["front","back"].forEach(side=>{const L=S.items[side];if(!L.length)return;const c=sideColors(side);
   t+="\n"+side.toUpperCase()+" ("+c.n+" ink "+(c.n===1?"color":"colors")+": "+c.list.join(", ")+")\n";
-  L.forEach(it=>{const w=worldBox(it);const sz=w?` about ${(w.w/unitsPerInch()).toFixed(1)}in x ${(w.h/unitsPerInch()).toFixed(1)}in`:"";
+  L.forEach(it=>{const w=worldBox(it);const sz=w?` about ${(w.w/upiX()).toFixed(1)}in x ${(w.h/upiY()).toFixed(1)}in`:"";
    if(it.type==="text")t+=`  - Text "${String(it.text).replace(/\n/g," / ")}" in ${it.font}, ${it.fill}${it.out?`, outline ${it.stroke}`:""}${it.sh?`, shadow ${it.shc}`:""}${it.shape!=="none"?`, shape ${SHAPE_NAME[it.shape]} ${it.amt}`:""}${it.ls?`, letter spacing ${it.ls}`:""}${it.fx||it.fy?", flipped":""},${sz}\n`;
    if(it.type==="art")t+=`  - Art: ${ART[it.art][0]} in ${it.fill},${sz}\n`;
    if(it.type==="img")t+=it.ai?`  - AI art from the prompt "${it.ai}" (${it.colors} colors),${sz}\n`:`  - Uploaded image "${it.name||"upload"}" (${it.colors||2} colors est.),${sz}\n`})});
