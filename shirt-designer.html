@@ -603,7 +603,7 @@ let lastSaved="";
 function undo(){if(!hist.length)return;fut.push(snap());S=normAll(JSON.parse(hist.pop()));lastSaved=snap();sel=null;persist();renderAll()}
 function redo(){if(!fut.length)return;hist.push(snap());S=normAll(JSON.parse(fut.pop()));lastSaved=snap();sel=null;persist();renderAll()}
 function btns(){$("undo").disabled=!hist.length;$("redo").disabled=!fut.length}
-function persist(){try{localStorage.setItem("ddt-designer-v3",snap())}catch(e){}}
+function persist(){try{sessionStorage.setItem("ddt-designer-v3",snap())}catch(e){}}
 
 /* ===== TEXT METRICS ===== */
 const mctx=document.createElement("canvas").getContext("2d");
@@ -1157,7 +1157,7 @@ $("send").addEventListener("submit",async e=>{
 
 /* ===== BOOT ===== */
 function start(d){
- let saved=null;try{saved=JSON.parse(localStorage.getItem("ddt-designer-v3")||"null")}catch(e){}
+ let saved=null;try{localStorage.removeItem("ddt-designer-v3");saved=JSON.parse(sessionStorage.getItem("ddt-designer-v3")||"null")}catch(e){}
  S=(d&&d.S)||saved||SAMPLE();
  if(!S.items||!S.qty)S=SAMPLE();
  normAll(S);if(S.distress)ensureDistress();
