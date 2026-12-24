@@ -80,6 +80,24 @@
   .hp{position:absolute;left:-9999px;opacity:0}
   .art{background:#484848;color:var(--text);border-left:4px solid #5b8def;padding:10px 12px;border-radius:4px;font-size:14px;margin-bottom:12px}
   .msg a{color:inherit;font-weight:700}
+  /* Phones: tighter spacing so more fits on screen */
+  @media(max-width:420px){
+    .wrap{padding:16px 10px 20px;border-radius:8px}
+    h1{font-size:30px}
+    .sub{margin-bottom:14px;font-size:14px}
+    .card{padding:14px 12px;margin-bottom:12px}
+    .result{padding:16px 14px;margin-bottom:12px}
+    .qty-head{align-items:center}
+    input.qty-val{width:120px;font-size:36px;padding:2px 8px}
+    .total{font-size:46px}
+    .each{font-size:15px;margin-bottom:10px}
+    .break{font-size:13px}
+    .break div{gap:8px}
+    .ballpark{padding:10px 12px;margin-bottom:12px}
+    .field{margin-bottom:10px}
+    .art{font-size:13px}
+    button.primary{padding:13px;font-size:17px}
+  }
 </style>
 </head>
 <body>
