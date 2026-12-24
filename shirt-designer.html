@@ -458,17 +458,18 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 {
 /* ===== DATA (shirts and pricing match the shirt cost calculator) ===== */
 const QUOTE_EMAIL="joe@designdogtees.com", SCREEN_FEE=20, PPI=12.8; // drawn-shirt fallback: ~12.8 units per inch
+// Per-shirt print price by quantity and TOTAL ink colors across front + back (1-12). Orders over 1,200 use the last row.
 const PRINT=[
-  {min:1,max:11,p:[7.41,9.66,11.91,12.54,13.35,13.80]},
-  {min:12,max:23,p:[5.70,6.87,8.22,8.40,9.66,11.91]},
-  {min:24,max:47,p:[5.34,5.88,6.69,7.50,8.31,9.12]},
-  {min:48,max:71,p:[4.35,4.89,5.52,6.06,6.60,7.14]},
-  {min:72,max:95,p:[3.99,4.62,5.16,5.70,6.24,6.78]},
-  {min:96,max:143,p:[3.72,4.26,4.80,5.34,5.97,6.51]},
-  {min:144,max:288,p:[3.18,3.90,4.44,4.98,5.61,5.97]},
-  {min:289,max:480,p:[2.82,3.54,4.26,4.98,5.25,5.61]},
-  {min:481,max:743,p:[2.55,3.27,3.72,4.17,4.44,4.80]},
-  {min:744,max:Infinity,p:[2.37,3.09,3.54,3.72,3.90,4.26]}];
+  {min:1,max:11,p:[7.41,9.12,10.74,12.18,13.35,14.34,14.88,15.42,15.96,16.50,17.04,17.58]},
+  {min:12,max:23,p:[5.70,6.87,8.04,9.12,10.20,11.28,11.82,12.36,12.90,13.44,13.98,14.52]},
+  {min:24,max:47,p:[5.34,5.88,6.69,7.50,8.31,9.12,9.57,10.02,10.47,10.92,11.37,11.82]},
+  {min:48,max:71,p:[4.35,4.89,5.52,6.06,6.60,7.14,7.59,8.04,8.49,8.94,9.39,9.84]},
+  {min:72,max:95,p:[3.99,4.62,5.16,5.70,6.24,6.78,7.23,7.68,8.13,8.58,9.03,9.48]},
+  {min:96,max:143,p:[3.72,4.26,4.80,5.34,5.97,6.51,6.96,7.41,7.86,8.31,8.76,9.21]},
+  {min:144,max:288,p:[3.18,3.90,4.44,4.98,5.52,5.97,6.24,6.51,6.78,7.05,7.32,7.59]},
+  {min:289,max:480,p:[2.82,3.54,4.08,4.62,5.07,5.43,5.70,5.97,6.24,6.51,6.78,7.05]},
+  {min:481,max:743,p:[2.55,3.27,3.72,4.17,4.53,4.89,5.16,5.43,5.70,5.97,6.24,6.51]},
+  {min:744,max:Infinity,p:[2.37,3.09,3.54,3.81,4.08,4.35,4.53,4.71,4.89,5.07,5.25,5.43]}];
 const C=(n,h,ss)=>({n,h,ss});
 const GARMENTS=[
  {id:"boxy",ppi:{front:25.8,back:23.6},name:"Basic Boxy Fit Tee",model:"Gildan 5000",shape:"tee",price:2.82,x2:4.66,x3:5.52,box:{front:[48,108,952,1140],back:[48,92,952,1152]},colors:[C("Black","#1d1d1f",16787),C("White","#ffffff",16813),C("Sport Grey","#a7a9ac",16810),C("Charcoal","#4a4a4d",16790),C("Navy","#1f2a44",16803),C("Royal","#1f4fa3",16806),C("Red","#c0242c",27239),C("Maroon","#5c1a28",27238),C("Forest Green","#1f3d2b",16793),C("Orange","#e9661c",16804),C("Gold","#f0a81c",30026),C("Sand","#d8c7a5",16807)]},
@@ -809,9 +810,9 @@ function price(){
  SIZES.forEach(([k,t])=>{const n=Math.max(0,parseInt(q[k],10)||0);qty+=n;gar+=n*(t==="b"?g.price:g[t])});
  const locs=["front","back"].filter(s=>S.items[s].length).map(s=>({side:s,...sideColors(s)}));
  const tier=PRINT.find(t=>qty>=t.min&&qty<=t.max)||PRINT[0];
- let pp=0,screens=0;locs.forEach(l=>{l.per=tier.p[l.n-1];pp+=l.per;screens+=l.n*SCREEN_FEE});
+ const inks=locs.reduce((a,l)=>a+l.n,0),pp=inks?tier.p[Math.min(12,inks)-1]:0,screens=inks*SCREEN_FEE;
  const total=qty?gar+pp*qty+screens:0;
- return {g,qty,gar,locs,pp,screens,total}
+ return {g,qty,gar,locs,inks,pp,screens,total}
 }
 function renderPrice(){
  const P=price();
@@ -820,8 +821,9 @@ function renderPrice(){
  let h="";
  if(P.qty){
   h+=`<div><span>${esc(P.g.name)} × ${P.qty}</span><b>${money(P.gar)}</b></div>`;
-  P.locs.forEach(l=>h+=`<div><span>${l.side==="front"?"Front":"Back"} print, ${l.n} ${l.n===1?"color":"colors"} (${P.qty} × ${money(l.per)})</span><b>${money(l.per*P.qty)}</b></div>`);
-  const sc=P.locs.reduce((a,l)=>a+l.n,0);
+  if(P.inks){const parts=P.locs.map(l=>`${l.side==="front"?"front":"back"} ${l.n}`).join(" + ");
+   h+=`<div><span>Printing, ${P.inks} ${P.inks===1?"color":"colors"} total${P.locs.length>1?` (${parts})`:""} (${P.qty} × ${money(P.pp)})</span><b>${money(P.pp*P.qty)}</b></div>`}
+  const sc=P.inks;
   if(sc)h+=`<div><span>Screen setup (${sc} × $${SCREEN_FEE})</span><b>${money(P.screens)}</b></div>`;
   if(!P.locs.length)h+=`<div><span>No print yet. Add a design to the front or back.</span><b></b></div>`;
  }
@@ -1131,6 +1133,7 @@ function summary(name,email,notes){
    if(it.type==="text")t+=`  - Text "${String(it.text).replace(/\n/g," / ")}" in ${it.font}, ${it.fill}${it.out?`, outline ${it.stroke}`:""}${it.sh?`, shadow ${it.shc}`:""}${it.shape!=="none"?`, shape ${SHAPE_NAME[it.shape]} ${it.amt}`:""}${it.ls?`, letter spacing ${it.ls}`:""}${it.fx||it.fy?", flipped":""},${sz}\n`;
    if(it.type==="art")t+=`  - Art: ${ART[it.art][0]} in ${it.fill},${sz}\n`;
    if(it.type==="img")t+=it.ai?`  - AI art from the prompt "${it.ai}" (${it.colors} colors),${sz}\n`:`  - Uploaded image "${it.name||"upload"}" (${it.colors||2} colors est.),${sz}\n`})});
+ if(P.inks)t+="\nTotal ink colors (front + back): "+P.inks+"\n";
  t+="\nEstimated total: "+money(P.total)+(P.qty?" (about "+money(P.total/P.qty)+" per shirt, screens included)":"")+"\n";
  if(notes)t+="\nNotes: "+notes+"\n";
  t+="\nMOCKUP AND ARTWORK: The customer was asked to email the mockup image and any artwork files separately.\n(Ballpark from the website shirt designer. Final price to be confirmed by Joe.)";
