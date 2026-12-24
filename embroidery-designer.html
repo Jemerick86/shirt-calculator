@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embroidery designer</title>
+<meta name="claude:search" content="An embroidery preview and price calculator for a custom printing shop. Pick a cap or polo and a color, upload a logo, reduce it to thread colors, see it stitched on the front, side, back or chest, get an estimated stitch count and a price from the shop's embroidery price tiers, then send it for a quote.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light;--bg:#F8F4ED;--paper:#EAE3D6;--ink:#1A1613;--text:#2B2520;--muted:#6B6158;--line:#1A1613;--or:#EB940E;--or2:#B36A00;--field:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;color:var(--ink);margin:0;line-height:1.05;text-transform:uppercase;letter-spacing:.01em}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.lbl{font:700 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:0 0 8px;display:block}
+.btn{font:700 13px/1 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.dark{background:var(--ink);color:#fff}.btn.dark:hover{background:var(--or);color:var(--ink);border-color:var(--or)}
+.btn.or{background:var(--or);border-color:var(--or);color:var(--ink)}.btn.or:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default;background:var(--bg);color:var(--ink)}
+input[type=text],input[type=email],input[type=number],select,textarea{width:100%;min-height:44px;padding:8px 12px;font-size:16px;border:2px solid var(--ink);background:var(--field);border-radius:0}
+input[type=range]{width:100%;accent-color:var(--or);height:32px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.top{background:var(--ink);color:#F8F4ED;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(16px,3vw,32px)}
+.top h1{color:#F8F4ED;font-size:clamp(24px,3vw,34px)}
+.top h1 span{color:var(--or)}
+.top p{margin:2px 0 0;color:#D3CCC4;font-size:14px}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
+.top .btn{background:transparent;color:#F8F4ED;border-color:#5A5047}
+.top .btn:hover{background:var(--or);color:var(--ink);border-color:var(--or)}
+
+
+.studio{display:grid;grid-template-columns:340px minmax(0,1fr);gap:0;border-bottom:2px solid var(--ink)}
+.order{grid-column:1/-1}
+@media(max-width:1100px){.studio{grid-template-columns:300px minmax(0,1fr)}}
+@media(max-width:760px){.studio{grid-template-columns:minmax(0,1fr)}.tools{order:2;border-right:0!important;border-top:2px solid var(--ink)}.stagewrap{order:1}.order{order:3}}
+.tools{border-right:2px solid var(--ink);background:var(--bg);display:flex;flex-direction:column}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:2px solid var(--ink)}
+.tabs button{border:0;border-right:2px solid var(--ink);background:var(--paper);min-height:58px;font:700 11px/1.1 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
+.tabs button:last-child{border-right:0}
+.tabs button svg{width:20px;height:20px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--or)}
+.panel{padding:18px;display:none;flex-direction:column;gap:16px}
+.panel.on{display:flex}
+.panel h2{font-size:26px}
+.hint{font-size:14px;color:var(--muted);margin:0}
+.gar{display:grid;gap:8px}
+.gar button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;border:2px solid var(--ink);background:var(--bg);padding:6px 10px 6px 6px;min-height:60px}
+.gar button[aria-pressed=true]{background:var(--ink);color:#fff}
+.gar button[aria-pressed=true] small{color:#D3CCC4}
+.gar svg{width:52px;height:52px}
+.gar b{display:block;font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:15px;line-height:1.1}
+.gar small{display:block;font-size:12px;color:var(--muted)}
+.gar em{font-style:normal;font:700 12px "IBM Plex Mono",monospace}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:36px;height:36px;border:2px solid var(--ink);padding:0;position:relative}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--or)}
+.swname{font-size:14px;margin:8px 0 0;color:var(--muted)}
+.fonts{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:520px;overflow:auto;padding:2px}
+.fonts button{border:2px solid var(--ink);background:#fff;min-height:50px;font-size:23px;line-height:1.15;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.fonts button:hover{background:var(--paper)}
+.fonts button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.fonts small{display:block;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-style:normal}
+.fonts button[aria-pressed=true] small{color:#D3CCC4}
+.tbar{display:flex;justify-content:space-between;gap:6px;padding-bottom:12px;border-bottom:1px solid #d9d1c4;flex-wrap:wrap}
+.tb{display:flex;flex-direction:column;align-items:center;gap:5px;font:700 10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
+.tbb{display:flex}
+.tbb button{width:38px;height:38px;border:2px solid var(--ink);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;padding:0;color:var(--ink)}
+.tbb button+button{border-left:0}
+.tbb button:hover{background:var(--ink);color:var(--or)}
+.tbb button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.tbb svg{width:19px;height:19px}
+.rows{display:flex;flex-direction:column}
+.r{display:flex;align-items:center;gap:10px;min-height:50px;border:0;border-bottom:1px solid #d9d1c4;background:none;padding:4px 0;text-align:left;width:100%;color:var(--ink)}
+button.r:hover>span{color:var(--or2)}
+.r>span,.r>label{font-weight:700;font-size:15px;flex:0 0 auto;color:var(--ink)}
+.r>b{margin-left:auto;font-weight:500;color:var(--muted);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%;display:inline-flex;align-items:center;gap:6px}
+.r>i{font-style:normal;font-size:22px;line-height:1;transition:transform .15s}
+.r[aria-expanded=true]>i{transform:rotate(90deg)}
+.x{display:none;padding:12px 0 14px;border-bottom:1px solid #d9d1c4;flex-direction:column;gap:10px}
+.x.on{display:flex}
+.x .lbl{margin:4px 0 0}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.35);flex:0 0 18px}
+.seg{margin-left:auto;display:flex;border:2px solid var(--ink)}
+.seg button{width:42px;height:34px;border:0;background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.seg svg{width:18px;height:18px}
+.sl input[type=range]{flex:1 1 auto;width:auto;min-width:60px}
+.sl input[type=number]{width:62px;flex:0 0 62px;min-height:36px;padding:4px 4px;text-align:center;font-size:15px}
+.shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.shapes button{border:2px solid var(--ink);background:#fff;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+.shapes svg{width:100%;height:26px}
+.shapes button:hover{background:var(--paper)}
+.shapes button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.crumb{display:flex;align-items:center;gap:8px;min-height:44px}
+.crumb button.home{width:40px;height:40px;border:2px solid var(--ink);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.crumb button.home:hover{background:var(--ink);color:var(--or)}
+.crumb b{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:16px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cats button{border:2px solid var(--ink);background:#fff;min-height:50px;font-size:19px;line-height:1.1;padding:4px 6px}
+.cats button:hover{background:var(--ink);color:#fff}
+.cats button.all{grid-column:1/-1;font:700 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.greek{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.greek button{border:2px solid var(--ink);background:#fff;min-height:36px;font:700 17px "Noto Serif",serif;padding:0}
+.greek button:hover{background:var(--ink);color:var(--or)}
+textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:2px solid var(--ink);background:#fff;min-height:36px;padding:0 10px;font:700 12px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.aistat{font-size:14px;color:var(--muted);min-height:0}
+.aistat.err{color:#9c2a12}
+.aistat .bar{height:6px;background:var(--paper);border:1px solid var(--ink);margin-top:6px;overflow:hidden}
+.aistat .bar i{display:block;height:100%;width:30%;background:var(--or);animation:aib 1.2s linear infinite}
+@keyframes aib{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+.aires{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.aires figure{margin:0;border:2px solid var(--ink);background:#fff;display:flex;flex-direction:column}
+.aires .chk{aspect-ratio:1;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;display:flex;align-items:center;justify-content:center}
+.aires img{max-width:100%;max-height:100%;display:block}
+.aires .pal{display:flex;gap:3px;padding:6px;border-top:2px solid var(--ink)}
+.aires .pal span{width:16px;height:16px;border:1px solid var(--ink)}
+.aires button{border:0;border-top:2px solid var(--ink);background:var(--or);min-height:40px;font:700 12px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.aires button:hover{background:var(--ink);color:#fff}
+.arts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.arts button{aspect-ratio:1;border:2px solid var(--ink);background:#fff;padding:10px}
+.arts button:hover{background:var(--paper)}
+.arts svg{width:100%;height:100%}
+.drop{border:2px dashed var(--ink);background:#fff;padding:22px 14px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.drop.over{background:var(--paper)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.layers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.layers li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px;align-items:center;border:2px solid var(--ink);background:#fff;padding:4px 4px 4px 10px}
+.layers li.sel{background:var(--ink);color:#fff}
+.layers li>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.layers .mini{min-height:36px;min-width:36px;padding:0;border:2px solid currentColor;background:transparent;color:inherit;font-size:16px}
+.empty{font-size:14px;color:var(--muted);border:2px dashed #b8ae9f;padding:14px;text-align:center}
+.edit{border-top:2px solid var(--ink);padding:18px;display:none;flex-direction:column;gap:14px;background:#fff}
+.edit.on{display:flex}
+.edit .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.edit h2{font-size:22px}
+.tog{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--or)}
+.dim{font:700 12px "IBM Plex Mono",monospace;color:var(--muted)}
+
+
+.stagewrap{background:var(--paper);display:flex;flex-direction:column;align-items:center;padding:18px clamp(10px,2vw,24px) 22px;gap:14px;position:relative}
+.stagewrap::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#c9bfae 1px,transparent 1.4px);background-size:16px 16px;opacity:.7;pointer-events:none}
+.stagebar{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;max-width:780px}
+.sides{display:flex;border:2px solid var(--ink)}
+.sides button{border:0;min-height:44px;padding:0 20px;background:var(--bg);font:700 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.sides button+button{border-left:2px solid var(--ink)}
+.sides button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+#distress[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.gname{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:15px;color:var(--ink)}
+#stage{position:relative;width:min(100%,780px,calc((100vh - 150px)*.8));min-width:min(100%,420px);aspect-ratio:500/625;background:#fff;border:2px solid var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+#stage .it{cursor:move}
+.warn{position:relative;font-size:14px;background:#fff;border:2px solid var(--ink);padding:8px 12px;max-width:780px;display:none}
+.warn.on{display:block}
+.legend{position:relative;font-size:13px;color:var(--muted);text-align:center;max-width:780px;margin:0}
+
+
+.order{border-top:2px solid var(--ink);background:var(--bg);padding:24px clamp(16px,3vw,40px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.order>div{display:flex;flex-direction:column;gap:16px}
+@media(max-width:1000px){.order{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.order>form{grid-column:1/-1}}
+@media(max-width:620px){.order{grid-template-columns:minmax(0,1fr)}}
+.order h2{font-size:26px}
+.sizes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:620px){.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sizes label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font:700 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
+.sizes input{text-align:center;padding:6px}
+.est{background:var(--ink);color:#F8F4ED;padding:18px;border:2px solid var(--ink)}
+.est .lbl{color:#D3CCC4}
+.big{font-family:Anton,Impact,sans-serif;font-size:54px;line-height:1;color:var(--or)}
+.per{font-size:15px;margin:4px 0 12px;color:#F8F4ED}
+.brk{display:grid;gap:4px;font-size:13px;border-top:1px solid #4A423B;padding-top:10px;color:#D3CCC4}
+.brk div{display:flex;justify-content:space-between;gap:10px}
+.brk b{color:#F8F4ED;font-weight:500;white-space:nowrap}
+.inks{display:grid;gap:6px;font-size:14px}
+.inks div{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid var(--ink);background:#fff;padding:6px 10px}
+.inks i{display:inline-flex;gap:3px;vertical-align:middle}
+.inks i span{width:14px;height:14px;border:1px solid var(--ink);display:inline-block}
+.fine{font-size:12px;color:var(--muted);margin:0}
+.msg{font-size:14px;padding:10px 12px;border:2px solid var(--ink);display:none}
+.msg.on{display:block}.msg.ok{background:#e4f4e6}.msg.err{background:#fbe3dc}
+.msg a{color:var(--ink);font-weight:700}
+.hp{position:absolute;left:-9999px}
+
+
+.help{background:var(--ink);color:#F8F4ED;border-top:2px solid var(--ink);padding:44px clamp(16px,4vw,48px)}
+.helpin{max-width:880px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.help .kick{font:700 13px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--or);margin:0}
+.help h2{color:#F8F4ED;font-size:clamp(30px,4.4vw,52px)}
+.help p{margin:0;font-size:18px;max-width:680px;color:#E4DDD3}
+.helpbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
+.help .btn{text-decoration:none}
+.help .btn:not(.or){background:transparent;color:#F8F4ED;border-color:#F8F4ED}
+.help .btn:not(.or):hover{background:#F8F4ED;color:var(--ink)}
+
+
+.dlg{position:fixed;inset:0;background:rgba(26,22,19,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.dlg.on{display:flex}
+.dlg>div{background:var(--bg);border:2px solid var(--ink);max-width:900px;width:100%;max-height:92vh;overflow:auto;padding:18px;display:grid;gap:12px}
+.dlg img{width:100%;height:auto;border:2px solid var(--ink);background:#fff}
+.dlg .row{justify-content:flex-end}
+.dlg .row>*{flex:0 0 auto}
+
+.gar img{width:52px;height:52px;object-fit:contain;background:#fff;border:1px solid #d9d1c4}
+.gar button[aria-pressed=true] img{border-color:var(--or)}
+.sw button.ph{background-size:900%;background-position:50% 42%;background-repeat:no-repeat}
+.threads{display:flex;flex-wrap:wrap;gap:8px}
+.threads button{display:flex;align-items:center;gap:8px;border:2px solid var(--ink);background:#fff;min-height:40px;padding:4px 10px 4px 4px;font:700 12px "IBM Plex Mono",monospace}
+.threads i{width:28px;height:28px;border:1px solid rgba(0,0,0,.35);display:inline-block;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 2px,rgba(0,0,0,.18) 2px 4px)}
+.places{display:flex;flex-direction:column;gap:10px}
+.pl{border:2px solid var(--ink);background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.pl.on{box-shadow:inset 6px 0 0 var(--or)}
+.pl .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.pl .tog{min-height:32px;font-weight:700}
+.pl .go{border:0;background:none;font:700 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;text-decoration:underline;padding:4px}
+.pl .sz{display:flex;align-items:center;gap:8px}
+.pl .sz input[type=range]{flex:1 1 auto;width:auto}
+.pl .meta{font:700 12px "IBM Plex Mono",monospace;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#zoom[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.inks div b{font-family:"IBM Plex Mono",monospace}
+#stage image{image-rendering:auto}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Design Dog Tees <span>embroidery designer</span></h1>
+    <p>Upload your logo, see it stitched on a cap or polo, and get a ballpark price from Joe's embroidery pricing.</p>
+  </div>
+  <div class="acts">
+    <button class="btn" id="startOver">Start over</button>
+  </div>
+</header>
+
+<main class="studio">
+<section class="tools" aria-label="Design tools">
+  <div class="tabs" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <button role="tab" aria-selected="true" data-p="product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 15c0-5 4-9 9-9s9 4 9 9H3Zm-1 0h20v2H2z"/></svg>Product</button>
+    <button role="tab" aria-selected="false" data-p="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>Logo</button>
+    <button role="tab" aria-selected="false" data-p="place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" stroke-dasharray="3 3"/><rect x="9" y="9" width="6" height="6"/></svg>Placement</button>
+  </div>
+
+  <div class="panel on" id="p-product">
+    <h2>Pick your item</h2>
+    <p class="hint" style="margin-top:-8px">A few of Joe's favorites to start. We can embroider almost any cap, polo, jacket or bag, so just ask if you want something else.</p>
+    <span class="lbl" style="margin-bottom:-8px">Caps</span>
+    <div class="gar" id="capList"></div>
+    <span class="lbl" style="margin-bottom:-8px">Polos</span>
+    <div class="gar" id="poloList"></div>
+    <div>
+      <span class="lbl">Color</span>
+      <div class="sw" id="colors"></div>
+      <p class="swname" id="colorName"></p>
+    </div>
+  </div>
+
+  <div class="panel" id="p-logo">
+    <h2>Your logo</h2>
+    <label class="drop" id="drop">
+      <strong>Drop your logo here</strong>
+      <span class="hint">PNG, JPG, GIF or SVG. A clean logo on a plain background works best.</span>
+      <span class="btn dark">Choose a file</span>
+      <input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/svg+xml,image/webp" hidden>
+    </label>
+    <div id="logoOpts" style="display:none;flex-direction:column;gap:14px">
+      <div class="two">
+        <div><label class="lbl" for="nColors">Thread colors</label>
+        <select id="nColors"></select></div>
+        <label class="tog" style="align-self:end"><input type="checkbox" id="dropBg" checked> Remove background</label>
+      </div>
+      <div>
+        <span class="lbl">Threads (click one to change it)</span>
+        <div class="threads" id="threads"></div>
+      </div>
+      <button class="btn" id="removeLogo" type="button">Remove logo</button>
+    </div>
+    <p class="hint">This is a preview only. Joe digitizes every logo by hand for real stitching. Keep lettering at least 1/4" tall so it stitches cleanly.</p>
+  </div>
+
+  <div class="panel" id="p-place">
+    <h2>Placement and size</h2>
+    <p class="hint" style="margin-top:-8px">Turn on each spot you want stitched. Every spot is its own embroidery, so each one adds to the price.</p>
+    <div class="places" id="places"></div>
+  </div>
+</section>
+
+<section class="stagewrap" aria-label="Embroidery preview">
+  <div class="stagebar">
+    <div class="sides" role="group" aria-label="View" id="views"></div>
+    <button class="btn" id="zoom" type="button" aria-pressed="false">&#9906; Zoom in</button>
+    <span class="gname" id="gName"></span>
+  </div>
+  <svg id="stage" viewBox="0 0 500 625" aria-label="Embroidery preview" role="img">
+    <g id="prod"></g>
+    <g id="boxes"></g>
+    <g id="logos"></g>
+  </svg>
+  <div class="warn" id="warn" role="status"></div>
+  <p class="legend">Dashed boxes show where embroidery can go. Use Zoom in to see the stitching up close. Product photos courtesy of S&amp;S Activewear.</p>
+</section>
+
+<aside class="order" aria-label="Quantity and price">
+  <div>
+    <h2>Quantity &amp; price</h2>
+    <p class="hint" style="margin:0" id="qtyHint">How many do you need?</p>
+    <div class="sizes" id="sizes"></div>
+    <label class="tog" style="min-height:32px"><input type="checkbox" id="reorder"> This is a reorder (Joe already has my logo digitized)</label>
+    <div class="inks" id="stitchList"></div>
+  </div>
+  <div>
+  <div class="est">
+    <span class="lbl">Estimated embroidery total</span>
+    <div class="big" id="total">$0.00</div>
+    <div class="per" id="each"></div>
+    <div class="brk" id="brk"></div>
+  </div>
+  <p class="fine">Ballpark only, for the embroidery. Stitch counts are estimated from your image. Joe confirms the exact count after digitizing, plus the price of the caps or polos, before anything is stitched.</p>
+  <button class="btn" id="mock">Save mockup image</button>
+  </div>
+  <form id="send" style="display:grid;gap:10px" novalidate>
+    <h2 style="font-size:22px">Send it to Joe</h2>
+    <label class="lbl" for="cName" style="margin:0">Your name</label>
+    <input type="text" id="cName" autocomplete="name">
+    <label class="lbl" for="cEmail" style="margin:0">Email</label>
+    <input type="email" id="cEmail" autocomplete="email">
+    <label class="lbl" for="cNotes" style="margin:0">Notes (optional)</label>
+    <textarea id="cNotes" rows="3" placeholder="Deadline, thread colors, anything Joe should know"></textarea>
+    <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn or" id="sendBtn" type="submit">Send my design &#8594;</button>
+    <div class="msg" id="msg" role="status"></div>
+    <p class="fine">Rather talk it through? Call or text Joe at 512-419-8594, or email joe@designdogtees.com.</p>
+  </form>
+</aside>
+</main>
+
+<section class="help" aria-labelledby="helpH">
+  <div class="helpin">
+    <p class="kick">Digitizing included</p>
+    <h2 id="helpH">Joe turns your logo into stitches.</h2>
+    <p>Every logo gets hand digitized for clean, crisp stitching. That's a one-time $25 per design, and reorders are free. Don't have a clean logo file? Joe is happy to help you get one ready. Just let him know.</p>
+    <div class="helpbtns"><a class="btn or" href="tel:+15124198594" target="_top">Call or text 512-419-8594</a><a class="btn" href="mailto:joe@designdogtees.com?subject=Embroidery%20question" target="_top">Email joe@designdogtees.com</a></div>
+  </div>
+</section>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div>
+    <h2 id="dlgT" style="font-size:26px">Your mockup</h2>
+    <p class="hint" id="dlgHint">Save the image and attach it with your logo when you email Joe.</p>
+    <img id="dlgImg" alt="Mockup of the embroidered design">
+    <div class="row"><button class="btn dark" id="dlgSave">Download PNG</button><button class="btn" id="dlgClose">Close</button></div>
+  </div>
+</div>
+<div class="dlg" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfT">
+  <div style="max-width:420px">
+    <h2 id="cfT" style="font-size:24px">Start over?</h2>
+    <p class="hint">This removes your logo and resets your choices.</p>
+    <div class="row"><button class="btn dark" id="cfYes">Start over</button><button class="btn" id="cfNo">Keep it</button></div>
+  </div>
+</div>
+<input type="color" id="threadPick" style="position:absolute;left:-9999px" aria-hidden="true" tabindex="-1">
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const QUOTE_EMAIL="joe@designdogtees.com";
+
+/* ===== JOE'S EMBROIDERY PRICING (price per piece, per embroidery location) ===== */
+const DIGITIZING=25;
+const TIER_MAX=[3000,5000,7000,9000,11000,13000,15000,20000,25000,30000,40000,50000];
+const TIER_NAME=["1-3k","3-5k","5-7k","7-9k","9-11k","11-13k","13-15k","15-20k","20-25k","25-30k","30-40k","40-50k"];
+const TIER_MIN=[6,8,10,12,15,17,19,25,31,36,46,57]; // estimated machine minutes
+const PRICE_ROWS=[
+ [5,[10.47,12.00,13.00,16.75,18.50,19.50,23.25,25.00,35.05,40.05,51.65,60.80]],
+ [6,[9.22,10.75,11.75,15.00,16.75,17.75,21.00,22.75,32.80,37.80,48.65,57.80]],
+ [12,[7.97,9.50,10.50,13.25,15.00,16.00,18.75,20.50,30.55,35.55,45.65,54.80]],
+ [18,[6.72,8.25,9.25,11.50,13.25,14.25,16.50,18.25,28.30,33.30,42.65,51.80]],
+ [24,[5.47,7.00,8.00,9.75,11.50,12.50,14.25,16.00,26.05,31.05,39.65,48.80]],
+ [48,[5.22,6.70,7.70,9.40,11.10,12.10,13.80,15.50,25.30,30.30,38.70,47.70]],
+ [60,[4.97,6.40,7.40,9.05,10.70,11.70,13.35,15.00,24.55,29.55,37.75,46.60]],
+ [72,[4.72,6.10,7.10,8.70,10.30,11.30,12.90,14.50,23.80,28.80,36.80,45.50]],
+ [96,[4.47,5.80,6.80,8.35,9.90,10.90,12.45,14.00,23.05,28.05,35.85,44.40]],
+ [150,[4.22,5.50,6.50,8.00,9.50,10.50,12.00,13.50,22.30,27.30,34.90,43.30]],
+ [198,[3.97,5.20,6.20,7.65,9.10,10.10,11.55,13.00,21.55,26.55,33.95,42.20]],
+ [300,[3.72,4.90,5.90,7.30,8.70,9.70,11.10,12.50,20.80,25.80,33.00,41.10]],
+ [396,[3.47,4.60,5.60,6.95,8.30,9.30,10.65,12.00,20.05,25.05,32.05,40.00]],
+ [498,[3.22,4.30,5.30,6.60,7.90,8.90,10.20,11.50,19.30,24.30,31.10,38.90]],
+ [600,[3.10,4.15,5.15,6.40,7.65,8.65,9.90,11.15,18.90,23.90,30.65,38.40]],
+ [696,[2.98,4.00,5.00,6.20,7.40,8.40,9.60,10.80,18.50,23.50,30.20,37.90]],
+ [798,[2.86,3.85,4.85,6.00,7.15,8.15,9.30,10.45,18.10,23.10,29.75,37.40]],
+ [900,[2.74,3.70,4.70,5.80,6.90,7.90,9.00,10.10,17.70,22.70,29.30,36.90]],
+ [996,[2.62,3.55,4.55,5.60,6.65,7.65,8.70,9.75,17.30,22.30,28.85,36.40]],
+ [1998,[2.50,3.40,4.40,5.40,6.40,7.40,8.40,9.40,16.90,21.90,28.40,35.90]]];
+const tierOf=st=>TIER_MAX.findIndex(m=>st<=m); // -1 when over 50k
+const rowOf=q=>{let r=PRICE_ROWS[0];for(const x of PRICE_ROWS)if(q>=x[0])r=x;return r};
+// Blank cap/polo prices: fill these in to include the item in the total (null = Joe quotes it)
+const ITEM_PRICE={"112":null,"5079":null,"6089m":null,"k500":null,"8800":null,"dg20":null,"a230":null};
+
+/* ===== PRODUCTS (photos: S&S Activewear) ===== */
+const C=(n,id)=>({n,id});
+const CAP_PLACES={front:{label:"Front",view:"f",maxW:4.5,maxH:2.25,def:3.75,cyF:.38},side:{label:"Left side",view:"d",maxW:2.25,maxH:1.5,def:2,cxF:.63,cyF:.42},back:{label:"Back",view:"b",maxW:2.5,maxH:1.25,def:2.25,cyF:.30}};
+const POLO_PLACES={lc:{label:"Left chest",view:"f",maxW:4,maxH:4,def:3.5,off:4,topF:.23},rc:{label:"Right chest",view:"f",maxW:4,maxH:4,def:3.5,off:-4,topF:.23},back:{label:"Upper back",view:"b",maxW:10,maxH:4,def:9,topF:.17}};
+const PRODUCTS=[
+ {id:"112",type:"cap",name:"Trucker Snapback Cap",model:"Richardson 112",ppi:120,box:{f:[46,232,952,1018],d:[48,404,952,846],b:[48,270,952,980]},
+  colors:[C("White",51163),C("Black",51140),C("Charcoal",140509),C("Heather Grey/ Black",51153),C("Navy",51155),C("Black/ White",51143),C("Charcoal/ White",51151),C("Navy/ White",51157),C("Royal/ White",51162),C("Red/ White",51161),C("Cardinal/ White",62150),C("Orange/ White",51158),C("Columbia Blue/ White",51167),C("Loden",71159),C("Khaki/ Coffee",51171),C("Heather Grey/ Birch/ Amber Gold",108867)]},
+ {id:"5079",type:"cap",name:"Retro Trucker Snapback",model:"YP Classics 5079",ppi:120,adj:{front:{cyF:.34}},box:{f:[48,136,952,1114],d:[48,370,952,880],b:[48,268,952,982]},
+  colors:[C("Black",129838),C("Grey",129839),C("Navy",129840),C("Black/ White",141690),C("Grey/ White",141692),C("Navy/ White",141691)]},
+ {id:"6089m",type:"cap",name:"Classic Flat Bill Snapback",model:"YP Classics 6089M",ppi:120,box:{f:[46,260,954,988],d:[48,402,954,848],b:[48,284,952,966]},
+  colors:[C("White",62753),C("Black",34673),C("Dark Grey",34677),C("Heather Grey",43707),C("Dark Navy",34678),C("Navy",34679),C("Royal Blue",34681),C("Red",34680),C("Maroon",35534),C("Spruce",35539),C("Natural",35535),C("Orange",35536),C("Black/ Red",34675),C("Heather Grey/ Navy",44718),C("Green Camo",50860),C("Multicam Black",70854)]},
+ {id:"k500",type:"polo",name:"Silk Touch Polo",model:"Port Authority K500",ppi:24.5,drawn:true,box:{f:[46,80,954,1170],b:[46,80,954,1170]},
+  colors:[{n:"Black",h:"#18181a"},{n:"White",h:"#ffffff"},{n:"Navy",h:"#1f2a44"},{n:"Royal",h:"#2552a8"},{n:"Red",h:"#c0242c"},{n:"Steel Grey",h:"#6e7176"},{n:"Maroon",h:"#5c1a28"},{n:"Kelly Green",h:"#1f8a4c"},{n:"Dark Green",h:"#1f3d2b"},{n:"Light Blue",h:"#a9c6e8"},{n:"Gold",h:"#f2b51c"},{n:"Purple",h:"#4b2a80"}]},
+ {id:"8800",type:"polo",name:"DryBlend Jersey Polo",model:"Gildan 8800",ppi:24.8,box:{f:[46,78,954,1172],b:[46,72,954,1180]},
+  colors:[C("White",18514),C("Black",18499),C("Ash",18498),C("Sport Grey",18513),C("Dark Heather",32212),C("Navy",18507),C("Royal",18510),C("Red",27483),C("Maroon",27482),C("Forest Green",18502),C("Kelly Green",40524),C("Carolina Blue",18501),C("Light Blue",18505),C("Gold",18503),C("Orange",18508),C("Purple",18509)]},
+ {id:"dg20",type:"polo",name:"Performance Polo",model:"Devon & Jones DG20",ppi:21.6,box:{f:[52,148,948,1102],b:[48,144,948,1106]},
+  colors:[C("White",119039),C("Black",119026),C("Graphite",119033),C("Navy",119035),C("True Royal",119038),C("French Blue",119031),C("Ocean Blue",119036),C("Red",119037),C("Burgundy",119027),C("Crown Raspberry",119028),C("Dark Teal",119029),C("Forest",119030),C("Kelly Green",119034),C("Grape",119032)]},
+ {id:"a230",type:"polo",name:"Performance Polo",model:"Adidas A230",ppi:22.6,box:{f:[48,100,954,1150],b:[50,58,948,1192]},
+  colors:[C("White",74519),C("Black",74514),C("Grey Three",74516),C("Navy",74517),C("Collegiate Royal",74515),C("Team Light Blue",136608),C("Collegiate Red",74518),C("Maroon",78776),C("Collegiate Green",74520),C("Clear Mint",136607),C("Collegiate Gold",78774),C("Orange",78775),C("Collegiate Purple",78779),C("Bliss Pink",136606)]}];
+const VIEW_NAME={f:"Front",d:"Side",b:"Back"};
+const IMG=(id,v,sz="fl")=>`https://cdn.ssactivewear.com/Images/Color/${id}_${v}_${sz}.jpg`;
+const P=()=>PRODUCTS.find(p=>p.id===S.pid)||PRODUCTS[0];
+const PLACES=p=>p.type==="cap"?CAP_PLACES:POLO_PLACES;
+const views=p=>Object.keys(p.box);
+const colorOf=p=>p.colors[Math.min(S.color[p.id]||0,p.colors.length-1)];
+const SIZES_POLO=["S","M","L","XL","2XL","3XL","4XL"];
+
+/* ===== THREAD NAMES ===== */
+const THREADS=[["Black","#111111"],["White","#ffffff"],["Silver","#a7a9ac"],["Charcoal","#4a4a4d"],["Navy","#1f2a44"],["Royal","#1f4fa3"],["Light Blue","#8db7e0"],["Turquoise","#1aa3b5"],["Kelly Green","#1f8a4c"],["Forest Green","#1f3d2b"],["Lime","#9ccc3b"],["Gold","#f2b51c"],["Yellow","#f7dd1e"],["Orange","#eb6c1c"],["Dog Orange","#eb940e"],["Red","#c0242c"],["Maroon","#5c1a28"],["Pink","#ef7fb0"],["Purple","#5b2d8e"],["Brown","#6b4429"],["Tan","#c8b08a"],["Cream","#efe6cf"]];
+const rgb=h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255]};
+const hex=c=>"#"+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
+const threadName=h=>{const c=rgb(h);let b=THREADS[0],m=1e9;for(const t of THREADS){const d=rgb(t[1]),e=(c[0]-d[0])**2*.3+(c[1]-d[1])**2*.59+(c[2]-d[2])**2*.11;if(e<m){m=e;b=t}}return b[0]};
+const shade=(h,k)=>{const c=rgb(h);return hex(c.map(v=>k>0?v+(255-v)*k:v*(1+k)))};
+
+/* ===== STATE ===== */
+let S;
+const DEFAULT=()=>({pid:"112",color:{},view:"f",zoom:false,qty:{},reorder:false,logo:null,place:{cap:{front:{on:true,w:3.75},side:{on:false,w:2},back:{on:false,w:2.25}},polo:{lc:{on:true,w:3.5},rc:{on:false,w:3.5},back:{on:false,w:9}}}});
+function persist(){try{localStorage.setItem("ddt-embroidery-v1",JSON.stringify(S))}catch(e){}}
+
+/* ===== LOGO: reduce to thread colors, keep a label map for stitching and counting ===== */
+let LOGO=null; // {w,h,lab,pal,cnt,edge}
+function labelize(im,n,dropBg){
+ const k0=Math.min(1,700/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));
+ const W=Math.max(1,Math.round((im.naturalWidth||im.width)*k0)),H=Math.max(1,Math.round((im.naturalHeight||im.height)*k0));
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,W,H);
+ const d=x.getImageData(0,0,W,H).data,N=W*H,keep=new Uint8Array(N);
+ for(let i=0;i<N;i++)keep[i]=d[i*4+3]>110?1:0;
+ if(dropBg){const cs=[0,W-1,(H-1)*W,N-1].map(i=>[d[i*4],d[i*4+1],d[i*4+2],d[i*4+3]]).filter(c=>c[3]>110);
+  if(cs.length){const bg=[0,1,2].map(k=>cs.reduce((a,c)=>a+c[k],0)/cs.length);
+   const near=i=>{const r=d[i*4]-bg[0],g=d[i*4+1]-bg[1],b=d[i*4+2]-bg[2];return r*r+g*g+b*b<52*52};
+   const st=[];for(let i=0;i<W;i++)st.push(i,(H-1)*W+i);for(let j=0;j<H;j++)st.push(j*W,j*W+W-1);
+   while(st.length){const i=st.pop();if(!keep[i]||!near(i))continue;keep[i]=0;const px=i%W,py=(i/W)|0;if(px>0)st.push(i-1);if(px<W-1)st.push(i+1);if(py>0)st.push(i-W);if(py<H-1)st.push(i+W)}}}
+ const idx=[];for(let i=0;i<N;i+=2)if(keep[i])idx.push(i);if(!idx.length)return null;
+ const pick=i=>[d[i*4],d[i*4+1],d[i*4+2]];let Cs=[pick(idx[(idx.length/2)|0])];
+ while(Cs.length<n){let best=-1,bi=0;for(let t=0;t<idx.length;t+=5){const p=pick(idx[t]);let m=1e9;for(const c of Cs){const e=(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2;if(e<m)m=e}if(m>best){best=m;bi=idx[t]}}if(best<30)break;Cs.push(pick(bi))}
+ for(let it=0;it<10;it++){const sum=Cs.map(()=>[0,0,0,0]);for(const i of idx){const p=pick(i);let m=1e9,k=0;Cs.forEach((c,j)=>{const e=(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2;if(e<m){m=e;k=j}});const s=sum[k];s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];s[3]++}
+  Cs=Cs.map((c,j)=>sum[j][3]?[sum[j][0]/sum[j][3],sum[j][1]/sum[j][3],sum[j][2]/sum[j][3]]:c)}
+ const lab=new Int8Array(N).fill(-1);
+ for(let i=0;i<N;i++){if(!keep[i])continue;const o=i*4;let m=1e9,k=0;for(let j=0;j<Cs.length;j++){const c=Cs[j],e=(d[o]-c[0])**2+(d[o+1]-c[1])**2+(d[o+2]-c[2])**2;if(e<m){m=e;k=j}}lab[i]=k}
+ // crop to the art
+ let x0=W,y0=H,x1=-1,y1=-1;for(let i=0;i<N;i++)if(lab[i]>=0){const px=i%W,py=(i/W)|0;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}
+ if(x1<0)return null;const w=x1-x0+1,h=y1-y0+1,L=new Int8Array(w*h);
+ for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++)L[y*w+xx]=lab[(y+y0)*W+xx+x0];
+ const cnt=Cs.map(()=>0);let edge=0;
+ for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=y*w+xx,v=L[i];if(v<0)continue;cnt[v]++;
+  if(xx===0||y===0||xx===w-1||y===h-1||L[i-1]!==v||L[i+1]!==v||L[i-w]!==v||L[i+w]!==v)edge++}
+ // drop specks under 0.3% of the logo by merging them into the nearest bigger color
+ const tot=cnt.reduce((a,b)=>a+b,0),keepC=cnt.map(c=>c>tot*.003);
+ if(keepC.some(Boolean)){const map=Cs.map((c,j)=>{if(keepC[j])return j;let m=1e9,b=0;Cs.forEach((d2,k)=>{if(!keepC[k])return;const e=(c[0]-d2[0])**2+(c[1]-d2[1])**2+(c[2]-d2[2])**2;if(e<m){m=e;b=k}});return b});
+  for(let i=0;i<L.length;i++)if(L[i]>=0)L[i]=map[L[i]];cnt.fill(0);for(let i=0;i<L.length;i++)if(L[i]>=0)cnt[L[i]]++}
+ return {w,h,lab:L,pal:Cs.map(hex),cnt,edge}}
+
+/* ===== STITCH COUNT ===== */
+function stitches(widthIn){if(!LOGO)return 0;const px=widthIn/LOGO.w;const A=LOGO.cnt.reduce((a,b)=>a+b,0)*px*px,Pin=LOGO.edge*px,nc=LOGO.cnt.filter(c=>c>0).length;
+ return Math.max(800,Math.round((1800*A+18*Pin+150*nc+250)/100)*100)}
+
+/* ===== STITCHED LOOK ===== */
+const rcache=new Map();
+function blurOf(src,k){const s=document.createElement("canvas");s.width=Math.max(1,Math.round(src.width/k));s.height=Math.max(1,Math.round(src.height/k));const x=s.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(src,0,0,s.width,s.height);
+ const o=document.createElement("canvas");o.width=src.width;o.height=src.height;const y=o.getContext("2d");y.imageSmoothingQuality="high";y.drawImage(s,0,0,o.width,o.height);return o}
+function renderStitched(widthIn,cap){
+ if(!LOGO)return null;const thr=threadColors();
+ const key=[S.logo.ver,thr.join(),widthIn.toFixed(2),cap?1:0].join("|");if(rcache.has(key))return rcache.get(key);
+ const outW=Math.round(Math.min(1300,Math.max(520,widthIn*150))),ppi=outW/widthIn,outH=Math.max(1,Math.round(outW*LOGO.h/LOGO.w));
+ const row=Math.max(1.8,.022*ppi),sl=.11*ppi,gap=Math.max(.8,row*.3);
+ const small=document.createElement("canvas");small.width=LOGO.w;small.height=LOGO.h;const sx=small.getContext("2d");
+ const out=document.createElement("canvas");out.width=outW;out.height=outH;const ox=out.getContext("2d");
+ const mask=k=>{const id=sx.createImageData(LOGO.w,LOGO.h);for(let i=0;i<LOGO.lab.length;i++)if(k<0?LOGO.lab[i]>=0:LOGO.lab[i]===k)id.data[i*4+3]=255;sx.putImageData(id,0,0);
+  const m=document.createElement("canvas");m.width=outW;m.height=outH;const mx=m.getContext("2d");mx.imageSmoothingQuality="high";mx.drawImage(small,0,0,outW,outH);return m};
+ // soft shadow under the stitching so it sits on the fabric
+ const all=mask(-1),sh=blurOf(all,Math.max(2,row*1.4));const shx=sh.getContext("2d");shx.globalCompositeOperation="source-in";shx.fillStyle="rgba(0,0,0,.42)";shx.fillRect(0,0,outW,outH);
+ ox.drawImage(sh,row*.4,row*.9);
+ const angles=[38,-42,8,-70,60,-20,82,-58,24,-8];
+ LOGO.pal.forEach((_,k)=>{if(!LOGO.cnt[k])return;const col=thr[k],m=mask(k);
+  const t=document.createElement("canvas");t.width=outW;t.height=outH;const tx=t.getContext("2d");
+  tx.fillStyle=shade(col,-.2);tx.fillRect(0,0,outW,outH);
+  tx.save();tx.translate(outW/2,outH/2);tx.rotate(angles[k%angles.length]*Math.PI/180);const R=Math.hypot(outW,outH)/2+row*2;
+  tx.lineCap="butt";
+  for(let y=-R,i=0;y<R;y+=row,i++){tx.setLineDash([Math.max(1,sl-gap),gap]);tx.lineDashOffset=(i%3)*sl/3;
+   tx.strokeStyle=col;tx.lineWidth=row*.82;tx.beginPath();tx.moveTo(-R,y);tx.lineTo(R,y);tx.stroke();
+   tx.strokeStyle=shade(col,.3);tx.globalAlpha=.55;tx.lineWidth=row*.26;tx.beginPath();tx.moveTo(-R,y-row*.16);tx.lineTo(R,y-row*.16);tx.stroke();tx.globalAlpha=1}
+  tx.restore();tx.setLineDash([]);
+  tx.globalCompositeOperation="destination-in";tx.drawImage(m,0,0);
+  // darken the inside edges so each color area looks raised
+  const inv=document.createElement("canvas");inv.width=outW;inv.height=outH;const ix=inv.getContext("2d");ix.fillStyle="#000";ix.fillRect(0,0,outW,outH);ix.globalCompositeOperation="destination-out";ix.drawImage(m,0,0);
+  const ib=blurOf(inv,Math.max(2,row*1.1));tx.globalCompositeOperation="source-atop";tx.globalAlpha=.5;tx.drawImage(ib,0,0);tx.globalAlpha=1;
+  ox.drawImage(t,0,0)});
+ if(cap){ox.globalCompositeOperation="source-atop";const g=ox.createLinearGradient(0,0,outW,0);g.addColorStop(0,"rgba(0,0,0,.22)");g.addColorStop(.25,"rgba(0,0,0,0)");g.addColorStop(.75,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.22)");ox.fillStyle=g;ox.fillRect(0,0,outW,outH);ox.globalCompositeOperation="source-over"}
+ const r={canvas:out,url:out.toDataURL("image/png")};
+ if(rcache.size>24)rcache.delete(rcache.keys().next().value);rcache.set(key,r);return r}
+const threadColors=()=>LOGO?LOGO.pal.map((h,k)=>(S.logo.threads&&S.logo.threads[k])||h):[];
+
+/* ===== GEOMETRY (photo px, 1000 x 1250) ===== */
+function placeRect(p,key){const pl={...PLACES(p)[key],...((p.adj||{})[key]||{})},b=p.box[pl.view],k=p.ppi,w=pl.maxW*k,h=pl.maxH*k;
+ if(p.type==="cap"){const cx=pl.cxF?b[0]+pl.cxF*(b[2]-b[0]):500,cy=b[1]+pl.cyF*(b[3]-b[1]);return {x:cx-w/2,y:cy-h/2,w,h,cx,mid:true}}
+ const cx=500+(pl.off||0)*k,top=b[1]+pl.topF*(b[3]-b[1]);return {x:cx-w/2,y:top,w,h,cx,mid:false}}
+function maxWidth(p,key){const pl=PLACES(p)[key];if(!LOGO)return pl.maxW;return Math.max(.5,Math.min(pl.maxW,pl.maxH*LOGO.w/LOGO.h))}
+function placeW(p,key){const st=S.place[p.type][key];return Math.min(st.w,maxWidth(p,key))}
+function logoRect(p,key){const r=placeRect(p,key),wIn=placeW(p,key),w=wIn*p.ppi,h=LOGO?w*LOGO.h/LOGO.w:0;return {x:r.cx-w/2,y:r.mid?r.y+r.h/2-h/2:r.y,w,h,wIn,hIn:LOGO?wIn*LOGO.h/LOGO.w:0}}
+
+/* ===== DRAWN POLO (for styles without usable photos) ===== */
+const POLO_BODY="M372 92 L245 122 L58 300 L152 432 L232 398 L232 1160 Q500 1182 768 1160 L768 398 L848 432 L942 300 L755 122 L628 92 Q500 150 372 92 Z";
+const POLO_COLLAR_F="M372 92 Q500 150 628 92 L662 118 L566 198 L500 152 L434 198 L338 118 Z";
+const POLO_COLLAR_B="M372 92 Q500 70 628 92 L640 120 Q500 100 360 120 Z";
+function drawnPoloSVG(col,v){const light=lumi(col)>.6,ln=light?"rgba(0,0,0,.28)":"rgba(255,255,255,.18)";
+ let s=`<path d="${POLO_BODY}" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width="3" stroke-linejoin="round"/><path d="${POLO_BODY}" fill="url(#pshade)"/>`;
+ s+=`<path d="M70 287 L162 420 M930 287 L838 420 M240 1140 Q500 1162 760 1140" fill="none" stroke="${ln}" stroke-width="4"/>`;
+ if(v==="f"){s+=`<rect x="476" y="150" width="48" height="215" fill="${col}" stroke="${ln}" stroke-width="3"/>`;[205,265,325].forEach(y=>s+=`<circle cx="500" cy="${y}" r="8" fill="${light?"#ddd":"#999"}" stroke="rgba(0,0,0,.35)" stroke-width="2"/>`);s+=`<path d="${POLO_COLLAR_F}" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width="3" stroke-linejoin="round"/><path d="${POLO_COLLAR_F}" fill="#000" opacity=".12"/>`}
+ else s+=`<path d="${POLO_COLLAR_B}" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width="3"/><path d="${POLO_COLLAR_B}" fill="#000" opacity=".14"/>`;
+ return s}
+function lumi(h){const c=rgb(h);return (.299*c[0]+.587*c[1]+.114*c[2])/255}
+
+/* ===== RENDER ===== */
+const svg=$("stage");
+function renderStage(){
+ const p=P(),v=S.view,col=colorOf(p);
+ if(p.drawn)$("prod").innerHTML=`<defs><linearGradient id="pshade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs><g transform="scale(.5)">${drawnPoloSVG(col.h,v)}</g>`;
+ else $("prod").innerHTML=`<image href="${IMG(col.id,v)}" x="0" y="0" width="500" height="625"/>`;
+ const keys=Object.keys(PLACES(p)).filter(k=>PLACES(p)[k].view===v),light=p.drawn?lumi(col.h)>.6:true;
+ let bx="",lg="";
+ keys.forEach(k=>{const r=placeRect(p,k),on=S.place[p.type][k].on;
+  bx+=`<rect x="${r.x/2}" y="${r.y/2}" width="${r.w/2}" height="${r.h/2}" fill="none" stroke="${on?"#EB940E":(light?"rgba(0,0,0,.35)":"rgba(255,255,255,.45)")}" stroke-width="${on?1.4:1}" stroke-dasharray="5 4"/>`;
+  if(!on)bx+=`<text x="${r.x/2+r.w/4}" y="${r.y/2+r.h/4+3}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="${Math.min(8,r.w/2/11).toFixed(1)}" font-weight="700" fill="${light?"rgba(0,0,0,.45)":"rgba(255,255,255,.6)"}">${esc(PLACES(p)[k].label.toUpperCase())}</text>`;
+  if(on&&LOGO){const lr=logoRect(p,k),img=renderStitched(lr.wIn,p.type==="cap"&&k==="front");if(img)lg+=`<image href="${img.url}" x="${lr.x/2}" y="${lr.y/2}" width="${lr.w/2}" height="${lr.h/2}" preserveAspectRatio="none"/>`}});
+ $("boxes").innerHTML=bx;$("logos").innerHTML=lg;
+ // zoom onto this view's placement boxes
+ if(S.zoom&&keys.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;keys.forEach(k=>{const r=placeRect(p,k);x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)});
+  let w=(x1-x0)/2*1.5,h=(y1-y0)/2*1.5;if(w/h>.8)h=w/.8;else w=h*.8;const cx=(x0+x1)/4,cy=(y0+y1)/4;svg.setAttribute("viewBox",`${(cx-w/2).toFixed(1)} ${(cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`)}
+ else svg.setAttribute("viewBox","0 0 500 625");
+ $("zoom").setAttribute("aria-pressed",!!S.zoom);$("zoom").innerHTML=S.zoom?"&#8634; Zoom out":"&#9906; Zoom in";
+ $("views").innerHTML=views(p).map(x=>{const n=Object.keys(PLACES(p)).filter(k=>PLACES(p)[k].view===x&&S.place[p.type][k].on).length;return `<button data-v="${x}" aria-pressed="${x===v}">${VIEW_NAME[x]}${n?" •":""}</button>`}).join("");
+ $("gName").textContent=p.model+" · "+col.n;
+ const w=$("warn");const msgs=[];
+ if(!LOGO)msgs.push("Upload your logo under Logo to see it stitched.");
+ else if(S.logo.sample)msgs.push("That's a sample logo. Upload yours under Logo.");
+ if(LOGO){Object.keys(PLACES(p)).forEach(k=>{if(!S.place[p.type][k].on)return;const st=stitches(placeW(p,k));if(tierOf(st)<0)msgs.push(`${PLACES(p)[k].label}: over 50,000 stitches. Make it smaller or Joe will quote it.`);
+  const lr=logoRect(p,k);if(lr.hIn<.3)msgs.push(`${PLACES(p)[k].label}: the logo is very short, so small lettering may not stitch cleanly.`)})}
+ w.textContent=msgs.join(" ");w.classList.toggle("on",msgs.length>0);
+}
+function renderProducts(){
+ const p=P(),card=q=>`<button data-pid="${q.id}" aria-pressed="${q.id===p.id}">${q.drawn?`<svg viewBox="0 0 1000 1250" style="width:52px;height:52px;background:#fff;border:1px solid #d9d1c4"><path d="${POLO_BODY}" fill="#1f2a44"/><path d="${POLO_COLLAR_F}" fill="#2c3a5c"/></svg>`:`<img src="${IMG(q.colors[0].id,"f","fm")}" alt="">`}<span><b>${esc(q.name)}</b><small>${esc(q.model)}</small></span><em>${ITEM_PRICE[q.id]!=null?money(ITEM_PRICE[q.id]):""}</em></button>`;
+ $("capList").innerHTML=PRODUCTS.filter(q=>q.type==="cap").map(card).join("");
+ $("poloList").innerHTML=PRODUCTS.filter(q=>q.type==="polo").map(card).join("");
+ const ci=Math.min(S.color[p.id]||0,p.colors.length-1),pos=p.type==="cap"?"50% 40%":"50% 58%";
+ $("colors").innerHTML=p.colors.map((c,i)=>c.h?`<button data-ci="${i}" aria-pressed="${i===ci}" title="${esc(c.n)}" aria-label="${esc(c.n)}" style="background:${c.h}"></button>`:`<button class="ph" data-ci="${i}" aria-pressed="${i===ci}" title="${esc(c.n)}" aria-label="${esc(c.n)}" style="background-image:url('${IMG(c.id,"f","fm")}');background-position:${pos}"></button>`).join("");
+ $("colorName").textContent="Color: "+p.colors[ci].n+(p.drawn?" (drawn preview, Joe will show you the real polo)":"");
+}
+function renderLogoPanel(){
+ const has=!!(S.logo&&!S.logo.sample);$("logoOpts").style.display=LOGO?"flex":"none";$("removeLogo").style.display=has?"":"none";
+ $("drop").querySelector("strong").textContent=has?"Replace your logo":"Drop your logo here";
+ if(!LOGO){$("threads").innerHTML="";return}
+ $("nColors").value=S.logo.n;$("dropBg").checked=S.logo.dropBg!==false;
+ const thr=threadColors();$("threads").innerHTML=LOGO.pal.map((h,k)=>LOGO.cnt[k]?`<button type="button" data-t="${k}" title="Change this thread color"><i style="background-color:${thr[k]}"></i>${esc(threadName(thr[k]))}</button>`:"").join("");
+}
+function renderPlaces(){
+ const p=P(),PL=PLACES(p);
+ $("places").innerHTML=Object.keys(PL).map(k=>{const pl=PL[k],st=S.place[p.type][k],mw=maxWidth(p,k),w=placeW(p,k),hIn=LOGO?w*LOGO.h/LOGO.w:0,sc=LOGO?stitches(w):0;
+  return `<div class="pl${st.on?" on":""}"><div class="top"><label class="tog"><input type="checkbox" data-on="${k}" ${st.on?"checked":""}> ${esc(pl.label)}</label><button class="go" type="button" data-go="${k}">View</button></div>
+  ${st.on?`<div class="sz"><input type="range" min="0.5" max="${mw.toFixed(2)}" step="0.05" value="${w.toFixed(2)}" data-w="${k}" aria-label="${esc(pl.label)} width"><span class="dim">${w.toFixed(2)}"</span></div>
+  <div class="meta"><span>${LOGO?`${w.toFixed(2)}" × ${hIn.toFixed(2)}"`:`Up to ${pl.maxW}" × ${pl.maxH}"`}</span><span>${LOGO?`≈ ${sc.toLocaleString()} stitches`:""}</span></div>`:`<div class="meta"><span>Up to ${pl.maxW}" wide × ${pl.maxH}" tall</span></div>`}</div>`}).join("");
+}
+function renderSizes(){
+ const p=P();
+ if(p.type==="cap"){$("qtyHint").textContent="How many caps do you need?";$("sizes").innerHTML=`<label for="q-cap" style="grid-column:span 2">Caps<input type="number" min="0" max="20000" inputmode="numeric" id="q-cap" data-q="cap" value="${S.qty.cap||0}"></label>`}
+ else{$("qtyHint").textContent="Enter how many of each size. Mix sizes however you need.";$("sizes").innerHTML=SIZES_POLO.map(s=>`<label for="q-${s}">${s}<input type="number" min="0" max="20000" inputmode="numeric" id="q-${s}" data-q="${s}" value="${S.qty[s]||0}"></label>`).join("")}
+}
+function qtyTotal(){const p=P();return p.type==="cap"?Math.max(0,+S.qty.cap||0):SIZES_POLO.reduce((a,s)=>a+Math.max(0,+S.qty[s]||0),0)}
+function price(){
+ const p=P(),q=qtyTotal(),row=rowOf(Math.max(q,1)),PL=PLACES(p),locs=[];
+ Object.keys(PL).forEach(k=>{if(!S.place[p.type][k].on)return;const w=placeW(p,k),st=LOGO?stitches(w):0,t=LOGO?tierOf(st):-2;locs.push({k,label:PL[k].label,w,h:LOGO?w*LOGO.h/LOGO.w:0,st,t,each:t>=0?row[1][t]:null,min:t>=0?TIER_MIN[t]:null})});
+ const each=locs.reduce((a,l)=>a+(l.each||0),0),dig=S.reorder?0:DIGITIZING*locs.length,item=ITEM_PRICE[p.id];
+ const total=q?(each+(item||0))*q+dig:0;return {p,q,row,locs,each,dig,item,total,mins:locs.reduce((a,l)=>a+(l.min||0),0),over:locs.some(l=>l.t===-1)}}
+function renderPrice(){
+ const R=price();
+ $("stitchList").innerHTML=R.locs.length?R.locs.map(l=>`<div><span>${esc(l.label)}${LOGO?`: ${l.w.toFixed(2)}" × ${l.h.toFixed(2)}"`:""}</span><b>${LOGO?(l.t>=0?`≈ ${l.st.toLocaleString()} st · ${TIER_NAME[l.t]}`:"over 50k"):"add a logo"}</b></div>`).join(""):`<div><span>Turn on a placement under Placement.</span></div>`;
+ $("total").textContent=money(R.total);
+ $("each").textContent=!LOGO?"Upload a logo to see a price":!R.q?"Enter your quantity to see a price":`About ${money(R.total/R.q)} each for ${R.q} ${R.p.type==="cap"?"caps":"polos"}${R.item==null?", plus the "+(R.p.type==="cap"?"caps":"polos"):""}`;
+ let h="";
+ if(R.q&&LOGO){
+  R.locs.forEach(l=>{h+=l.each!=null?`<div><span>${esc(l.label)} embroidery (${R.q} × ${money(l.each)})</span><b>${money(l.each*R.q)}</b></div>`:`<div><span>${esc(l.label)}: over 50,000 stitches</span><b>Joe quotes</b></div>`});
+  if(R.item!=null)h+=`<div><span>${esc(R.p.model)} × ${R.q}</span><b>${money(R.item*R.q)}</b></div>`;
+  h+=`<div><span>Digitizing (${R.locs.length} × $${DIGITIZING})${S.reorder?", reorder":""}</span><b>${S.reorder?"Free":money(R.dig)}</b></div>`;
+  if(R.item==null)h+=`<div><span>${esc(R.p.model)} ${R.p.type==="cap"?"caps":"polos"}</span><b>Joe quotes</b></div>`;
+  if(R.q<5)h+=`<div><span>Under 5 pieces is priced at the 5-piece rate</span><b></b></div>`;
+  if(R.mins)h+=`<div><span>About ${R.mins} minutes per piece on the machine</span><b></b></div>`;
+ }
+ $("brk").innerHTML=h;
+}
+function renderAll(){renderProducts();renderLogoPanel();renderPlaces();renderSizes();renderStage();renderPrice()}
+const refresh=()=>{renderLogoPanel();renderPlaces();renderStage();renderPrice()};
+
+/* ===== LOGO LOADING ===== */
+function loadImage(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+async function buildLogo(){
+ if(!S.logo){LOGO=null;return}
+ try{const im=await loadImage(S.logo.src);LOGO=labelize(im,S.logo.n||4,S.logo.dropBg!==false);
+  if(LOGO&&(!S.logo.threads||S.logo.threads.length!==LOGO.pal.length))S.logo.threads=LOGO.pal.map(()=>null);
+  S.logo.ver=(S.logo.ver||0)+1}catch(e){LOGO=null}}
+async function setLogoFile(f){
+ if(!f||!/^image\//.test(f.type))return;
+ const src=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)});
+ const im=await loadImage(src).catch(()=>null);if(!im)return;
+ let w=im.naturalWidth||800,h=im.naturalHeight||800,k=Math.min(1,1000/Math.max(w,h));const cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+ S.logo={src:cv.toDataURL("image/png"),name:f.name,n:4,dropBg:true,threads:null,ver:Date.now()%1e6};
+ await buildLogo();persist();refresh();showTab("place");
+}
+async function sampleLogo(){
+ try{await document.fonts.load('400 120px "Anton"')}catch(e){}
+ const cv=document.createElement("canvas");cv.width=900;cv.height=380;const x=cv.getContext("2d");
+ x.fillStyle="#EB940E";x.beginPath();x.ellipse(140,235,62,52,0,0,7);x.fill();[[70,155,22,30,-.35],[118,120,22,32,0],[166,120,22,32,0],[214,155,22,30,.35]].forEach(([cx,cy,rx,ry,r])=>{x.beginPath();x.ellipse(cx,cy,rx,ry,r,0,7);x.fill()});
+ x.font='400 150px "Anton", Impact, sans-serif';x.textBaseline="middle";x.fillStyle="#8a8f96";x.fillText("DESIGN",280,120);
+ x.fillStyle="#EB940E";x.fillText("DOG",280,270);
+ x.fillStyle="#8a8f96";x.font='700 54px "Oswald", sans-serif';x.fillText("AUSTIN, TX",560,275);
+ S.logo={src:cv.toDataURL("image/png"),name:"sample",n:2,dropBg:true,threads:null,sample:true,ver:1};await buildLogo();
+}
+
+/* ===== EVENTS ===== */
+let lastTab="product";
+function showTab(t){lastTab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===t));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("on",x.id==="p-"+t))}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(b)showTab(b.dataset.p)};
+const onList=e=>{const b=e.target.closest("[data-pid]");if(!b||b.dataset.pid===S.pid)return;const old=P();S.pid=b.dataset.pid;const p=P();
+ if(old.type!==p.type||!views(p).includes(S.view))S.view="f";
+ // keep the same color name if the new item has it
+ const nm=old.colors[Math.min(S.color[old.id]||0,old.colors.length-1)].n,ix=p.colors.findIndex(c=>c.n===nm);if(ix>=0&&S.color[p.id]==null)S.color[p.id]=ix;
+ persist();renderAll()};
+$("capList").onclick=onList;$("poloList").onclick=onList;
+$("colors").onclick=e=>{const b=e.target.closest("[data-ci]");if(!b)return;S.color[S.pid]=+b.dataset.ci;persist();renderProducts();renderStage()};
+$("views").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;S.view=b.dataset.v;persist();renderStage()};
+$("zoom").onclick=()=>{S.zoom=!S.zoom;persist();renderStage()};
+$("file").onchange=e=>{setLogoFile(e.target.files[0]);e.target.value=""};
+const dr=$("drop");["dragenter","dragover"].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.add("over")}));
+["dragleave","drop"].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.remove("over")}));
+dr.addEventListener("drop",e=>setLogoFile(e.dataTransfer.files[0]));
+svg.addEventListener("dragover",e=>e.preventDefault());svg.addEventListener("drop",e=>{e.preventDefault();setLogoFile(e.dataTransfer.files[0])});
+$("nColors").innerHTML=[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n} ${n===1?"color":"colors"}</option>`).join("");
+$("nColors").onchange=async e=>{S.logo.n=+e.target.value;S.logo.threads=null;await buildLogo();persist();refresh()};
+$("dropBg").onchange=async e=>{S.logo.dropBg=e.target.checked;S.logo.threads=null;await buildLogo();persist();refresh()};
+let pickK=-1;
+$("threads").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;pickK=+b.dataset.t;const tp=$("threadPick");tp.value=threadColors()[pickK];tp.click()};
+$("threadPick").addEventListener("input",e=>{if(pickK<0)return;S.logo.threads[pickK]=e.target.value;renderLogoPanel();renderStage()});
+$("threadPick").addEventListener("change",()=>{persist();renderPrice()});
+$("removeLogo").onclick=async()=>{await sampleLogo();persist();refresh()};
+$("places").addEventListener("change",e=>{const t=e.target,p=P();if(t.dataset.on){S.place[p.type][t.dataset.on].on=t.checked;if(t.checked)S.view=PLACES(p)[t.dataset.on].view;persist();refresh()}});
+$("places").addEventListener("input",e=>{const t=e.target,p=P();if(t.dataset.w){S.place[p.type][t.dataset.w].w=+t.value;const pl=t.closest(".pl"),w=placeW(p,t.dataset.w);pl.querySelector(".dim").textContent=w.toFixed(2)+'"';
+ const m=pl.querySelector(".meta");if(m&&LOGO)m.innerHTML=`<span>${w.toFixed(2)}" × ${(w*LOGO.h/LOGO.w).toFixed(2)}"</span><span>≈ ${stitches(w).toLocaleString()} stitches</span>`;
+ if(PLACES(p)[t.dataset.w].view!==S.view)S.view=PLACES(p)[t.dataset.w].view;renderStage();renderPrice();clearTimeout(window.__pt);window.__pt=setTimeout(persist,400)}});
+$("places").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;S.view=PLACES(P())[b.dataset.go].view;persist();renderStage()});
+$("sizes").addEventListener("input",e=>{const k=e.target.dataset.q;if(!k)return;S.qty[k]=Math.max(0,parseInt(e.target.value,10)||0);renderPrice();clearTimeout(window.__qt);window.__qt=setTimeout(persist,400)});
+$("reorder").onchange=e=>{S.reorder=e.target.checked;persist();renderPrice()};
+$("startOver").onclick=()=>$("confirm").classList.add("on");
+$("cfNo").onclick=()=>$("confirm").classList.remove("on");
+$("cfYes").onclick=async()=>{S=DEFAULT();await sampleLogo();rcache.clear();persist();$("confirm").classList.remove("on");$("reorder").checked=false;renderAll()};
+window.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".dlg.on").forEach(d=>d.classList.remove("on"))});
+
+/* ===== MOCKUP ===== */
+const imgCache={};
+function getImg(src){return new Promise(r=>{if(imgCache[src]&&imgCache[src].complete&&imgCache[src].naturalWidth)return r(imgCache[src]);const im=new Image();if(/^https?:/.test(src))im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;imgCache[src]=im})}
+async function drawView(ctx,v,ox){
+ const p=P(),col=colorOf(p);ctx.save();ctx.translate(ox,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,500,625);
+ if(p.drawn){ctx.save();ctx.scale(.5,.5);const body=new Path2D(POLO_BODY);ctx.fillStyle=col.h;ctx.fill(body);ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=3;ctx.stroke(body);
+  const g=ctx.createLinearGradient(0,0,1000,0);[[0,.18],[.2,0],[.8,0],[1,.18]].forEach(([o,a])=>g.addColorStop(o,`rgba(0,0,0,${a})`));ctx.fillStyle=g;ctx.fill(body);
+  if(v==="f"){ctx.strokeStyle=lumi(col.h)>.6?"rgba(0,0,0,.28)":"rgba(255,255,255,.18)";ctx.strokeRect(476,150,48,215);[205,265,325].forEach(y=>{ctx.beginPath();ctx.arc(500,y,8,0,7);ctx.fillStyle=lumi(col.h)>.6?"#ddd":"#999";ctx.fill()})}
+  const cp=new Path2D(v==="f"?POLO_COLLAR_F:POLO_COLLAR_B);ctx.fillStyle=col.h;ctx.fill(cp);ctx.strokeStyle="rgba(0,0,0,.45)";ctx.stroke(cp);ctx.fillStyle="rgba(0,0,0,.12)";ctx.fill(cp);
+  ctx.restore()}
+ else{const im=await getImg(IMG(col.id,v));if(im)ctx.drawImage(im,0,0,500,625)}
+ for(const k of Object.keys(PLACES(p))){if(PLACES(p)[k].view!==v||!S.place[p.type][k].on||!LOGO)continue;const lr=logoRect(p,k),r=renderStitched(lr.wIn,p.type==="cap"&&k==="front");if(r)ctx.drawImage(r.canvas,lr.x/2,lr.y/2,lr.w/2,lr.h/2)}
+ ctx.fillStyle="#1A1613";ctx.font='700 13px "IBM Plex Mono", monospace';ctx.textAlign="center";ctx.fillText(VIEW_NAME[v].toUpperCase(),250,612);
+ ctx.restore()}
+async function mockup(){
+ const p=P();let vs=views(p).filter(v=>Object.keys(PLACES(p)).some(k=>PLACES(p)[k].view===v&&S.place[p.type][k].on));if(!vs.length)vs=["f"];
+ const locs=LOGO?Object.keys(PLACES(p)).filter(k=>S.place[p.type][k].on):[],CW=300,CH=230;
+ const k=2,W=Math.max(500*vs.length,locs.length*(CW+20)+20),H=660+(locs.length?CH+70:0),cv=document.createElement("canvas");cv.width=W*k;cv.height=H*k;const ctx=cv.getContext("2d");ctx.scale(k,k);ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate((W-500*vs.length)/2,30);for(let i=0;i<vs.length;i++)await drawView(ctx,vs[i],i*500);ctx.restore();
+ // close-up of each logo at a readable size
+ const col=colorOf(p),bg=p.drawn?col.h:null;let cx0=(W-(locs.length*(CW+20)-20))/2;
+ for(const key of locs){const lr=logoRect(p,key),r=renderStitched(lr.wIn,p.type==="cap"&&key==="front"),y0=690;
+  ctx.save();ctx.beginPath();ctx.rect(cx0,y0,CW,CH);ctx.clip();
+  if(bg){ctx.fillStyle=bg;ctx.fillRect(cx0,y0,CW,CH)}else{const im=await getImg(IMG(col.id,PLACES(p)[key].view));if(im){const z=Math.min(CW*.8/lr.w,CH*.7/lr.h),sw=CW/z,sh=CH/z,sx=lr.x+lr.w/2-sw/2,sy=lr.y+lr.h/2-sh/2;ctx.drawImage(im,sx,sy,sw,sh,cx0,y0,CW,CH)}}
+  if(r){const z=Math.min(CW*.8/lr.w,CH*.7/lr.h),dw=lr.w*z,dh=lr.h*z;ctx.drawImage(r.canvas,cx0+(CW-dw)/2,y0+(CH-dh)/2,dw,dh)}
+  ctx.restore();ctx.strokeStyle="#1A1613";ctx.lineWidth=1.5;ctx.strokeRect(cx0,y0,CW,CH);
+  ctx.fillStyle="#1A1613";ctx.textAlign="left";ctx.font='700 12px "IBM Plex Mono", monospace';ctx.fillText(PLACES(p)[key].label.toUpperCase()+"  "+lr.wIn.toFixed(2)+'" x '+lr.hIn.toFixed(2)+'"',cx0,y0+CH+18);
+  ctx.font='500 12px "IBM Plex Mono", monospace';ctx.fillText("about "+stitches(lr.wIn).toLocaleString()+" stitches",cx0,y0+CH+34);cx0+=CW+20}
+ ctx.fillStyle="#1A1613";ctx.textAlign="left";ctx.font='700 12px "IBM Plex Mono", monospace';ctx.fillText(("DESIGN DOG TEES · "+p.model+" · "+colorOf(p).n).toUpperCase(),16,20);
+ return cv}
+let mockURL="",lastCv=null;
+$("mock").onclick=async()=>{try{const cv=await mockup();lastCv=cv;mockURL=cv.toDataURL("image/png");$("dlgImg").src=mockURL;$("dlg").classList.add("on");$("dlgClose").focus()}catch(e){alert("The mockup couldn't be made here. Try another color or style.")}};
+$("dlgClose").onclick=()=>$("dlg").classList.remove("on");
+let dl=null;if(window.claude&&window.claude.use){window.claude.use("downloads").then(x=>{dl=x}).catch(()=>{})}
+$("dlgSave").onclick=async()=>{
+ if(dl){try{const b=await new Promise(r=>lastCv.toBlob(r,"image/png"));await dl.save({filename:"design-dog-tees-embroidery-mockup.png",data:b});return}catch(e){}}
+ try{const a=document.createElement("a");a.href=mockURL;a.download="design-dog-tees-embroidery-mockup.png";document.body.appendChild(a);a.click();a.remove();$("dlgHint").textContent="If nothing downloaded, right-click or long-press the image and choose Save image."}catch(e){$("dlgHint").textContent="Right-click or long-press the image and choose Save image."}};
+document.querySelectorAll(".dlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.classList.remove("on")}));
+
+/* ===== SEND ===== */
+function summary(name,email,notes){
+ const R=price(),p=R.p;let t="EMBROIDERY DESIGNER QUOTE REQUEST\n\nCustomer: "+name+"\nEmail: "+email+"\n\n";
+ t+="Item: "+p.model+" "+p.name+"\nColor: "+colorOf(p).n+"\n";
+ if(p.type==="cap")t+="Quantity: "+R.q+" caps\n";else{t+="Sizes:\n";SIZES_POLO.forEach(s=>{const n=+S.qty[s]||0;if(n)t+="  "+s+": "+n+"\n"});t+="Total polos: "+R.q+"\n"}
+ t+="\nLogo: "+(S.logo&&!S.logo.sample?(S.logo.name||"uploaded image"):"none uploaded (sample logo shown)")+"\nThread colors ("+threadColors().filter((_,k)=>LOGO&&LOGO.cnt[k]).length+"): "+threadColors().filter((_,k)=>LOGO&&LOGO.cnt[k]).map(h=>threadName(h)+" "+h).join(", ")+"\n\nPlacements:\n";
+ R.locs.forEach(l=>t+=`  - ${l.label}: ${l.w.toFixed(2)}in x ${l.h.toFixed(2)}in, about ${l.st.toLocaleString()} stitches (${l.t>=0?TIER_NAME[l.t]+" tier, "+money(l.each)+" each":"over 50k"})\n`);
+ t+="\nReorder (digitizing on file): "+(S.reorder?"yes":"no")+"\nDigitizing: "+(S.reorder?"free (reorder)":money(R.dig))+"\n";
+ t+="Estimated embroidery total: "+money(R.total)+(R.item==null?" (blank caps/polos not included)":"")+"\n";
+ if(notes)t+="\nNotes: "+notes+"\n";
+ t+="\nMOCKUP AND LOGO: The customer was asked to email the mockup image and their logo file separately.\n(Ballpark from the website embroidery designer. Stitch counts are estimates. Final price to be confirmed by Joe.)";
+ return t}
+function show(cls,html){const m=$("msg");m.className="msg on "+cls;m.innerHTML=html}
+$("send").addEventListener("submit",async e=>{
+ e.preventDefault();if($("hp").value)return;
+ const name=$("cName").value.trim(),email=$("cEmail").value.trim(),notes=$("cNotes").value.trim();
+ if(!name){show("err","Please enter your name.");return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show("err","Please enter a valid email address.");return}
+ if(!S.logo||S.logo.sample){show("err","Upload your logo first, under Logo.");return}
+ if(!price().locs.length){show("err","Turn on at least one placement.");return}
+ if(!qtyTotal()){show("err","Enter how many you need.");return}
+ const text=summary(name,email,notes),R=price(),btn=$("sendBtn");btn.disabled=true;btn.textContent="Sending...";
+ const mail=`mailto:${QUOTE_EMAIL}?subject=${encodeURIComponent("Logo for my embroidery order - "+name)}&body=${encodeURIComponent("Hi Joe,\n\nMy mockup and logo are attached.\n\nThanks,\n"+name)}`;
+ try{
+  const r=await fetch("https://formsubmit.co/ajax/"+QUOTE_EMAIL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+   body:JSON.stringify({_subject:"Embroidery Quote - "+name+" - "+R.q+" x "+R.p.model,_template:"box",_captcha:"false",name,email,quote:text})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)==="false")throw new Error("not sent");
+  show("ok",`Got it, ${esc(name)}. Joe has your embroidery request and will get back to you soon.<br><br><strong>Next step:</strong> save your mockup and email it with your logo file to <a href="${mail}" target="_top">${QUOTE_EMAIL}</a>.`);$("send").reset();
+ }catch(err){
+  show("err",`Your request couldn't be sent from here. Copy the summary and email it to ${QUOTE_EMAIL}, or call or text 512-419-8594.<br><br><button class="btn" type="button" id="copySum">Copy summary</button>`);
+  const cb=$("copySum");if(cb)cb.onclick=async()=>{try{await navigator.clipboard.writeText(text);cb.textContent="Copied"}catch(x){cb.textContent="Copy didn't work here"}};
+ }
+ btn.disabled=false;btn.innerHTML="Send my design &#8594;";
+});
+
+/* ===== BOOT ===== */
+async function start(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem("ddt-embroidery-v1")||"null")}catch(e){}
+ S=saved&&saved.place&&saved.pid?{...DEFAULT(),...saved}:DEFAULT();
+ if(!PRODUCTS.some(p=>p.id===S.pid))S.pid="112";
+ $("reorder").checked=!!S.reorder;
+ renderAll();
+ if(S.logo&&!S.logo.sample)await buildLogo();else await sampleLogo();
+ refresh();
+}
+start();
+}
+
+</script>
+</body>
+</html>
