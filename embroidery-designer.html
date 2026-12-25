@@ -736,25 +736,40 @@ async function mockup(){
  ctx.fillStyle="#1A1613";ctx.textAlign="left";ctx.font='700 12px "IBM Plex Mono", monospace';ctx.fillText(("DESIGN DOG TEES · "+p.model+" · "+colorOf(p).n).toUpperCase(),16,20);
  return cv}
 let mockURL="",lastCv=null;
-$("mock").onclick=async()=>{try{const cv=await mockup();lastCv=cv;mockURL=cv.toDataURL("image/png");$("dlgImg").src=mockURL;placeDlg($("dlg"),$("mock"));$("dlg").classList.add("on");$("dlgClose").focus()}catch(e){alert("The mockup couldn't be made here. Try another color or style.")}};
+$("mock").onclick=async()=>{try{const ai=aiShot&&aiShot.sig===designSig()?aiShot:null;const cv=ai?await stitchedMockup(ai.url):await mockup();lastCv=cv;mockURL=cv.toDataURL(ai?"image/jpeg":"image/png",.92);$("dlgImg").src=mockURL;
+ $("dlgT").textContent=ai?"Your stitched mockup":"Your mockup";$("dlgHint").textContent=ai?"Built from your stitched preview. Save it and attach it with your logo when you email Joe.":"Save the image and attach it with your logo when you email Joe. Tip: click See it stitched first for a realistic stitched version.";
+ overStage($("dlg"),$("dlgImg"));$("dlg").classList.add("on");$("dlgClose").focus()}catch(e){alert("The mockup couldn't be made here. Try another color or style.")}};
 $("dlgClose").onclick=()=>$("dlg").classList.remove("on");
 let dl=null;if(window.claude&&window.claude.use){window.claude.use("downloads").then(x=>{dl=x}).catch(()=>{})}
 $("dlgSave").onclick=async()=>{
  if(dl){try{const b=await new Promise(r=>lastCv.toBlob(r,"image/png"));await dl.save({filename:"design-dog-tees-embroidery-mockup.png",data:b});return}catch(e){}}
- try{const a=document.createElement("a");a.href=mockURL;a.download="design-dog-tees-embroidery-mockup.png";document.body.appendChild(a);a.click();a.remove();$("dlgHint").textContent="If nothing downloaded, right-click or long-press the image and choose Save image."}catch(e){$("dlgHint").textContent="Right-click or long-press the image and choose Save image."}};
+ try{const a=document.createElement("a");a.href=mockURL;a.download="design-dog-tees-embroidery-mockup."+(/jpeg/.test(mockURL)?"jpg":"png");document.body.appendChild(a);a.click();a.remove();$("dlgHint").textContent="If nothing downloaded, right-click or long-press the image and choose Save image."}catch(e){$("dlgHint").textContent="Right-click or long-press the image and choose Save image."}};
 document.querySelectorAll(".dlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.classList.remove("on")}));
 
 // Inside the Wix page the designer is one tall frame, so a centered pop-up could land off screen.
 // Open pop-ups next to the button that was pressed instead, sized to the visitor's real screen.
 function placeDlg(d,anchor){if(window.parent===window||!anchor)return;const top=Math.max(12,anchor.getBoundingClientRect().top-140);d.style.alignItems="flex-start";d.style.paddingTop=top+"px";d.firstElementChild.style.maxHeight="calc(var(--vh,900px) * .85)"}
 // The stitched preview opens right on top of the workspace, same spot and size as the cap or polo.
-function overStage(d){const r=$("stage").getBoundingClientRect(),box=d.firstElementChild;
+function overStage(d,img){img=img||$("aiImg");const r=$("stage").getBoundingClientRect(),box=d.firstElementChild;
  d.style.alignItems="flex-start";d.style.justifyContent="flex-start";d.style.padding="0";
  box.style.position="absolute";box.style.left=Math.max(8,r.left)+"px";box.style.top=Math.max(8,r.top)+"px";
  box.style.width=Math.min(r.width,innerWidth-16)+"px";box.style.maxWidth="none";box.style.maxHeight="none";
  box.style.minHeight=r.height+"px";box.style.boxSizing="border-box";
- $("aiImg").style.maxHeight=Math.max(260,r.height-150)+"px";$("aiImg").style.objectFit="contain"}
-window.addEventListener("resize",()=>{if($("aiDlg").classList.contains("on"))overStage($("aiDlg"))});
+ img.style.maxHeight=Math.max(260,r.height-150)+"px";img.style.objectFit="contain"}
+window.addEventListener("resize",()=>{if($("aiDlg").classList.contains("on"))overStage($("aiDlg"));if($("dlg").classList.contains("on"))overStage($("dlg"),$("dlgImg"))});
+// Remember the last stitched AI photo and which design it was made for.
+let aiShot=null;
+function designSig(){const p=P();return JSON.stringify([p.id,colorOf(p).n,S.logo&&S.logo.ver,S.logo&&S.logo.n,Object.keys(PLACES(p)).filter(k=>S.place[p.type][k].on).map(k=>[k,placeW(p,k).toFixed(2)])])}
+async function stitchedMockup(url){
+ const p=P(),im=await getImg(url);if(!im)return mockup();
+ const W=1000,ih=Math.round(W*im.naturalHeight/im.naturalWidth),locs=Object.keys(PLACES(p)).filter(k=>S.place[p.type][k].on),H=ih+70+locs.length*24+40;
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,W,H);c.drawImage(im,0,0,W,ih);
+ c.fillStyle="#1A1613";c.fillRect(0,ih,W,H-ih);c.fillStyle="#EB940E";c.font='700 22px "IBM Plex Mono", monospace';c.textAlign="left";
+ c.fillText(("DESIGN DOG TEES · "+p.model+" "+p.name+" · "+colorOf(p).n).toUpperCase().slice(0,70),24,ih+42);
+ c.fillStyle="#F3EEE7";c.font='500 17px "IBM Plex Mono", monospace';
+ locs.forEach((k,i)=>{const lr=logoRect(p,k);c.fillText(PLACES(p)[k].label+": "+lr.wIn.toFixed(2)+'" x '+lr.hIn.toFixed(2)+'", about '+stitches(lr.wIn).toLocaleString()+" stitches",24,ih+76+i*24)});
+ c.fillStyle="#b8b1a6";c.font='500 13px "IBM Plex Mono", monospace';c.fillText("AI stitched preview. Final stitch-out is digitized by Joe from your logo.",24,H-16);
+ return cv}
 /* ===== WIX PAGE BRIDGE (screen size + AI stitched preview) ===== */
 let WIX_AI=false;const inFrame=window.parent!==window;
 const AI_DAY_MAX=8,AI_KEY="ddt-stitch-day";
@@ -791,7 +806,7 @@ async function runAI(){
  const p=P(),id=Math.random().toString(36).slice(2);
  const res=await new Promise(r=>{aiWait.set(id,r);setTimeout(()=>{if(aiWait.has(id)){aiWait.delete(id);r({ok:false,error:"timeout"})}},60000);
   window.parent.postMessage({type:"ddt-stitch",id,image:img,info:{type:p.type,name:p.model+" "+p.name,color:colorOf(p).n},visitor:aiVisitor},"*")});
- if(res.ok&&res.b64){aiBump();aiURL="data:"+(res.mime||"image/png")+";base64,"+res.b64;$("aiImg").src=aiURL;aiShow("done","");return}
+ if(res.ok&&res.b64){aiBump();aiURL="data:"+(res.mime||"image/png")+";base64,"+res.b64;aiShot={sig:designSig(),url:aiURL};$("aiImg").src=aiURL;aiShow("done","");return}
  const msg={limit:"You've used today's stitched previews. Joe is happy to send you a photo of a real stitch-out.",cap:"Stitched previews are taking a break for today. Try again tomorrow, or ask Joe for a sample photo.",busy:"The preview service is busy. Give it a few seconds and try again.",blocked:"The AI couldn't preview this logo. Joe can still stitch it. Send it over and he'll take a look.",timeout:"That took too long. Try again.",image:"This mockup couldn't be sent. Try a smaller logo image."}[res.error]||"The stitched preview isn't available right now. Try again in a minute.";
  aiShow("err",msg)}
 $("aiBtn").onclick=runAI;$("aiAgain").onclick=runAI;
