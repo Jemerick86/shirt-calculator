@@ -486,7 +486,8 @@ const shade=(h,k)=>{const c=rgb(h);return hex(c.map(v=>k>0?v+(255-v)*k:v*(1+k)))
 /* ===== STATE ===== */
 let S;
 const DEFAULT=()=>({pid:"112",color:{},view:"f",zoom:false,qty:{},reorder:false,logo:null,place:{cap:{front:{on:true,w:3.75},side:{on:false,w:2},back:{on:false,w:2.25}},polo:{lc:{on:true,w:3.5},rc:{on:false,w:3.5},back:{on:false,w:9}}}});
-function persist(){try{localStorage.setItem("ddt-embroidery-v1",JSON.stringify(S))}catch(e){}}
+// Saved for this visit only (sessionStorage), so every new visit starts fresh with the dog sample.
+function persist(){try{sessionStorage.setItem("ddt-embroidery-v1",JSON.stringify(S))}catch(e){}}
 
 /* ===== LOGO: reduce to thread colors, keep a label map for stitching and counting ===== */
 let LOGO=null; // {w,h,lab,pal,cnt,edge}
@@ -903,7 +904,7 @@ $("send").addEventListener("submit",async e=>{
 
 /* ===== BOOT ===== */
 async function start(){
- let saved=null;try{saved=JSON.parse(localStorage.getItem("ddt-embroidery-v1")||"null")}catch(e){}
+ let saved=null;try{localStorage.removeItem("ddt-embroidery-v1");saved=JSON.parse(sessionStorage.getItem("ddt-embroidery-v1")||"null")}catch(e){}
  S=saved&&saved.place&&saved.pid?{...DEFAULT(),...saved}:DEFAULT();
  if(!PRODUCTS.some(p=>p.id===S.pid))S.pid="112";
  $("reorder").checked=!!S.reorder;
