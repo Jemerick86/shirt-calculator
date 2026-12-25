@@ -454,7 +454,7 @@ const ITEM_PRICE={"112":11,"5079":11,"6089m":11,"8800":12,"dg20":20,"a230":28};
 /* ===== PRODUCTS (photos: S&S Activewear) ===== */
 const C=(n,id)=>({n,id});
 const CAP_PLACES={front:{label:"Front",view:"f",maxW:4.5,maxH:2.25,def:3.75,cyF:.38,dyIn:.63},side:{label:"Left side",view:"d",maxW:2.25,maxH:1.5,def:2,cxF:.63,cyF:.42},back:{label:"Back",view:"b",maxW:2.5,maxH:1.25,def:2.25,cyF:.30}};
-const POLO_PLACES={lc:{label:"Left chest",view:"f",maxW:5.5,maxH:4,def:3.5,off:5.5,topF:.23},rc:{label:"Right chest",view:"f",maxW:5.5,maxH:4,def:3.5,off:-5.5,topF:.23},back:{label:"Upper back",view:"b",maxW:10,maxH:4,def:9,topF:.17}};
+const POLO_PLACES={lc:{label:"Left chest",view:"f",maxW:5.5,maxH:4,def:3.5,off:5.5,topF:.23},rc:{label:"Right chest",view:"f",maxW:5.5,maxH:4,def:3.5,off:-5.5,topF:.23},back:{label:"Tag area",view:"b",maxW:4,maxH:2,def:3.5,topF:.17}};
 const PRODUCTS=[
  {id:"112",type:"cap",name:"Trucker Snapback Cap",model:"Richardson 112",ppi:120,adj:{side:{cxF:.4,cyF:.42}},box:{f:[46,232,952,1018],d:[48,404,952,846],b:[48,270,952,980]},
   colors:[C("White",51163),C("Black",51140),C("Charcoal",140509),C("Heather Grey/ Black",51153),C("Navy",51155),C("Black/ White",51143),C("Charcoal/ White",51151),C("Navy/ White",51157),C("Royal/ White",51162),C("Red/ White",51161),C("Cardinal/ White",62150),C("Orange/ White",51158),C("Columbia Blue/ White",51167),C("Loden",71159),C("Khaki/ Coffee",51171),C("Heather Grey/ Birch/ Amber Gold",108867)]},
@@ -462,11 +462,11 @@ const PRODUCTS=[
   colors:[C("Black",129838),C("Grey",129839),C("Navy",129840),C("Black/ White",141690),C("Grey/ White",141692),C("Navy/ White",141691)]},
  {id:"6089m",type:"cap",name:"Classic Flat Bill Snapback",model:"YP Classics 6089M",ppi:120,box:{f:[46,260,954,988],d:[48,402,954,848],b:[48,284,952,966]},
   colors:[C("White",62753),C("Black",34673),C("Dark Grey",34677),C("Heather Grey",43707),C("Dark Navy",34678),C("Navy",34679),C("Royal Blue",34681),C("Red",34680),C("Maroon",35534),C("Spruce",35539),C("Natural",35535),C("Orange",35536),C("Black/ Red",34675),C("Heather Grey/ Navy",44718),C("Green Camo",50860),C("Multicam Black",70854)]},
- {id:"8800",type:"polo",name:"DryBlend Jersey Polo",model:"Gildan 8800",ppi:24.8,box:{f:[46,78,954,1172],b:[46,72,954,1180]},
+ {id:"8800",type:"polo",name:"DryBlend Jersey Polo",model:"Gildan 8800",ppi:24.8,box:{f:[46,78,954,1172],b:[46,72,954,1180]},adj:{back:{topF:0.079}},
   colors:[C("White",18514),C("Black",18499),C("Ash",18498),C("Sport Grey",18513),C("Dark Heather",32212),C("Navy",18507),C("Royal",18510),C("Red",27483),C("Maroon",27482),C("Forest Green",18502),C("Kelly Green",40524),C("Carolina Blue",18501),C("Light Blue",18505),C("Gold",18503),C("Orange",18508),C("Purple",18509)]},
- {id:"dg20",type:"polo",name:"Performance Polo",model:"Devon & Jones DG20",ppi:21.6,box:{f:[52,148,948,1102],b:[48,144,948,1106]},
+ {id:"dg20",type:"polo",name:"Performance Polo",model:"Devon & Jones DG20",ppi:21.6,box:{f:[52,148,948,1102],b:[48,144,948,1106]},adj:{back:{topF:0.058}},
   colors:[C("White",119039),C("Black",119026),C("Graphite",119033),C("Navy",119035),C("True Royal",119038),C("French Blue",119031),C("Ocean Blue",119036),C("Red",119037),C("Burgundy",119027),C("Crown Raspberry",119028),C("Dark Teal",119029),C("Forest",119030),C("Kelly Green",119034),C("Grape",119032)]},
- {id:"a230",type:"polo",name:"Performance Polo",model:"Adidas A230",ppi:22.6,box:{f:[48,100,954,1150],b:[50,58,948,1192]},
+ {id:"a230",type:"polo",name:"Performance Polo",model:"Adidas A230",ppi:22.6,box:{f:[48,100,954,1150],b:[50,58,948,1192]},adj:{back:{topF:0.094}},
   colors:[C("White",74519),C("Black",74514),C("Grey Three",74516),C("Navy",74517),C("Collegiate Royal",74515),C("Team Light Blue",136608),C("Collegiate Red",74518),C("Maroon",78776),C("Collegiate Green",74520),C("Clear Mint",136607),C("Collegiate Gold",78774),C("Orange",78775),C("Collegiate Purple",78779),C("Bliss Pink",136606)]}];
 const VIEW_NAME={f:"Front",d:"Side",b:"Back"};
 const IMG=(id,v,sz="fl")=>`https://cdn.ssactivewear.com/Images/Color/${id}_${v}_${sz}.jpg`;
