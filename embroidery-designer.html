@@ -747,6 +747,14 @@ document.querySelectorAll(".dlg").forEach(d=>d.addEventListener("click",e=>{if(e
 // Inside the Wix page the designer is one tall frame, so a centered pop-up could land off screen.
 // Open pop-ups next to the button that was pressed instead, sized to the visitor's real screen.
 function placeDlg(d,anchor){if(window.parent===window||!anchor)return;const top=Math.max(12,anchor.getBoundingClientRect().top-140);d.style.alignItems="flex-start";d.style.paddingTop=top+"px";d.firstElementChild.style.maxHeight="calc(var(--vh,900px) * .85)"}
+// The stitched preview opens right on top of the workspace, same spot and size as the cap or polo.
+function overStage(d){const r=$("stage").getBoundingClientRect(),box=d.firstElementChild;
+ d.style.alignItems="flex-start";d.style.justifyContent="flex-start";d.style.padding="0";
+ box.style.position="absolute";box.style.left=Math.max(8,r.left)+"px";box.style.top=Math.max(8,r.top)+"px";
+ box.style.width=Math.min(r.width,innerWidth-16)+"px";box.style.maxWidth="none";box.style.maxHeight="none";
+ box.style.minHeight=r.height+"px";box.style.boxSizing="border-box";
+ $("aiImg").style.maxHeight=Math.max(260,r.height-150)+"px";$("aiImg").style.objectFit="contain"}
+window.addEventListener("resize",()=>{if($("aiDlg").classList.contains("on"))overStage($("aiDlg"))});
 /* ===== WIX PAGE BRIDGE (screen size + AI stitched preview) ===== */
 let WIX_AI=false;const inFrame=window.parent!==window;
 const AI_DAY_MAX=8,AI_KEY="ddt-stitch-day";
@@ -774,7 +782,7 @@ function aiShow(state,html){$("aiStat").innerHTML=html||"";const done=state==="d
 let aiURL="";
 async function runAI(){
  if(!WIX_AI)return;
- placeDlg($("aiDlg"),$("aiBtn"));$("aiDlg").classList.add("on");$("aiClose").focus();
+ overStage($("aiDlg"));$("aiDlg").classList.add("on");$("aiClose").focus();
  if(!S.logo){aiShow("err","Add a logo first (Logo tab), then try this again.");return}
  if(aiUsed()>=AI_DAY_MAX){aiShow("err","You've used today's stitched previews on this device. Joe is happy to send you a photo of a real stitch-out. Just ask.");return}
  aiShow("busy",'Stitching your logo… this takes about 10 seconds.<div class="bar"><i></i></div>');
