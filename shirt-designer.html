@@ -191,7 +191,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
   <div class="panel" id="p-text">
     <h2>Add text</h2>
     <label class="lbl" for="newText">Your text</label>
-    <input type="text" id="newText" value="Your text here" maxlength="60">
+    <input type="text" id="newText" placeholder="Type your text here" maxlength="60">
     <button class="btn dark" id="addText">+ Add to shirt</button>
     <span class="lbl">Quick adds</span>
     <div class="two">
@@ -871,7 +871,7 @@ function center(){const a=SH().area;return {x:a.x+a.w/2,y:a.y+a.h*.42}}
 function add(it){it.id=nid();it.r=it.r||0;items().push(it);sel=it.id;refresh();commit();showTab(null)}
 function fitArea(it){const w=worldBox(it),a=SH().area;if(w&&w.w>a.w*.9){it.s*=a.w*.9/w.w;refresh()}}
 function addText(txt,o={}){const c=center();const it=normItem({type:"text",text:txt||"Your text",font:"Anton",fill:lastInk,...TXT_DEF,x:c.x,y:c.y,s:1,...o});add(it);fitArea(it);ensureFonts([it.font]).then(()=>{renderItems();fitArea(it);lastSaved=snap();persist()})}
-$("addText").onclick=()=>{const v=$("newText").value.trim();if(v)addText(v)};
+$("addText").onclick=()=>{const v=$("newText").value.trim();addText(v||"Your text here");$("newText").value=""};
 $("newText").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("addText").click()}});
 document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{
  const k=b.dataset.quick,a=SH().area;
