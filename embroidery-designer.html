@@ -245,6 +245,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .aistat .bar{height:6px;background:#e4ddd3;margin-top:10px;overflow:hidden;border:1px solid var(--ink)}
 .aistat .bar i{display:block;height:100%;width:40%;background:var(--or);animation:aibar 1.4s ease-in-out infinite}
 @keyframes aibar{0%{margin-left:-40%}100%{margin-left:100%}}
+.dlg [hidden]{display:none!important}
 
 </style>
 </head>
@@ -754,7 +755,7 @@ function overStage(d,img){img=img||$("aiImg");const r=$("stage").getBoundingClie
  d.style.alignItems="flex-start";d.style.justifyContent="flex-start";d.style.padding="0";
  box.style.position="absolute";box.style.left=Math.max(8,r.left)+"px";box.style.top=Math.max(8,r.top)+"px";
  box.style.width=Math.min(r.width,innerWidth-16)+"px";box.style.maxWidth="none";box.style.maxHeight="none";
- box.style.minHeight=r.height+"px";box.style.boxSizing="border-box";
+ box.style.minHeight=r.height+"px";box.style.alignContent="start";box.style.boxSizing="border-box";
  img.style.maxHeight=Math.max(260,r.height-150)+"px";img.style.objectFit="contain"}
 window.addEventListener("resize",()=>{if($("aiDlg").classList.contains("on"))overStage($("aiDlg"));if($("dlg").classList.contains("on"))overStage($("dlg"),$("dlgImg"))});
 // Remember the last stitched AI photo and which design it was made for.
