@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A shirt design studio for a custom screen printing shop. Pick a tee, long sleeve or hoodie and a color, add text, art and uploaded images to the front and back, drag, resize and rotate them, then enter sizes for a live price and send the design for a quote. Dark, cream and orange shop styling, similar to online custom t-shirt designers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Heebo:wght@400;500;700;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#F8F4ED;--paper:#EAE3D6;--ink:#1A1613;--text:#2B2520;--muted:#6B6158;--line:#1A1613;--or:#EB940E;--or2:#B36A00;--field:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -17,8 +17,8 @@ h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;color:var(--ink);ma
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
-.lbl{font:700 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:0 0 8px;display:block}
-.btn{font:700 13px/1 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.lbl{font:700 12px/1.3 Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:0 0 8px;display:block}
+.btn{font:700 13px/1 Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn:hover{background:var(--ink);color:#fff}
 .btn.dark{background:var(--ink);color:#fff}.btn.dark:hover{background:var(--or);color:var(--ink);border-color:var(--or)}
 .btn.or{background:var(--or);border-color:var(--or);color:var(--ink)}.btn.or:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -58,10 +58,15 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 @media(max-width:1100px){.studio{grid-template-columns:300px minmax(0,1fr)}}
 @media(max-width:760px){.studio{grid-template-columns:minmax(0,1fr)}.tools{order:2;border-right:0!important;border-top:2px solid var(--ink)}.stagewrap{order:1}.order{order:3}}
 .tools{border-right:2px solid var(--ink);background:var(--bg);display:flex;flex-direction:column}
-.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:2px solid var(--ink)}
-.tabs button{border:0;border-right:2px solid var(--ink);background:var(--paper);min-height:58px;font:700 11px/1.1 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
-.tabs button:last-child{border-right:0}
-.tabs button svg{width:20px;height:20px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;border-bottom:2px solid var(--ink);background:var(--paper)}
+.tabs button{flex:0 0 25%;box-sizing:border-box}
+.tabs button{border:0;border-right:2px solid var(--ink);background:var(--paper);min-height:58px;font:700 12px/1.1 Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.04em;padding:0 4px;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
+
+.tabs button:nth-child(-n+4){border-bottom:2px solid var(--ink)}
+.tabs button:nth-child(4){border-right:0}
+.tabs button:nth-child(5){border-left:2px solid var(--ink)}
+.tabs button:nth-child(7){border-right:2px solid var(--ink)!important}
+.tabs button svg{width:24px;height:24px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--or)}
 .panel{padding:18px;display:none;flex-direction:column;gap:16px}
 .panel.on{display:flex}
@@ -71,10 +76,12 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 .gar button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;border:2px solid var(--ink);background:var(--bg);padding:6px 10px 6px 6px;min-height:60px}
 .gar button[aria-pressed=true]{background:var(--ink);color:#fff}
 .gar button[aria-pressed=true] small{color:#D3CCC4}
-.gar svg{width:52px;height:52px}
+.gar svg{width:46px;height:46px;margin:0 3px}
+.gar button[aria-pressed=true] svg{color:var(--or)}
+#prBtn svg{width:24px;height:24px;align-self:center}
 .gar b{display:block;font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:15px;line-height:1.1}
 .gar small{display:block;font-size:12px;color:var(--muted)}
-.gar em{font-style:normal;font:700 12px "IBM Plex Mono",monospace}
+.gar em{font-style:normal;font:700 12px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif}
 .sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw button{width:36px;height:36px;border:2px solid var(--ink);padding:0;position:relative}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--or)}
@@ -83,10 +90,10 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 .fonts button{border:2px solid var(--ink);background:#fff;min-height:50px;font-size:23px;line-height:1.15;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .fonts button:hover{background:var(--paper)}
 .fonts button[aria-pressed=true]{background:var(--ink);color:var(--or)}
-.fonts small{display:block;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-style:normal}
+.fonts small{display:block;font:500 11px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-style:normal}
 .fonts button[aria-pressed=true] small{color:#D3CCC4}
 .tbar{display:flex;justify-content:space-between;gap:6px;padding-bottom:12px;border-bottom:1px solid #d9d1c4;flex-wrap:wrap}
-.tb{display:flex;flex-direction:column;align-items:center;gap:5px;font:700 10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
+.tb{display:flex;flex-direction:column;align-items:center;gap:5px;font:700 10px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
 .tbb{display:flex}
 .tbb button{width:38px;height:38px;border:2px solid var(--ink);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;padding:0;color:var(--ink)}
 .tbb button+button{border-left:0}
@@ -112,7 +119,7 @@ button.r:hover>span{color:var(--or2)}
 .sl input[type=range]{flex:1 1 auto;width:auto;min-width:60px}
 .sl input[type=number]{width:62px;flex:0 0 62px;min-height:36px;padding:4px 4px;text-align:center;font-size:15px}
 .shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.shapes button{border:2px solid var(--ink);background:#fff;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+.shapes button{border:2px solid var(--ink);background:#fff;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 10px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .shapes svg{width:100%;height:26px}
 .shapes button:hover{background:var(--paper)}
 .shapes button[aria-pressed=true]{background:var(--ink);color:var(--or)}
@@ -123,7 +130,7 @@ button.r:hover>span{color:var(--or2)}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .cats button{border:2px solid var(--ink);background:#fff;min-height:50px;font-size:19px;line-height:1.1;padding:4px 6px}
 .cats button:hover{background:var(--ink);color:#fff}
-.cats button.all{grid-column:1/-1;font:700 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.cats button.all{grid-column:1/-1;font:700 13px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .greek{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 .greek button{border:2px solid var(--ink);background:#fff;min-height:36px;font:700 17px "Noto Serif",serif;padding:0}
 .greek button:hover{background:var(--ink);color:var(--or)}
@@ -134,10 +141,10 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .roster .rr{display:grid;grid-template-columns:minmax(0,1fr) 58px 70px 36px;gap:6px;align-items:center}
 .roster input,.roster select{min-height:40px;padding:6px 8px;min-width:0;font-size:15px}
 .roster .rx{border:2px solid var(--ink);background:#fff;min-height:40px;font-size:18px;cursor:pointer}
-.roster .rh{font:700 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.roster .rh{font:700 11px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .nnprice{margin:0;padding:10px 12px;border:2px solid var(--ink);background:#fff;font-size:15px}
 .sizes input:disabled{background:#efe9df;color:var(--ink)}
-.chips button{border:2px solid var(--ink);background:#fff;min-height:36px;padding:0 10px;font:700 12px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase}
+.chips button{border:2px solid var(--ink);background:#fff;min-height:36px;padding:0 10px;font:700 12px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--or)}
 #clipQ{width:100%}
 #clipCats{max-height:118px;overflow:auto}
@@ -159,7 +166,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .aires img{max-width:100%;max-height:100%;display:block}
 .aires .pal{display:flex;gap:3px;padding:6px;border-top:2px solid var(--ink)}
 .aires .pal span{width:16px;height:16px;border:1px solid var(--ink)}
-.aires button{border:0;border-top:2px solid var(--ink);background:var(--or);min-height:40px;font:700 12px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.aires button{border:0;border-top:2px solid var(--ink);background:var(--or);min-height:40px;font:700 12px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .aires button:hover{background:var(--ink);color:#fff}
 .arts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .arts button{aspect-ratio:1;border:2px solid var(--ink);background:#fff;padding:10px}
@@ -182,19 +189,19 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .edit h2{font-size:22px}
 .tog{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
 .tog input{width:22px;height:22px;accent-color:var(--or)}
-.dim{font:700 12px "IBM Plex Mono",monospace;color:var(--muted)}
+.dim{font:700 12px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--muted)}
 </style>
 
 <main class="studio">
 <section class="tools" aria-label="Design tools">
   <div class="tabs" role="tablist">
-    <button role="tab" id="t-product" aria-selected="true" data-p="product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/></svg>Product</button>
-    <button role="tab" id="t-text" aria-selected="false" data-p="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6V4h16v2M12 4v16M9 20h6"/></svg>Text</button>
-    <button role="tab" id="t-clip" aria-selected="false" data-p="clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9Z"/></svg>Clip art</button>
-    <button role="tab" id="t-art" aria-selected="false" data-p="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3 11.8 8.2 17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></svg>AI Art</button>
-    <button role="tab" id="t-names" aria-selected="false" data-p="names"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/><path d="M10 13h1.5v5M13.5 13h2v2h-2v3h2"/></svg>Names</button>
-    <button role="tab" id="t-upload" aria-selected="false" data-p="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>Upload</button>
-    <button role="tab" id="t-layers" aria-selected="false" data-p="layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Layers</button>
+    <button role="tab" id="t-product" aria-selected="true" data-p="product"><i data-ico="tee"></i>Product</button>
+    <button role="tab" id="t-text" aria-selected="false" data-p="text"><i data-ico="text"></i>Text</button>
+    <button role="tab" id="t-clip" aria-selected="false" data-p="clip"><i data-ico="clip"></i>Clip art</button>
+    <button role="tab" id="t-art" aria-selected="false" data-p="art"><i data-ico="ai"></i>AI Art</button>
+    <button role="tab" id="t-names" aria-selected="false" data-p="names"><i data-ico="names"></i>Names</button>
+    <button role="tab" id="t-upload" aria-selected="false" data-p="upload"><i data-ico="upload"></i>Upload</button>
+    <button role="tab" id="t-layers" aria-selected="false" data-p="layers"><i data-ico="layers"></i>Layers</button>
   </div>
 
   <div class="panel on" id="p-product">
@@ -358,7 +365,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .stagewrap::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#c9bfae 1px,transparent 1.4px);background-size:16px 16px;opacity:.7;pointer-events:none}
 .stagebar{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;width:100%;max-width:var(--sw)}
 .sides{display:flex;border:2px solid var(--ink)}
-.sides button{border:0;min-height:44px;padding:0 20px;background:var(--bg);font:700 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.sides button{border:0;min-height:44px;padding:0 20px;background:var(--bg);font:700 13px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .sides button+button{border-left:2px solid var(--ink)}
 .sides button[aria-pressed=true]{background:var(--ink);color:var(--or)}
 .sides{flex-wrap:wrap}
@@ -378,11 +385,11 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
       <button class="sx" id="startX" type="button" aria-label="Close">&times;</button>
       <h2 id="startT">How do you want to start?</h2>
       <div class="startgrid">
-        <button type="button" data-start="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>Upload your art</button>
-        <button type="button" data-start="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6V4h16v2M12 4v16M9 20h6"/></svg>Add text</button>
-        <button type="button" data-start="clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9Z"/></svg>Clip art</button>
-        <button type="button" data-start="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3 11.8 8.2 17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8z"/></svg>Create AI art</button>
-        <button type="button" data-start="product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/></svg>Pick a shirt</button>
+        <button type="button" data-start="upload"><i data-ico="upload" data-fr></i>Upload your art</button>
+        <button type="button" data-start="text"><i data-ico="text" data-fr></i>Add text</button>
+        <button type="button" data-start="clip"><i data-ico="clip" data-fr></i>Clip art</button>
+        <button type="button" data-start="art"><i data-ico="ai" data-fr></i>Create AI art</button>
+        <button type="button" data-start="product"><i data-ico="tee" data-fr></i>Pick a shirt</button>
       </div>
       <p class="hint">Not sure? Call or text Joe at 512-419-8594 and he'll help you design it for free.</p>
     </div>
@@ -425,7 +432,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
   </svg>
   <p class="warn" id="warn"></p>
   <div class="aibox" id="prBox" hidden>
-    <button class="btn or" id="prBtn" type="button">&#128085; See it printed <small>AI photo preview</small></button>
+    <button class="btn or" id="prBtn" type="button"><i data-ico="print"></i> See it printed <small>AI photo preview</small></button>
     <p class="fine">Turns this side of your design into a realistic photo of it screen printed on the real shirt. Takes about 10 seconds.</p>
   </div>
   <p class="legend">You start with a blank white Gildan 5000. Pick a different shirt or color under Product, then add text, art or your own image with the tabs on the left. Anything inside the dashed box can print, up to 13" × 16" on the front or back, or 4" × 4" on the left chest. Drag to move, use the corner handle to resize and the top handle to rotate. Arrow keys nudge. Shirt photos courtesy of S&amp;S Activewear.</p>
@@ -440,7 +447,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .sizes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 @media(max-width:620px){.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1560px){.studio{grid-template-columns:360px minmax(0,1fr) 380px}.order{grid-column:3;grid-row:1;border-top:0;border-left:2px solid var(--ink);grid-template-columns:minmax(0,1fr);align-content:start;gap:22px;padding:20px 22px}.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.sizes label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font:700 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
+.sizes label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font:700 12px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em}
 .sizes input{text-align:center;padding:6px}
 .est{background:var(--ink);color:#F8F4ED;padding:18px;border:2px solid var(--ink)}
 .est .lbl{color:#D3CCC4}
@@ -502,7 +509,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 <style>
 .help{background:var(--ink);color:#F8F4ED;border-top:2px solid var(--ink);padding:44px clamp(16px,4vw,48px)}
 .helpin{max-width:880px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
-.help .kick{font:700 13px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--or);margin:0}
+.help .kick{font:700 13px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--or);margin:0}
 .help h2{color:#F8F4ED;font-size:clamp(30px,4.4vw,52px)}
 .help p{margin:0;font-size:18px;max-width:680px;color:#E4DDD3}
 .helpbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
@@ -524,10 +531,11 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .startcard h2{margin:0;font-size:clamp(24px,3vw,32px)}
 .startcard .hint{margin:0}
 .startcard .sx{position:absolute;top:6px;right:8px;border:0;background:none;font-size:28px;line-height:1;cursor:pointer;padding:4px 8px}
-.startgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.startgrid button{border:2px solid var(--ink);background:#fff;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:700 13px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
-.startgrid button:hover,.startgrid button:focus-visible{background:var(--or)}
-.startgrid svg{width:30px;height:30px}
+.startgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.startgrid button{flex:0 1 calc((100% - 20px)/3);min-width:130px;color:#6E655C}
+.startgrid button{border:2px solid var(--ink);background:#fff;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:700 13px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.startgrid button:hover,.startgrid button:focus-visible{background:var(--or);color:var(--ink)}
+.startgrid svg{width:46px;height:46px}
 .dlg{position:fixed;inset:0;background:rgba(26,22,19,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .dlg.on{display:flex}
 .dlg>div{background:var(--bg);border:2px solid var(--ink);max-width:900px;width:100%;max-height:92vh;overflow:auto;padding:18px;display:grid;gap:12px}
@@ -537,7 +545,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .aibox{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:var(--sw);margin-top:4px}
 .aibox[hidden]{display:none}
 #prBtn{font-size:18px;padding:12px 22px;display:flex;gap:10px;align-items:baseline}
-#prBtn small{font:700 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+#prBtn small{font:700 11px Heebo,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
 .aibox .fine{margin:0;text-align:center}
 .aistat{font-size:16px;min-height:24px}
 .aistat .bar{height:6px;background:#e4ddd3;margin-top:10px;overflow:hidden;border:1px solid var(--ink)}
@@ -564,7 +572,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
     <div class="aistat" id="shStat" role="status"></div>
     <div id="shDone" hidden style="display:grid;gap:12px">
       <p class="hint" style="margin:0">Your design is saved. Keep this link to come back to it, or send it to your team. Anyone with the link can open a copy and make their own changes.</p>
-      <input type="text" id="shUrl" readonly aria-label="Share link" style="width:100%;font:600 15px 'IBM Plex Mono',monospace">
+      <input type="text" id="shUrl" readonly aria-label="Share link" style="width:100%;font:600 15px Heebo,Helvetica,Arial,sans-serif">
       <div class="row"><button class="btn dark" id="shCopy">Copy link</button><a class="btn" id="shMail" href="#">Email it</a><a class="btn" id="shText" href="#">Text it</a></div>
     </div>
     <div class="row"><button class="btn" id="shClose">Close</button></div>
@@ -644,6 +652,22 @@ function famParams(list){const by={};list.forEach(f=>{(by[f.fam]=by[f.fam]||[]).
  return Object.entries(by).map(([fam,v])=>{const q="family="+fam.replace(/ /g,"+");const it=v.some(f=>f.i);
   const t=[...new Set(v.map(f=>it?`${f.i?1:0},${f.w}`:`${f.w}`))].sort();return q+":"+(it?"ital,wght@":"wght@")+t.join(";")})}
 function cssLink(url){return new Promise(r=>{const l=document.createElement("link");l.rel="stylesheet";l.href=url;l.onload=()=>r(true);l.onerror=()=>r(false);document.head.appendChild(l)})}
+const ICO={
+ tee:'<path d="M8.5 4 4 6.5 2.5 10l3 1.6 1.2-1.1V20h10.6v-9.5l1.2 1.1 3-1.6L20 6.5 15.5 4c-.6 1.3-1.9 2-3.5 2s-2.9-.7-3.5-2Z"/><path d="M9.4 4.6c.7.8 1.6 1.2 2.6 1.2s1.9-.4 2.6-1.2"/>',
+ long:'<path d="M8.5 4 5 5.5c-1.2.5-1.8 1.4-2 2.6L1.8 18.5l2.4.6L6.7 10v10h10.6V10l2.5 9.1 2.4-.6L21 8.1c-.2-1.2-.8-2.1-2-2.6L15.5 4c-.6 1.3-1.9 2-3.5 2s-2.9-.7-3.5-2Z"/><path d="M9.4 4.6c.7.8 1.6 1.2 2.6 1.2s1.9-.4 2.6-1.2M2.1 17.1l2.4.6M21.9 17.1l-2.4.6"/>',
+ hood:'<path d="M8.2 6.6C8 4.1 9.8 2.5 12 2.5s4 1.6 3.8 4.1"/><path d="M8.2 6.6 5 7.9c-1.1.5-1.7 1.4-1.9 2.6L2 19l2.3.5L6.5 12v8.5h11V12l2.2 7.5L22 19l-1.1-8.5c-.2-1.2-.8-2.1-1.9-2.6l-3.2-1.3c-1 1.3-2.3 2-3.8 2s-2.8-.7-3.8-2Z"/><path d="M10.9 8.5v3.2M13.1 8.5v3.2M8.8 18.6v-2.2l1-2.4h4.4l1 2.4v2.2Z"/>',
+ names:'<path d="M8.5 4 4 6.5 2.5 10l3 1.6 1.2-1.1V20h10.6v-9.5l1.2 1.1 3-1.6L20 6.5 15.5 4c-.6 1.3-1.9 2-3.5 2s-2.9-.7-3.5-2Z"/><g fill="currentColor" stroke="none" font-family="Anton,Impact,sans-serif" text-anchor="middle"><text x="12" y="10.4" font-size="3.3" letter-spacing=".15">NAME</text><text x="12" y="18" font-size="7.2">10</text></g>',
+ ai:'<path d="M3.5 20.5 10.4 13.6M9.6 12.8l1.6 1.6 1.7-1.7-1.6-1.6Z"/><path d="M11.4 11.1c.7-2.6 2.9-4.2 5.4-4.2-.1 2.5-1.6 4.7-4.2 5.4"/><path d="M18 1.8l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7ZM21.2 8.4l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4Z"/>',
+ upload:'<path d="M14 16H4.5A1.5 1.5 0 0 1 3 14.5v-9A1.5 1.5 0 0 1 4.5 4h11A1.5 1.5 0 0 1 17 5.5V12"/><path d="M5.5 13.5 9 9.6l2.4 2.6 1.4-1.4 1.7 1.8"/><circle cx="12.6" cy="7.4" r="1.1"/><circle cx="18.2" cy="17.4" r="3.8"/><path d="M18.2 19.4v-4M16.6 16.9l1.6-1.6 1.6 1.6"/>',
+ text:'<path d="M6 4.5h10.5M4.5 6v10.5M6 18h7.5M18 6v6.5"/><path d="M3.5 3.5h2v2h-2zM17 3.5h2v2h-2zM3.5 17h2v2h-2z"/><path d="M8 9V7.8h7V9M11.5 7.8v7.4M10 15.2h3"/><circle cx="18.5" cy="18.5" r="3.2"/><path d="M18.5 17v3M17 18.5h3"/>',
+ clip:'<path d="M6 17.8 3.3 8.7a1 1 0 0 1 .7-1.3l9.4-2.7a1 1 0 0 1 1.3.7l.6 2.2"/><rect x="7.5" y="8.6" width="13.5" height="11" rx="1.2"/><path d="M9.8 17.3l3-3.3 2.2 2.4 1.3-1.3 2.4 2.2"/><circle cx="16.8" cy="11.6" r="1"/>',
+ layers:'<path d="M12 3.5 20 8l-8 4.5L4 8Z"/><path d="m4 12 8 4.5 8-4.5M4 16l8 4.5 8-4.5"/>',
+ palette:'<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-.8 2-1.7 0-1.4-1.3-1.8-1.3-3 0-1 .8-1.6 1.9-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="14.6" cy="6.8" r="1.3"/><circle cx="17.6" cy="10" r="1.3"/>',
+ print:'<path d="M8.5 4 4 6.5 2.5 10l3 1.6 1.2-1.1V20h10.6v-9.5l1.2 1.1 3-1.6L20 6.5 15.5 4c-.6 1.3-1.9 2-3.5 2s-2.9-.7-3.5-2Z"/><path d="m10.2 14 4.6-4.6 2.3 2.3-4.6 4.6Z"/><path d="M8.8 18.2l2.6-2.6"/>'};
+function ico(n,framed){const b=ICO[n]||"";return framed
+ ?`<svg viewBox="-4 -4 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="-2.8" y="-2.8" width="29.6" height="29.6" rx="6.5" stroke-width="1.7"/><g transform="translate(1.2 1.2) scale(.9)" stroke-width="1.35">${b}</g></svg>`
+ :`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`}
+document.querySelectorAll("[data-ico]").forEach(el=>{el.outerHTML=ico(el.dataset.ico,el.hasAttribute("data-fr"))});
 const GURL=ps=>"https://fonts.googleapis.com/css2?"+ps.join("&")+"&display=swap";
 function ensureFonts(ids){
  const need=[...new Set(ids)].map(fontInfo).filter(f=>FMAP[f.id]&&!FL[f.id]);
@@ -726,7 +750,13 @@ const DRAW={front:{w:15.25,h:16.45,up:1.44},back:{w:16.6,h:21.65,up:.81}}; // si
 const CHEST={w:4,h:4,center:4.1,down:.5}; // labeled inches, measured with the front box's scale
 // Body center of each photo in photo px (some shots are a little off center)
 const CX={boxy:{front:499,back:500},light:{front:504,back:494},vintage:{front:511,back:490},dri:{front:499,back:501},long:{front:501,back:500},hoody:{front:518,back:511}};
-function photoArea(g,side){const b=g.box[side],bh=b[3]-b[1],t=PA[g.pa||g.shape][side][0],k=g.ppi[side],P=DRAW[side],aw=P.w*k,ah=P.h*k,cx=(CX[g.id]||{})[side]||500;return {x:(cx-aw/2)/2,y:(b[1]+t*bh-P.up*k)/2,w:aw/2,h:ah/2}}
+// Print box on each S&S photo (photo px): body side edges just under the arms, and the top just below the collar.
+// The box keeps the labeled 13" x 16" shape, so it sits close to the sides of the shirt like a pro designer.
+const BOX2={boxy:{front:[242,757,215],back:[252,748,138]},light:{front:[253,748,180],back:[265,736,118]},vintage:{front:[263,761,225],back:[247,738,128]},
+ dri:{front:[275,722,292],back:[259,744,242]},long:{front:[228,761,165],back:[238,748,102]},hoody:{front:[247,758,292],back:[236,755,322]}};
+function photoArea(g,side){const b=BOX2[g.id]&&BOX2[g.id][side];if(b){const bw=b[1]-b[0],m=bw*.035,w=(bw-2*m)/2,h=w*LABEL.h/LABEL.w;return {x:(b[0]+m)/2,y:b[2]/2,w,h}}
+ return photoArea0(g,side)}
+function photoArea0(g,side){const b=g.box[side],bh=b[3]-b[1],t=PA[g.pa||g.shape][side][0],k=g.ppi[side],P=DRAW[side],aw=P.w*k,ah=P.h*k,cx=(CX[g.id]||{})[side]||500;return {x:(cx-aw/2)/2,y:(b[1]+t*bh-P.up*k)/2,w:aw/2,h:ah/2}}
 function chestBox(a){const ux=a.w/LABEL.w,uy=a.h/LABEL.h,cx=a.x+a.w/2+CHEST.center*ux;return {x:cx-CHEST.w*ux/2,y:a.y+CHEST.down*uy,w:CHEST.w*ux,h:CHEST.h*uy}}
 const upiX=(sd=S.side)=>{const s=shapeFor(sd);return s.area.w/(s.label||LABEL).w}, upiY=(sd=S.side)=>{const s=shapeFor(sd);return s.area.h/(s.label||LABEL).h};
 function shirtSrc(side,g=G()){const c=colorObj(g);if(c&&c.ss)return IMG(c.ss,side);const key=g.id+"|"+side+"|"+S.color;if(TINT[key])return TINT[key];makeTint(g,side,S.color);const w=g.colors.find(x=>/^white$/i.test(x.n));return w?IMG(w.ss,side):null}
@@ -840,7 +870,7 @@ function renderShirt(){
  if(sh.tf)$("shirt").setAttribute("transform",`${sh.tf.flip?"translate(500 0) scale(-1 1) ":""}translate(${sh.tf.tx.toFixed(2)} ${sh.tf.ty.toFixed(2)}) scale(${sh.tf.z})`);else $("shirt").removeAttribute("transform");
  const a=sh.area,ar=$("area"),pr=$("paRect");
  [ar,pr].forEach(r=>{r.setAttribute("x",a.x);r.setAttribute("y",a.y);r.setAttribute("width",a.w);r.setAttribute("height",a.h)});
- ar.setAttribute("stroke",light?"rgba(0,0,0,.45)":"rgba(255,255,255,.55)");
+ ar.dataset.def=light?"rgba(0,0,0,.45)":"rgba(255,255,255,.55)";ar.setAttribute("stroke",ar.classList.contains("out")?"#EB940E":ar.dataset.def);
  const cb=$("chestBox");
  if(sh.chest&&sel&&dragMode){cb.setAttribute("x",sh.chest.x);cb.setAttribute("y",sh.chest.y);cb.setAttribute("width",sh.chest.w);cb.setAttribute("height",sh.chest.h);cb.setAttribute("stroke",light?"rgba(0,0,0,.35)":"rgba(255,255,255,.4)");cb.style.display=""}else cb.style.display="none";
  $("gName").textContent=G().name+" · "+G().model+(S.custom?" · custom color preview":"");
@@ -904,13 +934,14 @@ function worldBox(it){const b=localBox(it.id);if(!b)return null;const c=Math.cos
 function checkWarn(){
  const a=SH().area;let out=false;
  for(const it of items()){const w=worldBox(it);if(w&&(w.x<a.x-1||w.y<a.y-1||w.x+w.w>a.x+a.w+1||w.y+w.h>a.y+a.h+1)){out=true;break}}
+ const ar=$("area");ar.classList.toggle("out",out);ar.setAttribute("stroke",out?"#EB940E":(ar.dataset.def||"rgba(0,0,0,.45)"));ar.setAttribute("stroke-width",out?"2.5":"1.5");
  const el=$("warn");el.textContent=out?"Part of your design is outside the print area, so it gets cut off. Drag it back inside the dashed box or make it smaller.":"";el.classList.toggle("on",out);
 }
 
 /* ===== PANELS ===== */
 const shirtIcon=(shape,col)=>{const sh=SHAPES[shape].front;return `<svg viewBox="20 -10 460 560" aria-hidden="true"><path d="${sh.body}" fill="${col}" stroke="#1A1613" stroke-width="10" stroke-linejoin="round"/>${sh.parts.map(p=>`<path d="${p.d}" fill="${col}" stroke="#1A1613" stroke-width="10"/>`).join("")}</svg>`};
 function renderGar(){
- $("garList").innerHTML=GARMENTS.map(g=>`<button data-g="${g.id}" aria-pressed="${g.id===S.garment}">${shirtIcon(g.shape,g.id===S.garment?"#EB940E":"#F8F4ED")}<span><b>${esc(g.name)}</b><small>${esc(g.model)}</small></span><em>${money(g.price)}</em></button>`).join("");
+ $("garList").innerHTML=GARMENTS.map(g=>`<button data-g="${g.id}" aria-pressed="${g.id===S.garment}">${ico(g.shape==="long"?"long":g.shape==="hood"?"hood":"tee",1)}<span><b>${esc(g.name)}</b><small>${esc(g.model)}</small></span><em>${money(g.price)}</em></button>`).join("");
  const g=G();if(!S.custom&&!g.colors.some(c=>c.h===S.color))S.color=g.colors[0].h;
  $("garColors").innerHTML=g.colors.map(c=>`<button data-c="${c.h}" aria-pressed="${!S.custom&&c.h===S.color}" title="${esc(c.n)}" aria-label="${esc(c.n)}" style="background:${c.h}"></button>`).join("")+
   `<label title="Any other color (tinted preview)" aria-pressed="${!!S.custom}" style="width:36px;height:36px;border:2px solid var(--ink);display:inline-flex;background:${S.custom?S.color:"conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"};cursor:pointer;position:relative;${S.custom?"box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--or)":""}"><input type="color" id="garCustom" value="${S.color}" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer" aria-label="Any other color, shown as a tinted preview"></label>`;
@@ -1405,12 +1436,12 @@ async function mockup(){
  const sl=["lsleeve","rsleeve"].filter(hasDesign),k=2,W=1000,H=680+(sl.length?665:0),cv=document.createElement("canvas");cv.width=W*k;cv.height=H*k;const ctx=cv.getContext("2d");ctx.scale(k,k);
  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
  await drawSide(ctx,"front",0);await drawSide(ctx,"back",500);
- ctx.fillStyle="#1A1613";ctx.font='700 13px "IBM Plex Mono", monospace';ctx.textAlign="center";
+ ctx.fillStyle="#1A1613";ctx.font='700 13px Heebo, Helvetica, Arial, sans-serif';ctx.textAlign="center";
  ctx.fillText("FRONT",250,660);ctx.fillText("BACK",750,660);
  if(sl.length){ctx.save();ctx.translate(0,680);const xs=sl.length===1?[250]:[0,500];
-  for(let i=0;i<sl.length;i++){await drawSide(ctx,sl[i],xs[i]);ctx.fillStyle="#1A1613";ctx.font='700 13px "IBM Plex Mono", monospace';ctx.textAlign="center";ctx.fillText(SIDE_NAME[sl[i]].toUpperCase(),xs[i]+250,645)}
+  for(let i=0;i<sl.length;i++){await drawSide(ctx,sl[i],xs[i]);ctx.fillStyle="#1A1613";ctx.font='700 13px Heebo, Helvetica, Arial, sans-serif';ctx.textAlign="center";ctx.fillText(SIDE_NAME[sl[i]].toUpperCase(),xs[i]+250,645)}
   ctx.restore()}
- ctx.textAlign="left";ctx.font='700 12px "IBM Plex Mono", monospace';ctx.fillText(("DESIGN DOG TEES · "+G().model+" · "+(S.custom?"custom color "+S.color:(G().colors.find(c=>c.h===S.color)||{}).n)).toUpperCase(),16,22);
+ ctx.textAlign="left";ctx.font='700 12px Heebo, Helvetica, Arial, sans-serif';ctx.fillText(("DESIGN DOG TEES · "+G().model+" · "+(S.custom?"custom color "+S.color:(G().colors.find(c=>c.h===S.color)||{}).n)).toUpperCase(),16,22);
  return cv;
 }
 let mockURL="",lastCv=null;
