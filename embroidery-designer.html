@@ -585,6 +585,8 @@ function lumi(h){const c=rgb(h);return (.299*c[0]+.587*c[1]+.114*c[2])/255}
 
 /* ===== RENDER ===== */
 const svg=$("stage");
+// handle size in drawing units, so it stays the same size on screen when zoomed
+function hu(){const vb=(svg.getAttribute("viewBox")||"0 0 500 625").split(" ").map(Number);return vb[2]/Math.max(1,svg.clientWidth)}
 function renderStage(){
  const p=P(),v=S.view,col=colorOf(p);
  if(p.drawn)$("prod").innerHTML=`<defs><linearGradient id="pshade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs><g transform="scale(.5)">${drawnPoloSVG(col.h,v)}</g>`;
@@ -594,12 +596,14 @@ function renderStage(){
  keys.forEach(k=>{const r=placeRect(p,k),on=S.place[p.type][k].on;
   bx+=`<rect x="${r.x/2}" y="${r.y/2}" width="${r.w/2}" height="${r.h/2}" fill="none" stroke="${on?"#EB940E":(light?"rgba(0,0,0,.35)":"rgba(255,255,255,.45)")}" stroke-width="${on?1.4:1}" stroke-dasharray="5 4"/>`;
   if(!on)bx+=`<text x="${r.x/2+r.w/4}" y="${r.y/2+r.h/4+3}" text-anchor="middle" font-family="Heebo, Helvetica, Arial, sans-serif" font-size="${Math.min(8,r.w/2/11).toFixed(1)}" font-weight="700" fill="${light?"rgba(0,0,0,.45)":"rgba(255,255,255,.6)"}">${esc(PLACES(p)[k].label.toUpperCase())}</text>`;
-  if(on&&LOGO){const lr=logoRect(p,k),img=renderLogo(lr.wIn);if(img)lg+=`<image class="it" data-k="${k}" href="${img.url}" x="${lr.x/2}" y="${lr.y/2}" width="${lr.w/2}" height="${lr.h/2}" preserveAspectRatio="none"/>`}});
+  if(on&&LOGO){const lr=logoRect(p,k),img=renderLogo(lr.wIn);if(img){lg+=`<image class="it" data-k="${k}" href="${img.url}" x="${lr.x/2}" y="${lr.y/2}" width="${lr.w/2}" height="${lr.h/2}" preserveAspectRatio="none"/>`;
+   const u=hu(),hs=9*u;lg+=`<rect class="rh" data-k="${k}" x="${lr.x/2+lr.w/2-hs/2}" y="${lr.y/2+lr.h/2-hs/2}" width="${hs}" height="${hs}" fill="#EB940E" stroke="#1A1613" stroke-width="${1.2*u}" style="cursor:nwse-resize"><title>Drag to resize</title></rect>`}}});
  $("boxes").innerHTML=bx;$("logos").innerHTML=lg;
  // zoom onto this view's placement boxes
  if(S.zoom&&keys.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;keys.forEach(k=>{const r=placeRect(p,k);x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)});
   let w=(x1-x0)/2*1.5,h=(y1-y0)/2*1.5;if(w/h>.8)h=w/.8;else w=h*.8;const cx=(x0+x1)/4,cy=(y0+y1)/4;svg.setAttribute("viewBox",`${(cx-w/2).toFixed(1)} ${(cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`)}
  else svg.setAttribute("viewBox","0 0 500 625");
+ {const u=hu(),hs=9*u;$("logos").querySelectorAll(".rh").forEach(h=>{const im=$("logos").querySelector(`image[data-k="${h.dataset.k}"]`);h.setAttribute("width",hs);h.setAttribute("height",hs);h.setAttribute("stroke-width",1.2*u);h.setAttribute("x",+im.getAttribute("x")+ +im.getAttribute("width")-hs/2);h.setAttribute("y",+im.getAttribute("y")+ +im.getAttribute("height")-hs/2)})}
  $("zoom").setAttribute("aria-pressed",!!S.zoom);$("zoom").innerHTML=S.zoom?eico("zout")+" Zoom out":eico("zin")+" Zoom in";
  $("views").innerHTML=views(p).map(x=>{const n=Object.keys(PLACES(p)).filter(k=>PLACES(p)[k].view===x&&S.place[p.type][k].on).length;return `<button data-v="${x}" aria-pressed="${x===v}">${VIEW_NAME[x]}${n?" •":""}</button>`}).join("");
  $("gName").textContent=p.model+" · "+col.n;
@@ -631,7 +635,7 @@ function renderPlaces(){
   return `<div class="pl${st.on?" on":""}"><div class="plh"><label class="tog"><input type="checkbox" data-on="${k}" ${st.on?"checked":""}> ${esc(pl.label)}</label><button class="go" type="button" data-go="${k}">View</button></div>
   ${st.on?`<div class="sz"><input type="range" min="0.5" max="${mw.toFixed(2)}" step="0.05" value="${w.toFixed(2)}" data-w="${k}" aria-label="${esc(pl.label)} width"><span class="dim">${w.toFixed(2)}"</span></div>
   <div class="meta"><span>${LOGO?`${w.toFixed(2)}" × ${hIn.toFixed(2)}"`:`Up to ${pl.maxW}" × ${pl.maxH}"`}</span><span>${LOGO?`≈ ${sc.toLocaleString()} stitches`:""}</span></div>
-  ${LOGO?`<div class="meta mv"><span>Drag the logo on the picture to move it.</span>${st.dx||st.dy?`<button class="go" type="button" data-ctr="${k}">Center</button>`:""}</div>`:""}`:`<div class="meta"><span>Up to ${pl.maxW}" wide × ${pl.maxH}" tall</span></div>`}</div>`}).join("");
+  ${LOGO?`<div class="meta mv"><span>Drag the logo to move it, or drag its orange corner to resize.</span>${st.dx||st.dy?`<button class="go" type="button" data-ctr="${k}">Center</button>`:""}</div>`:""}`:`<div class="meta"><span>Up to ${pl.maxW}" wide × ${pl.maxH}" tall</span></div>`}</div>`}).join("");
 }
 function renderSizes(){
  const p=P();
@@ -862,14 +866,20 @@ $("warn").addEventListener("click",()=>{if($("warnUp"))$("file").click()});
 // Drag a logo around inside its dashed placement box.
 (()=>{let drag=null;
  const pt=e=>{const m=svg.getScreenCTM();if(!m)return null;const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const s=q.matrixTransform(m.inverse());return {x:s.x*2,y:s.y*2}};
- svg.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest("image.it");if(!t||!LOGO)return;const p=P(),k=t.dataset.k,a=pt(e);if(!a)return;
+ svg.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest("rect.rh");
+  if(h&&LOGO){const p=P(),k=h.dataset.k,a=pt(e);if(!a)return;const lr=logoRect(p,k),c={x:lr.x+lr.w/2,y:lr.y+lr.h/2};
+   drag={k,rs:1,c,d0:Math.hypot(a.x-c.x,a.y-c.y)||1,w0:lr.wIn,el:$("logos").querySelector(`image[data-k="${k}"]`),hd:h,id:e.pointerId};try{svg.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
+  const t=e.target.closest&&e.target.closest("image.it");if(!t||!LOGO)return;const p=P(),k=t.dataset.k,a=pt(e);if(!a)return;
   const st=S.place[p.type][k];drag={k,el:t,a,dx:st.dx||0,dy:st.dy||0,id:e.pointerId};try{svg.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
  svg.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const b=pt(e);if(!b)return;const p=P(),st=S.place[p.type][drag.k];
+  if(drag.rs){st.w=Math.round(Math.max(.5,Math.min(maxWidth(p,drag.k),drag.w0*Math.hypot(b.x-drag.c.x,b.y-drag.c.y)/drag.d0))*100)/100;
+   const lr=logoRect(p,drag.k);drag.el.setAttribute("x",lr.x/2);drag.el.setAttribute("y",lr.y/2);drag.el.setAttribute("width",lr.w/2);drag.el.setAttribute("height",lr.h/2);
+   const hs=+drag.hd.getAttribute("width");drag.hd.setAttribute("x",lr.x/2+lr.w/2-hs/2);drag.hd.setAttribute("y",lr.y/2+lr.h/2-hs/2);return}
   st.dx=drag.dx+(b.x-drag.a.x)/p.ppi;st.dy=drag.dy+(b.y-drag.a.y)/p.ppi;
   // keep the stored offset inside the box so it doesn't "stick" past the edge
   const lr=logoRect(p,drag.k),r=placeRect(p,drag.k);st.dx=(lr.x-(r.cx-lr.w/2))/p.ppi;st.dy=(lr.y-(r.mid?r.y+r.h/2-lr.h/2:r.y))/p.ppi;
   drag.el.setAttribute("x",lr.x/2);drag.el.setAttribute("y",lr.y/2)});
- const end=e=>{if(!drag||e.pointerId!==drag.id)return;const p=P(),st=S.place[p.type][drag.k];if(Math.abs(st.dx)<.02)st.dx=0;if(Math.abs(st.dy)<.02)st.dy=0;drag=null;persist();refresh()};
+ const end=e=>{if(!drag||e.pointerId!==drag.id)return;const p=P(),st=S.place[p.type][drag.k];if(drag.rs){drag=null;persist();refresh();return}if(Math.abs(st.dx)<.02)st.dx=0;if(Math.abs(st.dy)<.02)st.dy=0;drag=null;persist();refresh()};
  svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end)})();
 $("places").addEventListener("click",e=>{const b=e.target.closest("[data-ctr]");if(!b)return;const st=S.place[P().type][b.dataset.ctr];st.dx=0;st.dy=0;persist();refresh()});$("aiAgain").onclick=runAI;
 $("aiClose").onclick=()=>$("aiDlg").classList.remove("on");
