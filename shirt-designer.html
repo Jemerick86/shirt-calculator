@@ -1175,12 +1175,12 @@ function svgArt(text,n,dropBg){
  const rgb=c=>{if(!c)return null;c=c.trim().toLowerCase();if(c==="none"||c.startsWith("url"))return null;let m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);if(m){let x=m[1];if(x.length===3)x=x.split("").map(q=>q+q).join("");return [0,2,4].map(i=>parseInt(x.slice(i,i+2),16))}
   m=c.match(/^rgb\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/);if(m)return [+m[1],+m[2],+m[3]];if(c==="white")return [255,255,255];if(c==="black")return [0,0,0];return null};
  const hex=a=>"#"+a.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
- const els=[...root.querySelectorAll("path,rect,circle,ellipse,polygon,polyline")];
+ const els=[...root.querySelectorAll("path,rect,circle,ellipse,polygon,polyline,use,g,text")];
  // the white page Recraft paints behind the art
  const host=document.createElementNS("http://www.w3.org/2000/svg","svg");host.setAttribute("style","position:absolute;left:-9999px;top:0;width:400px;height:400px");host.setAttribute("viewBox",vb.join(" "));
  [...root.childNodes].forEach(c=>host.appendChild(document.importNode(c,true)));document.body.appendChild(host);
- const hel=[...host.querySelectorAll("path,rect,circle,ellipse,polygon,polyline")];
- hel.forEach(e=>{const f=rgb(e.getAttribute("fill")||(e.style&&e.style.fill));if(!f)return;if(dropBg&&f[0]>242&&f[1]>242&&f[2]>242){try{const b=e.getBBox();if(b.width>=vb[2]*.97&&b.height>=vb[3]*.97){e.remove();return}}catch(_){}}e.dataset.c=hex(f)});
+ const hel=[...host.querySelectorAll("path,rect,circle,ellipse,polygon,polyline,use,g,text")];
+ hel.forEach(e=>{const f=rgb(e.getAttribute("fill")||(e.style&&e.style.fill));if(!f)return;if(dropBg&&e.tagName!=="g"&&f[0]>242&&f[1]>242&&f[2]>242){try{const b=e.getBBox();if(b.width>=vb[2]*.97&&b.height>=vb[3]*.97){e.remove();return}}catch(_){}}e.dataset.c=hex(f)});
  // merge similar inks until there are n
  const cnt={};host.querySelectorAll("[data-c]").forEach(e=>{cnt[e.dataset.c]=(cnt[e.dataset.c]||0)+1});
  let pal=Object.keys(cnt).map(k=>({h:k,v:rgb(k),w:cnt[k],m:[k]}));
@@ -1189,10 +1189,11 @@ function svgArt(text,n,dropBg){
  const map={};pal.forEach(p=>p.m.forEach(k=>map[k]=p.h));
  host.querySelectorAll("[data-c]").forEach(e=>{e.setAttribute("fill",map[e.dataset.c]);if(e.style)e.style.fill="";e.removeAttribute("data-c")});
  let bb;try{bb=host.getBBox()}catch(_){bb=null}
- const out=host.innerHTML;host.remove();
+ const xs=new XMLSerializer(),out=[...host.childNodes].map(c=>xs.serializeToString(c)).join("");host.remove();
  if(!bb||!bb.width)bb={x:vb[0],y:vb[1],width:vb[2],height:vb[3]};const pad=Math.max(bb.width,bb.height)*.02;
  const v=[bb.x-pad,bb.y-pad,bb.width+2*pad,bb.height+2*pad].map(x=>+x.toFixed(1));
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.join(" ")}" width="${v[2]}" height="${v[3]}">${out}</svg>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${v.join(" ")}" width="${v[2]}" height="${v[3]}">${out}</svg>`;
+ if(new DOMParser().parseFromString(svg,"image/svg+xml").querySelector("parsererror")){const w=vb[2],h=vb[3],raw=new XMLSerializer().serializeToString(root);return {svg:raw,w,h,pal:pal.map(p=>p.h)}}
  return {svg,w:v[2],h:v[3],pal:pal.map(p=>p.h)}}
 const svgURL=s=>"data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(s)));
 function recolorSvg(svg,cmap){let s=svg;for(const [a,b] of Object.entries(cmap||{}))if(a!==b)s=s.split(`fill="${a}"`).join(`fill="__${b}"`);return s.replace(/fill="__/g,'fill="')}
