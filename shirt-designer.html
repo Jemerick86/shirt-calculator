@@ -1407,7 +1407,10 @@ $("undo").onclick=undo;$("redo").onclick=redo;
 $("sizes").addEventListener("input",e=>{const k=e.target.dataset.q;if(!k)return;S.qty[k]=Math.max(0,parseInt(e.target.value,10)||0);renderPrice();clearTimeout(window.__qt);window.__qt=setTimeout(commit,500)});
 
 /* ===== START OVER ===== */
-$("startOver").onclick=()=>$("confirm").classList.add("on");
+$("startOver").onclick=()=>{const d=$("confirm"),box=d.firstElementChild,r=$("stage").getBoundingClientRect(),w=Math.min(440,r.width-16,innerWidth-16);
+ d.style.alignItems="flex-start";d.style.justifyContent="flex-start";d.style.padding="0";
+ Object.assign(box.style,{position:"absolute",width:w+"px",maxWidth:"none",boxSizing:"border-box",left:Math.max(8,r.left+(r.width-w)/2)+"px",top:Math.max(8,r.top+24)+"px"});
+ d.classList.add("on");$("cfNo").focus()};
 $("cfNo").onclick=()=>$("confirm").classList.remove("on");
 $("cfYes").onclick=()=>{S.items={front:[],back:[],lsleeve:[],rsleeve:[]};sel=null;$("confirm").classList.remove("on");refresh();commit()};
 
