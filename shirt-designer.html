@@ -739,7 +739,7 @@ const hasDesign=s=>S.items[s].length>0||(typeof nnItems==="function"&&nnItems(s)
 const SLV={boxy:{x:428,y:182,z:2.3},light:{x:425,y:188,z:2.3},vintage:{x:430,y:198,z:2.3},dri:{x:425,y:262,z:2.3},long:{x:433,y:300,z:1.3,long:1},hoody:{x:448,y:320,z:1.3,long:1}};
 const SLEEVE_IN={short:{w:3.5,h:3.5},long:{w:3.5,h:14}}; // sleeve print area in inches
 // S&S side shots ("_d_fl") show the garment's left sleeve. x,y = sleeve centre on that photo (stage units). The right sleeve is the same photo mirrored.
-const SIDE_SHOT={boxy:{x:282,y:206,z:1.9,r:3,w:170},light:{x:261,y:207,z:1.9,r:2,w:115},vintage:{x:296,y:214,z:1.9,r:5,w:165}};
+const SIDE_SHOT={boxy:{x:282,y:196,z:1.9,r:3,w:170},light:{x:261,y:207,z:1.9,r:2,w:115},vintage:{x:296,y:214,z:1.9,r:5,w:165}};
 SIDE_SHOT.dri={...SIDE_SHOT.boxy,from:"boxy"}; // Dri Fit has no side photo, so it borrows the Gildan 5000 one in the nearest color
 function sideColor(g,sp){const co=colorObj(g);if(!co||!sp.from)return co;const src=GARMENTS.find(x=>x.id===sp.from),hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),a=hx(co.h);
  return src.colors.filter(c=>c.ss).reduce((b,c)=>{const v=hx(c.h),d=(v[0]-a[0])**2+(v[1]-a[1])**2+(v[2]-a[2])**2;return !b||d<b.d?{c,d}:b},null).c} // side photo: center, zoom, turn (so the sleeve hem is level) and box width
@@ -1363,10 +1363,10 @@ function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p
 function ptRoot(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 const boxAng=(sd=S.side)=>isSleeve(sd)?((S.boxRot||{})[sd]||0):0;
 function placeBox(){const sh=SH(),a=sh.area,cx=a.x+a.w/2,cy=a.y+a.h/2,br=boxAng();$("paWrap").setAttribute("transform",br?`rotate(${br.toFixed(2)} ${cx} ${cy})`:"");
- const g=$("boxRot"),show=isSleeve(S.side)&&items().length>0;g.style.display=show?"":"none";if(!show)return;const u=upx(),r=10*u,hy=a.y+a.h+18*u;
- $("boxRotL").setAttribute("x1",cx);$("boxRotL").setAttribute("x2",cx);$("boxRotL").setAttribute("y1",a.y+a.h);$("boxRotL").setAttribute("y2",hy-r);
- const C=$("boxRotC");C.setAttribute("cx",cx);C.setAttribute("cy",hy);C.setAttribute("r",r);
- const k=r*.5;$("boxRotI").setAttribute("d",`M${cx-k} ${hy-k*.2}A${k} ${k} 0 1 0 ${cx-k*.2} ${hy-k}M${cx-k*.2} ${hy-k}l-${k*.5} -${k*.35}M${cx-k*.2} ${hy-k}l-${k*.25} ${k*.5}`);$("boxRotI").setAttribute("stroke-width",1.4*u)}
+ const g=$("boxRot"),show=isSleeve(S.side)&&items().length>0;g.style.display=show?"":"none";if(!show)return;const u=upx(),r=10*u,hx=a.x+a.w+22*u,hy=cy;
+ $("boxRotL").setAttribute("x1",a.x+a.w);$("boxRotL").setAttribute("x2",hx-r);$("boxRotL").setAttribute("y1",cy);$("boxRotL").setAttribute("y2",cy);
+ const C=$("boxRotC");C.setAttribute("cx",hx);C.setAttribute("cy",hy);C.setAttribute("r",r);
+ const k=r*.5;$("boxRotI").setAttribute("d",`M${hx-k} ${hy-k*.2}A${k} ${k} 0 1 0 ${hx-k*.2} ${hy-k}M${hx-k*.2} ${hy-k}l-${k*.5} -${k*.35}M${hx-k*.2} ${hy-k}l-${k*.25} ${k*.5}`);$("boxRotI").setAttribute("stroke-width",1.4*u)}
 svg.addEventListener("pointerdown",e=>{
  if(e.target.closest("[data-bh]")){const a=SH().area,c={x:a.x+a.w/2,y:a.y+a.h/2},q=ptRoot(e);S.boxRot=S.boxRot||{};dragMode="boxrot";d0={c,r:boxAng(),ang:Math.atan2(q.y-c.y,q.x-c.x)};svg.setPointerCapture(e.pointerId);e.preventDefault();return}
  const h=e.target.closest("[data-h]"),g=e.target.closest(".it");
