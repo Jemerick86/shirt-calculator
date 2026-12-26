@@ -135,7 +135,7 @@
     <label>Print Locations</label>
     <div id="locs"></div>
     <button type="button" class="link-btn" id="addLoc">+ Add another print location</button>
-    <div class="fine">Up to 6 ink colors per location and 12 in total. Printing is priced on the total colors across all locations (a 6 color front plus a 1 color back is priced as 7 colors). Screen fee is $20 per color, per location.</div>
+    <div class="fine">Up to 6 ink colors per location and 12 in total. Left and right sleeve prints are 1 color. Printing is priced on the total colors across all locations (a 6 color front plus a 1 color back is priced as 7 colors). Screen fee is $20 per color, per location.</div>
   </div>
   </div>
 
@@ -174,7 +174,7 @@
   // Web3Forms access key: public by design, it only lets this form email joe@designdogtees.com
   var WEB3FORMS_KEY = "7a337a5e-ab07-40d0-b6bb-70d1aa866b41";
   var SCREEN_FEE  = 20;     // per color, per location
-  var MAX_LOCS    = 3;
+  var MAX_LOCS    = 5;
 
   // Printing cost per shirt, by TOTAL ink colors across all print locations.
   // Index 0 = 1 color ... 11 = 12 colors. Orders over 1,200 use the last row.
@@ -202,7 +202,8 @@
     {id:"hoody",  name:"Classic Pullover Hoody",   price:13.14, x2:16.20, x3:18.99}
   ];
 
-  var PLACEMENTS = ["Full Front Chest","Left Chest Area","Full Back Print"];
+  var PLACEMENTS = ["Full Front Chest","Left Chest Area","Full Back Print","Left Sleeve","Right Sleeve"];
+  var isSleeve = function(p){return /Sleeve$/.test(p)};   // sleeves print in 1 color only
 
   // ====== STATE ======
   var locations = [{placement:PLACEMENTS[0], colors:1}];
@@ -224,14 +225,14 @@
       pl.innerHTML='<label>Placement '+(i+1)+'</label>';
       var ps=document.createElement("select");
       PLACEMENTS.forEach(function(p){var o=document.createElement("option");o.value=p;o.textContent=p;if(p===loc.placement)o.selected=true;ps.appendChild(o)});
-      ps.onchange=function(){loc.placement=ps.value;calc()};
+      ps.onchange=function(){loc.placement=ps.value;renderLocs();calc()};
       pl.appendChild(ps);
 
       var cl=document.createElement("div");
       cl.innerHTML='<label>Ink Colors</label>';
       var cs=document.createElement("select");
       var others=0; locations.forEach(function(o,j){if(j!==i)others+=o.colors});
-      var maxC=Math.max(1,Math.min(6,MAX_TOTAL_COLORS-others));
+      var maxC=isSleeve(loc.placement)?1:Math.max(1,Math.min(6,MAX_TOTAL_COLORS-others));
       if(loc.colors>maxC)loc.colors=maxC;
       for(var c=1;c<=maxC;c++){var o=document.createElement("option");o.value=c;o.textContent=c+(c===1?" color":" colors");if(c===loc.colors)o.selected=true;cs.appendChild(o)}
       cs.onchange=function(){loc.colors=parseInt(cs.value,10);renderLocs();calc()};
