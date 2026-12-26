@@ -1282,7 +1282,7 @@ svg.addEventListener("dragover",e=>e.preventDefault());svg.addEventListener("dro
 /* ===== TABS ===== */
 let lastTab="product";
 function showTab(p){if(p)lastTab=p;document.querySelectorAll(".tabs button").forEach(b=>{const on=b.dataset.p===p;b.setAttribute("aria-selected",on)});document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("on",x.id==="p-"+p));if(p==="layers")renderLayers();if(p==="clip")renderClip();if(p==="names")renderNN()}
-document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(b){showTab(b.dataset.p)}};
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(b){if(!$("startCard").hidden)hideStart();showTab(b.dataset.p)}};
 
 /* ===== PRODUCT ===== */
 $("garList").onclick=e=>{const b=e.target.closest("[data-g]");if(!b||b.dataset.g===S.garment)return;S.garment=b.dataset.g;
