@@ -47,6 +47,7 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
   <div class="acts">
     <button class="btn" id="undo" title="Undo (Ctrl+Z)">&#8630; Undo</button>
     <button class="btn" id="redo" title="Redo (Ctrl+Shift+Z)">&#8631; Redo</button>
+    <button class="btn or" id="shareBtn" hidden>&#128279; Save &amp; share</button>
     <button class="btn" id="startOver">Start over</button>
   </div>
 </header>
@@ -57,7 +58,7 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 @media(max-width:1100px){.studio{grid-template-columns:300px minmax(0,1fr)}}
 @media(max-width:760px){.studio{grid-template-columns:minmax(0,1fr)}.tools{order:2;border-right:0!important;border-top:2px solid var(--ink)}.stagewrap{order:1}.order{order:3}}
 .tools{border-right:2px solid var(--ink);background:var(--bg);display:flex;flex-direction:column}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:2px solid var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:2px solid var(--ink)}
 .tabs button{border:0;border-right:2px solid var(--ink);background:var(--paper);min-height:58px;font:700 11px/1.1 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
 .tabs button:last-child{border-right:0}
 .tabs button svg{width:20px;height:20px}
@@ -128,8 +129,23 @@ button.r:hover>span{color:var(--or2)}
 .greek button:hover{background:var(--ink);color:var(--or)}
 textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:17px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+#nnBody[hidden],#nnOutRow[hidden],#nnPasteBox[hidden]{display:none!important}
+.roster{display:grid;gap:6px;max-height:340px;overflow:auto}
+.roster .rr{display:grid;grid-template-columns:minmax(0,1fr) 58px 70px 36px;gap:6px;align-items:center}
+.roster input,.roster select{min-height:40px;padding:6px 8px;min-width:0;font-size:15px}
+.roster .rx{border:2px solid var(--ink);background:#fff;min-height:40px;font-size:18px;cursor:pointer}
+.roster .rh{font:700 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.nnprice{margin:0;padding:10px 12px;border:2px solid var(--ink);background:#fff;font-size:15px}
+.sizes input:disabled{background:#efe9df;color:var(--ink)}
 .chips button{border:2px solid var(--ink);background:#fff;min-height:36px;padding:0 10px;font:700 12px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+#clipQ{width:100%}
+#clipCats{max-height:118px;overflow:auto}
+.clipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:min(520px,calc(var(--vh,900px) - 330px));min-height:200px;overflow:auto;padding:2px}
+.clipgrid button{aspect-ratio:1;border:2px solid var(--ink);background:#fff;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.clipgrid button:hover,.clipgrid button:focus-visible{background:#FFF4DF;border-color:var(--or)}
+.clipgrid svg{width:100%;height:100%}
+.clipgrid .none{grid-column:1/-1;font-size:14px;color:var(--muted)}
 .aistat{font-size:14px;color:var(--muted);min-height:0}
 .aistat.err{color:#9c2a12}
 .aistat .bar{height:6px;background:var(--paper);border:1px solid var(--ink);margin-top:6px;overflow:hidden}
@@ -172,7 +188,9 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
   <div class="tabs" role="tablist">
     <button role="tab" id="t-product" aria-selected="true" data-p="product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/></svg>Product</button>
     <button role="tab" id="t-text" aria-selected="false" data-p="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6V4h16v2M12 4v16M9 20h6"/></svg>Text</button>
+    <button role="tab" id="t-clip" aria-selected="false" data-p="clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9Z"/></svg>Clip art</button>
     <button role="tab" id="t-art" aria-selected="false" data-p="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3 11.8 8.2 17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></svg>AI Art</button>
+    <button role="tab" id="t-names" aria-selected="false" data-p="names"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/><path d="M10 13h1.5v5M13.5 13h2v2h-2v3h2"/></svg>Names</button>
     <button role="tab" id="t-upload" aria-selected="false" data-p="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>Upload</button>
     <button role="tab" id="t-layers" aria-selected="false" data-p="layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Layers</button>
   </div>
@@ -203,6 +221,14 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
     <p class="hint">Click any text on the shirt to change its font, color, outline, shadow and shape.</p>
   </div>
 
+  <div class="panel" id="p-clip">
+    <h2>Clip art</h2>
+    <input type="search" id="clipQ" placeholder="Search: dog, star, Texas, guitar…" aria-label="Search clip art" autocomplete="off">
+    <div class="chips" id="clipCats" role="group" aria-label="Clip art categories"></div>
+    <div class="clipgrid" id="clipGrid" aria-live="polite"><p class="none">Loading clip art…</p></div>
+    <p class="hint">Each piece prints in 1 ink color. Click it on the shirt to change the color or size. All clip art is free to print on your shirts.</p>
+  </div>
+
   <div class="panel" id="p-art">
     <h2>AI art</h2>
     <p class="hint" style="margin-top:-8px">Describe the art you want and AI will draw it, then cut it down to screen-printable ink colors.</p>
@@ -221,6 +247,33 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
     <div class="aistat" id="aiStat" role="status" aria-live="polite"></div>
     <div class="aires" id="aiRes"></div>
     <p class="hint">Screen printing uses one screen per ink color, so AI art is kept to 6 colors or fewer. Think of it as a starting point: Joe will clean it up into print-ready art for free.</p>
+  </div>
+
+  <div class="panel" id="p-names">
+    <h2>Names &amp; numbers</h2>
+    <p class="hint" style="margin-top:-8px">Put a different name and number on each shirt. Great for teams. Printed on the back, priced per shirt.</p>
+    <label class="tog"><input type="checkbox" id="nnOn"> Add names &amp; numbers</label>
+    <div id="nnBody" hidden style="display:grid;gap:14px">
+      <div class="two"><label class="tog"><input type="checkbox" id="nnName" checked> Names</label><label class="tog"><input type="checkbox" id="nnNum" checked> Numbers</label></div>
+      <div><label class="lbl" for="nnSmall">Small number also on</label>
+        <select id="nnSmall"><option value="none">No small number</option><option value="front">Front chest</option><option value="lsleeve">Left sleeve</option><option value="rsleeve">Right sleeve</option></select></div>
+      <div><label class="lbl" for="nnFont">Font</label><select id="nnFont"></select></div>
+      <div><span class="lbl">Color</span><div class="sw" id="nnFill"></div></div>
+      <label class="tog"><input type="checkbox" id="nnOut"> Add an outline (2 colors)</label>
+      <div id="nnOutRow" hidden><span class="lbl">Outline color</span><div class="sw" id="nnOutc"></div></div>
+      <div>
+        <span class="lbl">Your names list</span>
+        <div class="roster" id="nnRows"></div>
+        <div class="two" style="margin-top:8px"><button class="btn" type="button" id="nnAdd">+ Add a shirt</button><button class="btn" type="button" id="nnPasteBtn">Paste a list</button></div>
+        <div id="nnPasteBox" hidden style="display:grid;gap:8px;margin-top:8px">
+          <textarea id="nnPaste" rows="5" placeholder="One shirt per line: name, number, size&#10;Smith, 23, L&#10;Garcia, 7, M"></textarea>
+          <button class="btn dark" type="button" id="nnPasteGo">Add these shirts</button>
+        </div>
+      </div>
+      <div id="nnPrevRow"><label class="lbl" for="nnPrev">Showing on the shirt</label><select id="nnPrev"></select></div>
+      <p class="nnprice" id="nnPrice"></p>
+      <p class="hint" style="margin:0">Sizes come from this list. Names &amp; numbers are heat-applied, so they don't add screen colors.</p>
+    </div>
   </div>
 
   <div class="panel" id="p-upload">
@@ -304,6 +357,9 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .sides button{border:0;min-height:44px;padding:0 20px;background:var(--bg);font:700 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
 .sides button+button{border-left:2px solid var(--ink)}
 .sides button[aria-pressed=true]{background:var(--ink);color:var(--or)}
+.sides{flex-wrap:wrap}
+@media(max-width:640px){.sides button{padding:0 12px;font-size:12px}}
+.linkbtn{all:unset;cursor:pointer;text-decoration:underline;font-weight:700;color:#9c2a12}
 #distress[aria-pressed=true]{background:var(--ink);color:var(--or)}
 .gname{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:15px;color:var(--ink)}
 #stage{position:relative;width:var(--sw);min-width:min(100%,420px);aspect-ratio:500/625;background:#fff;border:2px solid var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;display:block}
@@ -313,14 +369,31 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .legend{position:relative;font-size:13px;color:var(--muted);text-align:center;max-width:var(--sw);margin:0}
 </style>
 <section class="stagewrap" aria-label="Shirt preview">
+  <div class="startcard" id="startCard" hidden role="dialog" aria-labelledby="startT">
+    <div>
+      <button class="sx" id="startX" type="button" aria-label="Close">&times;</button>
+      <h2 id="startT">How do you want to start?</h2>
+      <div class="startgrid">
+        <button type="button" data-start="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>Upload your art</button>
+        <button type="button" data-start="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6V4h16v2M12 4v16M9 20h6"/></svg>Add text</button>
+        <button type="button" data-start="clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9Z"/></svg>Clip art</button>
+        <button type="button" data-start="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3 11.8 8.2 17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8z"/></svg>Create AI art</button>
+        <button type="button" data-start="product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/></svg>Pick a shirt</button>
+      </div>
+      <p class="hint">Not sure? Call or text Joe at 512-419-8594 and he'll help you design it for free.</p>
+    </div>
+  </div>
   <div class="stagebar">
     <div class="sides" role="group" aria-label="Shirt side">
       <button id="sFront" aria-pressed="true">Front</button>
       <button id="sBack" aria-pressed="false">Back</button>
+      <button id="sLs" aria-pressed="false" title="Left sleeve (1 color)">L Sleeve</button>
+      <button id="sRs" aria-pressed="false" title="Right sleeve (1 color)">R Sleeve</button>
     </div>
     <button class="btn" id="distress" type="button" aria-pressed="false" title="Give the whole design a worn, vintage look"><svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Distress</button>
     <span class="gname" id="gName"></span>
   </div>
+  <p class="toast" id="toast" role="status" hidden></p>
   <svg id="stage" viewBox="0 0 500 625" aria-label="Shirt design preview" role="img">
     <defs>
       <linearGradient id="shade" x1="0" x2="1" y1="0" y2="0">
@@ -435,6 +508,21 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 </style>
 
 <style>
+.stagewrap{position:relative}
+.toast{width:var(--sw);max-width:100%;margin:0 0 10px;padding:10px 14px;border:2px solid var(--ink);background:#e4f4e6;font-size:15px;box-sizing:border-box}
+.toast.err{background:#fbe3dc}
+.toast[hidden]{display:none}
+.acts .btn[hidden]{display:none}
+.startcard{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(244,239,231,.72);padding:16px}
+.startcard[hidden]{display:none}
+.startcard>div{position:relative;background:var(--bg);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:22px;max-width:560px;width:100%;display:grid;gap:14px;text-align:center}
+.startcard h2{margin:0;font-size:clamp(24px,3vw,32px)}
+.startcard .hint{margin:0}
+.startcard .sx{position:absolute;top:6px;right:8px;border:0;background:none;font-size:28px;line-height:1;cursor:pointer;padding:4px 8px}
+.startgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.startgrid button{border:2px solid var(--ink);background:#fff;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:700 13px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.startgrid button:hover,.startgrid button:focus-visible{background:var(--or)}
+.startgrid svg{width:30px;height:30px}
 .dlg{position:fixed;inset:0;background:rgba(26,22,19,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .dlg.on{display:flex}
 .dlg>div{background:var(--bg);border:2px solid var(--ink);max-width:900px;width:100%;max-height:92vh;overflow:auto;padding:18px;display:grid;gap:12px}
@@ -465,6 +553,18 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
     <div class="row"><button class="btn dark" id="dlgSave">Download PNG</button><button class="btn" id="dlgClose">Close</button></div>
   </div>
 </div>
+<div class="dlg" id="shDlg" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div>
+    <h2 id="shT" style="font-size:26px">Save &amp; share your design</h2>
+    <div class="aistat" id="shStat" role="status"></div>
+    <div id="shDone" hidden style="display:grid;gap:12px">
+      <p class="hint" style="margin:0">Your design is saved. Keep this link to come back to it, or send it to your team. Anyone with the link can open a copy and make their own changes.</p>
+      <input type="text" id="shUrl" readonly aria-label="Share link" style="width:100%;font:600 15px 'IBM Plex Mono',monospace">
+      <div class="row"><button class="btn dark" id="shCopy">Copy link</button><a class="btn" id="shMail" href="#">Email it</a><a class="btn" id="shText" href="#">Text it</a></div>
+    </div>
+    <div class="row"><button class="btn" id="shClose">Close</button></div>
+  </div>
+</div>
 <div class="dlg" id="prDlg" role="dialog" aria-modal="true" aria-labelledby="prT">
   <div>
     <h2 id="prT" style="font-size:26px">Your design, printed</h2>
@@ -477,7 +577,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 <div class="dlg" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfT">
   <div style="max-width:420px">
     <h2 id="cfT" style="font-size:24px">Start over?</h2>
-    <p class="hint">This clears both sides of your design. You can undo it.</p>
+    <p class="hint">This clears the front, back and sleeves of your design. You can undo it.</p>
     <div class="row"><button class="btn dark" id="cfYes">Clear design</button><button class="btn" id="cfNo">Keep it</button></div>
   </div>
 </div>
@@ -585,12 +685,26 @@ const ART=[
  ["Arrow","M6 40 L60 40 L60 20 L95 50 L60 80 L60 60 L6 60 Z"],
  ["Music note","M40 14 L86 4 L86 68 C86 77 78 84 68 84 C59 84 53 79 53 72 C53 64 61 58 70 58 C73 58 76 59 78 60 L78 24 L48 31 L48 78 C48 87 40 94 30 94 C21 94 15 89 15 82 C15 74 23 68 32 68 C35 68 38 69 40 70 Z"]];
 
+// Library clip art stores its own path data on the item, so saved and shared designs never depend on the library file.
+function clipParts(cl){return Array.isArray(cl.d)?cl.d:[[cl.d]]}
+function clipTf(cl){const m=Math.max(cl.w,cl.h),k=100/m;return {k,ox:(m-cl.w)/2,oy:(m-cl.h)/2}}
+function artName(it){return it.clip?it.clip.n:(ART[it.art]||["Art"])[0]}
 /* ===== STATE ===== */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"$"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
 let uid=1; const nid=()=>"i"+(Date.now().toString(36))+(uid++);
-const SAMPLE=()=>({garment:"boxy",color:"#ffffff",side:"front",qty:{S:0,M:0,L:0,XL:0,"2XL":0,"3XL":0},items:{front:[],back:[]}});
+const SAMPLE=()=>({garment:"boxy",color:"#ffffff",side:"front",qty:{S:0,M:0,L:0,XL:0,"2XL":0,"3XL":0},items:{front:[],back:[],lsleeve:[],rsleeve:[]},nn:NN_DEF()});
+const NN_DEF=()=>({on:false,name:true,num:true,font:"Graduate",fill:"",out:false,outc:"#111111",small:"none",rows:[],prev:0});
+const SIDES=["front","back","lsleeve","rsleeve"];
+const SIDE_NAME={front:"Front",back:"Back",lsleeve:"Left sleeve",rsleeve:"Right sleeve"};
+const isSleeve=s=>s==="lsleeve"||s==="rsleeve";
+const hasDesign=s=>S.items[s].length>0||(typeof nnItems==="function"&&nnItems(s).length>0);
+// Sleeves: shown as a zoomed-in view of the front photo. x,y = centre of the garment's LEFT sleeve on the front photo
+// (stage units; it is on the viewer's right), z = zoom. The right sleeve is the mirror image across the body centre.
+const SLV={boxy:{x:428,y:182,z:2.3},light:{x:425,y:188,z:2.3},vintage:{x:430,y:198,z:2.3},dri:{x:425,y:262,z:2.3},long:{x:433,y:300,z:1.3,long:1},hoody:{x:448,y:320,z:1.3,long:1}};
+const SLEEVE_IN={short:{w:3.5,h:3.5},long:{w:3.5,h:14}}; // sleeve print area in inches
+function sleeveTf(g,side){const v=SLV[g.id]||SLV.boxy,cxb=((CX[g.id]||{}).front||500)/2,x=side==="rsleeve"?2*cxb-v.x:v.x;return {tx:250-x*v.z,ty:312.5-v.y*v.z,z:v.z,long:!!v.long}}
 let S; const imgCache={};
 let sel=null, hist=[], fut=[];
 const G=()=>GARMENTS.find(g=>g.id===S.garment);
@@ -606,9 +720,12 @@ const CHEST={w:4,h:4,center:4.1,down:.5}; // labeled inches, measured with the f
 const CX={boxy:{front:499,back:500},light:{front:504,back:494},vintage:{front:511,back:490},dri:{front:499,back:501},long:{front:501,back:500},hoody:{front:518,back:511}};
 function photoArea(g,side){const b=g.box[side],bh=b[3]-b[1],t=PA[g.pa||g.shape][side][0],k=g.ppi[side],P=DRAW[side],aw=P.w*k,ah=P.h*k,cx=(CX[g.id]||{})[side]||500;return {x:(cx-aw/2)/2,y:(b[1]+t*bh-P.up*k)/2,w:aw/2,h:ah/2}}
 function chestBox(a){const ux=a.w/LABEL.w,uy=a.h/LABEL.h,cx=a.x+a.w/2+CHEST.center*ux;return {x:cx-CHEST.w*ux/2,y:a.y+CHEST.down*uy,w:CHEST.w*ux,h:CHEST.h*uy}}
-const upiX=()=>SH().area.w/LABEL.w, upiY=()=>SH().area.h/LABEL.h;
+const upiX=(sd=S.side)=>{const s=shapeFor(sd);return s.area.w/(s.label||LABEL).w}, upiY=(sd=S.side)=>{const s=shapeFor(sd);return s.area.h/(s.label||LABEL).h};
 function shirtSrc(side,g=G()){const c=colorObj(g);if(c&&c.ss)return IMG(c.ss,side);const key=g.id+"|"+side+"|"+S.color;if(TINT[key])return TINT[key];makeTint(g,side,S.color);const w=g.colors.find(x=>/^white$/i.test(x.n));return w?IMG(w.ss,side):null}
-function shapeFor(side,g=G()){const src=shirtSrc(side,g);
+function shapeFor(side,g=G()){
+ if(isSleeve(side)){const base=shapeFor("front",g),t=sleeveTf(g,side),L=SLEEVE_IN[t.long?"long":"short"],k=g.ppi.front/2*t.z,w=L.w*k,h=L.h*k;
+  return {...base,area:{x:250-w/2,y:312.5-h/2,w,h},chest:null,tf:t,label:L}}
+ const src=shirtSrc(side,g);
  if(src&&PHOTOOK[src]!==false){const a=photoArea(g,side);return {photo:true,src,area:a,chest:side==="front"?chestBox(a):null}}
  const sh=SHAPES[g.shape][side],off=o=>o&&({...o,y:o.y+32}),a=off(sh.area);return {...sh,photo:false,area:a,chest:side==="front"?chestBox(a):null}}
 const SH=()=>shapeFor(S.side);
@@ -648,7 +765,7 @@ function normItem(it){
   delete it.curve;for(const k in TXT_DEF)if(it[k]===undefined)it[k]=TXT_DEF[k];
  }
  it.fx=!!it.fx;it.fy=!!it.fy;return it}
-function normAll(st){["front","back"].forEach(sd=>(st.items[sd]||[]).forEach(normItem));return st}
+function normAll(st){SIDES.forEach(sd=>{st.items[sd]=st.items[sd]||[];st.items[sd].forEach(normItem)});st.nn={...NN_DEF(),...(st.nn||{})};if(!Array.isArray(st.nn.rows))st.nn.rows=[];if(!SIDES.includes(st.side))st.side="front";return st}
 function layoutText(it){
  const f=fontInfo(it.font);mctx.font=fontSpec(f,BASE);
  const ls=(+it.ls||0)*BASE/100,LH=BASE*(1.18+(+it.lh||0)/100);
@@ -709,6 +826,7 @@ function renderShirt(){
  (sh.strings||[]).forEach(d=>{h+=`<path d="${d}" stroke="${light?"#9b9b9b":"#e9e6df"}" stroke-width="4" stroke-linecap="round"/>`});
  $("shirt").innerHTML=h+"</g>";
  }
+ if(sh.tf)$("shirt").setAttribute("transform",`translate(${sh.tf.tx.toFixed(2)} ${sh.tf.ty.toFixed(2)}) scale(${sh.tf.z})`);else $("shirt").removeAttribute("transform");
  const a=sh.area,ar=$("area"),pr=$("paRect");
  [ar,pr].forEach(r=>{r.setAttribute("x",a.x);r.setAttribute("y",a.y);r.setAttribute("width",a.w);r.setAttribute("height",a.h)});
  ar.setAttribute("stroke",light?"rgba(0,0,0,.45)":"rgba(255,255,255,.55)");
@@ -717,6 +835,23 @@ function renderShirt(){
  $("gName").textContent=G().name+" · "+G().model+(S.custom?" · custom color preview":"");
 }
 
+/* ===== NAMES & NUMBERS: drawn from the names list as extra text on the back (and an optional small number) ===== */
+const NN_FONTS=["Graduate","Jersey 10","Squada One","Russo One","Teko","Bowlby One SC","Staatliches","Anton","Oswald","Bebas Neue","Archivo Black","Alfa Slab One","Black Ops One"];
+const NN_INK=["#ffffff","#111111","#c8102e","#1f4fa3","#1f2a44","#f2a900","#eb6a14","#1e6b3a","#5c1a28","#5b2c83","#9aa0a6","#c5b27a"];
+function nnColor(){return S.nn.fill||(lum(S.color)>.6?"#111111":"#ffffff")}
+function nnRow(){const r=S.nn.rows[S.nn.prev]||S.nn.rows[0];return {n:(r&&r.n)||"YOUR NAME",num:(r&&r.num)||"00"}}
+function capOf(font){const f=fontInfo(font);mctx.font=fontSpec(f,BASE);return mctx.measureText("H").actualBoundingBoxAscent||BASE*.7}
+function widthOf(font,text,ls){const f=fontInfo(font);mctx.font=fontSpec(f,BASE);return mctx.measureText(text).width+Math.max(0,[...text].length-1)*ls*BASE/100}
+function nnText(text,x,y,capUnits,maxW,ls){const cap=capOf(S.nn.font);let s=capUnits/cap;const w=widthOf(S.nn.font,text,ls)*s;if(w>maxW)s*=maxW/w;
+ return normItem({type:"text",id:"nn"+Math.random().toString(36).slice(2,7),nn:1,text,font:S.nn.font,fill:nnColor(),out:!!S.nn.out,stroke:S.nn.outc,sw:Math.max(.5,cap*s*.04)/(s||1),sh:false,shape:"none",amt:50,align:"center",ls,lh:0,x,y:y,s,r:0})}
+function nnItems(side){
+ const N=S.nn;if(!N||!N.on||(!N.name&&!N.num&&N.small==="none"))return [];const out=[],row=nnRow();
+ if(side==="back"&&(N.name||N.num)){const a=shapeFor("back").area,uy=a.h/(LABEL.h),cx=a.x+a.w/2;let top=a.y+.6*uy;
+  if(N.name){const cap=2.5*uy;out.push(nnText(String(row.n).toUpperCase(),cx,top+cap/2,cap,a.w*.92,8));top+=cap+.7*uy}
+  if(N.num){const cap=Math.min(8*uy,a.y+a.h-top-.4*uy);out.push(nnText(String(row.num),cx,top+cap/2,cap,a.w*.8,2))}}
+ if(N.small!=="none"&&side===N.small){const sh=shapeFor(side);let box=side==="front"?sh.chest:sh.area;const uy=side==="front"?sh.area.h/LABEL.h:sh.area.h/(sh.label||LABEL).h;
+  const cap=Math.min(3.5*uy,box.h*.9);out.push(nnText(String(row.num),box.x+box.w/2,box.y+box.h/2,cap,box.w*.95,2))}
+ return out}
 /* ===== RENDER: items ===== */
 function itemInner(it){
  if(it.type==="text"){
@@ -725,13 +860,14 @@ function itemInner(it){
   const body=textLayers(it).map(l=>`<g fill="${l.fill}"${l.stroke?` stroke="${l.stroke}" stroke-width="${l.sw}" stroke-linejoin="round"`:""}${l.dx||l.dy?` transform="translate(${l.dx.toFixed(2)} ${l.dy.toFixed(2)})"`:""}>${gl}</g>`).join("");
   return `<g font-family="&quot;${esc(f.fam)}&quot;" font-weight="${f.w}"${f.i?' font-style="italic"':""} font-size="${BASE}" text-anchor="middle"${skew?` transform="skewY(${skew.toFixed(2)})"`:""}>${body}</g>`;
  }
+ if(it.type==="art"&&it.clip){const t=clipTf(it.clip);return `<g transform="translate(-50 -50) scale(${t.k}) translate(${t.ox} ${t.oy})" fill="${it.fill}">${clipParts(it.clip).map(p=>`<path d="${p[0]}"${p[1]?' fill-rule="evenodd"':''}/>`).join("")}</g>`}
  if(it.type==="art") return `<path d="${ART[it.art][1]}" transform="translate(-50 -50)" fill="${it.fill}"/>`;
  if(it.type==="img") return `<image href="${it.src}" x="${-it.w/2}" y="${-it.h/2}" width="${it.w}" height="${it.h}" preserveAspectRatio="none"/>`;
  return "";
 }
 const tf=it=>`translate(${it.x.toFixed(2)} ${it.y.toFixed(2)}) rotate(${it.r.toFixed(1)}) scale(${(it.s*(it.fx?-1:1)).toFixed(3)} ${(it.s*(it.fy?-1:1)).toFixed(3)})`;
 function renderItems(){
- $("items").innerHTML=items().map(it=>`<g class="it" data-id="${it.id}" transform="${tf(it)}">${itemInner(it)}</g>`).join("");
+ $("items").innerHTML=items().map(it=>`<g class="it" data-id="${it.id}" transform="${tf(it)}">${itemInner(it)}</g>`).join("")+nnItems(S.side).map(it=>`<g class="nn" pointer-events="none" transform="${tf(it)}">${itemInner(it)}</g>`).join("");
  $("items").setAttribute("mask",S.distress?"url(#dmask)":"");renderSel();checkWarn();
 }
 function localBox(id){const g=svg.querySelector(`.it[data-id="${id}"]`);if(!g)return null;let b;try{b=g.getBBox();b=b.width?{x:b.x,y:b.y,width:b.width,height:b.height}:{x:-20,y:-20,width:40,height:40}}catch(e){return null}
@@ -822,27 +958,40 @@ function showCat(c){fontCat=c;const it=cur();
  if(c==="greek")$("greekPad").innerHTML=GREEK.map(g=>`<button type="button" data-gk="${g}" aria-label="Add ${g}">${g}</button>`).join("");
  $("fontList").scrollTop=0}
 function renderLayers(){
- const L=items();$("layersSide").textContent=(S.side==="front"?"Front":"Back")+" of the shirt. Top of the list prints on top.";
- if(!L.length){$("layerList").innerHTML=`<li class="empty" style="display:block">Nothing on the ${S.side} yet. Add text, art or an upload.</li>`;return}
- $("layerList").innerHTML=L.slice().reverse().map(it=>{const name=it.type==="text"?"Text: "+it.text:it.type==="art"?"Art: "+ART[it.art][0]:"Image: "+(it.name||"upload");
+ const L=items();$("layersSide").textContent=SIDE_NAME[S.side]+(isSleeve(S.side)?" (1 color)":" of the shirt")+". Top of the list prints on top.";
+ if(!L.length){$("layerList").innerHTML=`<li class="empty" style="display:block">Nothing on the ${SIDE_NAME[S.side].toLowerCase()} yet. Add text, art or an upload.</li>`;return}
+ $("layerList").innerHTML=L.slice().reverse().map(it=>{const name=it.type==="text"?"Text: "+it.text:it.type==="art"?"Art: "+artName(it):"Image: "+(it.name||"upload");
   return `<li class="${it.id===sel?"sel":""}"><span data-pick="${it.id}">${esc(name)}</span><button class="mini" data-up="${it.id}" aria-label="Move up">&#9650;</button><button class="mini" data-down="${it.id}" aria-label="Move down">&#9660;</button><button class="mini" data-rm="${it.id}" aria-label="Delete">&#10005;</button></li>`}).join("");
 }
-function renderSides(){$("sFront").setAttribute("aria-pressed",S.side==="front");$("sBack").setAttribute("aria-pressed",S.side==="back");
- $("sFront").textContent="Front"+(S.items.front.length?" •":"");$("sBack").textContent="Back"+(S.items.back.length?" •":"")}
+const SIDE_BTN={front:["sFront","Front"],back:["sBack","Back"],lsleeve:["sLs","L Sleeve"],rsleeve:["sRs","R Sleeve"]};
+function renderSides(){SIDES.forEach(s=>{const [id,t]=SIDE_BTN[s];$(id).setAttribute("aria-pressed",S.side===s);$(id).textContent=t+(hasDesign(s)?" •":"")})}
 
 /* ===== PRICE ===== */
 function sideColors(side){const set=new Set();let extra=0;
  S.items[side].forEach(it=>{if(it.type==="img"){extra=Math.max(extra,it.colors||2);return}
   set.add(it.fill.toLowerCase());if(it.type==="text"&&it.out&&it.sw>0)set.add(it.stroke.toLowerCase());if(it.type==="text"&&it.sh)set.add(String(it.shc).toLowerCase())});
- return {list:[...set],n:Math.min(6,Math.max(set.size+extra,S.items[side].length?1:0)),raw:set.size+extra}}
+ const raw=set.size+extra;if(isSleeve(side))return {list:[...set].slice(0,1),n:S.items[side].length?1:0,raw};
+ return {list:[...set],n:Math.min(6,Math.max(raw,S.items[side].length?1:0)),raw}}
+// Names & numbers per-shirt add-on rates (Joe's matrix): tiers 6-11, 12-23, 24-49, 50-99, 100+
+const NN_RATE={num:[13.5,8.5,6,4.5,3.5],name:[15.5,10,7,5.5,4],combo:[22.5,15.5,11.5,9,7],combo2:[26,18,13.5,10.5,8.5],small:[9.5,5.5,4,3,2.5]};
+const POLY=new Set(["dri"]); // 100% polyester garments: +$2 per shirt for low-temp transfers
+function nnPrice(){const N=S.nn;if(!N.on)return null;const n=N.rows.length;if(!n)return {n:0,each:0,total:0,label:""};
+ const t=n>=100?4:n>=50?3:n>=24?2:n>=12?1:0;let each=0,label=[];
+ if(N.name&&N.num){each=(N.out?NN_RATE.combo2:NN_RATE.combo)[t];label.push(N.out?"name + number, 2-color":"name + number")}
+ else if(N.name||N.num){const k=N.name?"name":"num";each=NN_RATE[k][t]+(N.out?NN_RATE.combo2[t]-NN_RATE.combo[t]:0);label.push((N.name?"name":"number")+(N.out?", 2-color":""))}
+ if(N.small!=="none"){each+=NN_RATE.small[t];label.push("small "+(N.small==="front"?"chest":"sleeve")+" number")}
+ if(POLY.has(S.garment)&&each)each+=2;
+ const fee=n<6&&each?20:0;return {n,each,fee,total:each*n+fee,label:label.join(" + "),poly:POLY.has(S.garment)}}
+function nnSyncQty(){if(!S.nn.on||!S.nn.rows.length)return;const q={};SIZES.forEach(([k])=>q[k]=0);S.nn.rows.forEach(r=>{if(q[r.sz]!==undefined)q[r.sz]++});S.qty=q}
 function price(){
  const g=G(),q=S.qty;let qty=0,gar=0,lines=[];
  SIZES.forEach(([k,t])=>{const n=Math.max(0,parseInt(q[k],10)||0);qty+=n;gar+=n*(t==="b"?g.price:g[t])});
- const locs=["front","back"].filter(s=>S.items[s].length).map(s=>({side:s,...sideColors(s)}));
+ const locs=SIDES.filter(s=>S.items[s].length).map(s=>({side:s,...sideColors(s)}));
  const tier=PRINT.find(t=>qty>=t.min&&qty<=t.max)||PRINT[0];
  const inks=locs.reduce((a,l)=>a+l.n,0),pp=inks?tier.p[Math.min(12,inks)-1]:0,screens=inks*SCREEN_FEE;
- const total=qty?gar+pp*qty+screens:0;
- return {g,qty,gar,locs,inks,pp,screens,total}
+ const NP=nnPrice(),nnT=NP&&qty?NP.total:0;
+ const total=qty?gar+pp*qty+screens+nnT:0;
+ return {g,qty,gar,locs,inks,pp,screens,total,NP}
 }
 function renderPrice(){
  const P=price();
@@ -851,21 +1000,26 @@ function renderPrice(){
  let h="";
  if(P.qty){
   h+=`<div><span>${esc(P.g.name)} × ${P.qty}</span><b>${money(P.gar)}</b></div>`;
-  if(P.inks){const parts=P.locs.map(l=>`${l.side==="front"?"front":"back"} ${l.n}`).join(" + ");
+  if(P.inks){const parts=P.locs.map(l=>`${SIDE_NAME[l.side].toLowerCase()} ${l.n}`).join(" + ");
    h+=`<div><span>Printing, ${P.inks} ${P.inks===1?"color":"colors"} total${P.locs.length>1?` (${parts})`:""} (${P.qty} × ${money(P.pp)})</span><b>${money(P.pp*P.qty)}</b></div>`}
   const sc=P.inks;
   if(sc)h+=`<div><span>Screen setup (${sc} × $${SCREEN_FEE})</span><b>${money(P.screens)}</b></div>`;
-  if(!P.locs.length)h+=`<div><span>No print yet. Add a design to the front or back.</span><b></b></div>`;
+  if(P.NP&&P.NP.n)h+=`<div><span>Names &amp; numbers, ${esc(P.NP.label)} (${P.NP.n} × ${money(P.NP.each)})${P.NP.fee?" + small-order setup $20":""}</span><b>${money(P.NP.total)}</b></div>`;
+  if(!P.locs.length&&!(P.NP&&P.NP.n))h+=`<div><span>No print yet. Add a design to the front or back.</span><b></b></div>`;
  }
  $("brk").innerHTML=h;
- $("inks").innerHTML=["front","back"].map(s=>{const c=sideColors(s);if(!S.items[s].length)return "";
-  const over=c.raw>6;return `<div><span>${s==="front"?"Front":"Back"}: ${c.n} ink ${c.n===1?"color":"colors"} <i>${c.list.slice(0,8).map(h=>`<span style="background:${h}"></span>`).join("")}</i></span>${over?`<small style="color:#9c2a12">Over 6 colors. Joe will help simplify.</small>`:""}</div>`}).join("");
+ $("inks").innerHTML=SIDES.map(s=>{const c=sideColors(s);if(!S.items[s].length)return "";
+  if(isSleeve(s)&&c.raw>1)return `<div><span>${SIDE_NAME[s]}: 1 ink color <i>${c.list.map(h=>`<span style="background:${h}"></span>`).join("")}</i></span><small style="color:#9c2a12">Sleeves print in 1 color. <button type="button" class="linkbtn" data-one="${s}">Make it 1 color</button></small></div>`;
+  const over=c.raw>6;return `<div><span>${SIDE_NAME[s]}: ${c.n} ink ${c.n===1?"color":"colors"} <i>${c.list.slice(0,8).map(h=>`<span style="background:${h}"></span>`).join("")}</i></span>${over?`<small style="color:#9c2a12">Over 6 colors. Joe will help simplify.</small>`:""}</div>`}).join("");
 }
-function renderSizes(){$("sizes").innerHTML=SIZES.map(([k,t])=>`<label for="q-${k}">${k}${t==="b"?"":` <span style="color:var(--muted);font-weight:500">+${money(G()[t]-G().price)}</span>`}<input type="number" min="0" max="5000" inputmode="numeric" id="q-${k}" data-q="${k}" value="${S.qty[k]||0}"></label>`).join("")}
+function renderSizes(){const lock=S.nn.on&&S.nn.rows.length>0;$("sizes").innerHTML=SIZES.map(([k,t])=>`<label for="q-${k}">${k}${t==="b"?"":` <span style="color:var(--muted);font-weight:500">+${money(G()[t]-G().price)}</span>`}<input type="number" min="0" max="5000" inputmode="numeric" id="q-${k}" data-q="${k}" value="${S.qty[k]||0}"${lock?" disabled":""}></label>`).join("")+(lock?`<p class="hint" style="grid-column:1/-1;margin:0">Sizes come from your names list (Names tab).</p>`:"")}
 
-function renderAll(){renderDistress();if(!sel&&!document.querySelector(".panel.on"))showTab(lastTab);renderShirt();renderItems();renderGar();renderEdit();renderLayers();renderSides();renderSizes();renderPrice();btns()}
+function renderAll(){nnSyncQty();renderNN();renderDistress();if(!sel&&!document.querySelector(".panel.on"))showTab(lastTab);renderShirt();renderItems();renderGar();renderEdit();renderLayers();renderSides();renderSizes();renderPrice();btns()}
 const refresh=()=>{if(!sel&&!document.querySelector(".panel.on"))showTab(lastTab);renderShirt();renderItems();renderEdit();renderLayers();renderSides();renderPrice()};
 
+$("inks").addEventListener("click",e=>{const b=e.target.closest("[data-one]");if(!b)return;const s=b.dataset.one,L=S.items[s];
+ const first=L.find(it=>it.type!=="img");const ink=first?first.fill:lastInk;
+ L.forEach(it=>{if(it.type==="img"){it.colors=1;return}it.fill=ink;if(it.type==="text"){it.out=false;it.sh=false}});refresh();commit()});
 /* ===== ADDING ===== */
 function center(){const a=SH().area;return {x:a.x+a.w/2,y:a.y+a.h*.42}}
 function add(it){it.id=nid();it.r=it.r||0;items().push(it);sel=it.id;refresh();commit();showTab(null)}
@@ -892,10 +1046,12 @@ const AI_STYLES=[
  ["grunge","Grunge","gritty hand-inked illustration, rough brush strokes and ink splatter texture, punk rock show poster style, high contrast"]];
 let aiStyle="mascot",aiBusy=false,aiLast=0;const aiResults=[];
 /* Paid AI art through the Wix site: the Wix page code relays requests to its backend, which holds the API key. */
-let WIX_AI=false;const aiWait={},prWait={};
+let WIX_AI=false;const aiWait={},prWait={},shWait={};
 const VISITOR=(()=>{try{let v=localStorage.getItem("ddt-visitor");if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("ddt-visitor",v)}return v}catch(e){return "anon"}})();
 window.addEventListener("message",e=>{const m=e.data;if(!m||typeof m!=="object")return;
- if(m.type==="ddt-ai-ready"){WIX_AI=true;if(m.print)$("prBox").hidden=false}
+ if(m.type==="ddt-ai-ready"){WIX_AI=true;if(m.print)$("prBox").hidden=false;if(m.share)$("shareBtn").hidden=false}
+ if(m.type==="ddt-save-result"&&shWait[m.id]){shWait[m.id](m);delete shWait[m.id]}
+ if(m.type==="ddt-load"&&typeof loadShared==="function")loadShared(m);
  if(m.type==="ddt-print-result"&&prWait[m.id]){prWait[m.id](m);delete prWait[m.id]}
  if(m.type==="ddt-vp"&&m.h>300)document.documentElement.style.setProperty("--vh",m.h+"px");if(typeof renderSel==="function")requestAnimationFrame(()=>renderSel());
  if(m.type==="ddt-ai-result"&&aiWait[m.id]){aiWait[m.id](m);delete aiWait[m.id]}});
@@ -908,6 +1064,59 @@ function wixArt(prompt){return new Promise((ok,no)=>{const id="a"+Date.now()+Mat
  window.parent.postMessage({type:"ddt-ai",id,prompt,visitor:VISITOR},"*")})}
 const AI_DAY_MAX=15;
 function aiCount(add){try{const d=new Date().toDateString(),o=JSON.parse(localStorage.getItem("ddt-ai-count")||"{}");const n=(o.d===d?o.n:0)+(add?1:0);if(add)localStorage.setItem("ddt-ai-count",JSON.stringify({d,n}));return n}catch(e){return 0}}
+/* ===== NAMES & NUMBERS PANEL ===== */
+$("nnFont").innerHTML=NN_FONTS.map(f=>`<option value="${f}">${f}</option>`).join("");
+function nnSw(el,list,cur){$(el).innerHTML=list.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${c===cur}"></button>`).join("")}
+function renderNN(){const N=S.nn;$("nnOn").checked=N.on;$("nnBody").hidden=!N.on;$("nnName").checked=N.name;$("nnNum").checked=N.num;$("nnSmall").value=N.small;$("nnFont").value=N.font;
+ nnSw("nnFill",NN_INK,nnColor());$("nnOut").checked=N.out;$("nnOutRow").hidden=!N.out;nnSw("nnOutc",NN_INK,N.outc);
+ const szs=SIZES.map(([k])=>k);
+ $("nnRows").innerHTML=(N.rows.length?`<div class="rr rh"><span>Name</span><span>No.</span><span>Size</span><span></span></div>`:"")+N.rows.map((r,i)=>`<div class="rr" data-i="${i}"><input type="text" maxlength="16" data-f="n" value="${esc(r.n)}" placeholder="Name" aria-label="Name ${i+1}"><input type="text" maxlength="2" inputmode="numeric" data-f="num" value="${esc(r.num)}" placeholder="00" aria-label="Number ${i+1}"><select data-f="sz" aria-label="Size ${i+1}">${szs.map(s=>`<option${s===r.sz?" selected":""}>${s}</option>`).join("")}</select><button type="button" class="rx" data-del="${i}" aria-label="Remove shirt ${i+1}">&times;</button></div>`).join("")||`<p class="hint" style="margin:0">No shirts yet. Add one for each player, or paste your list.</p>`;
+ $("nnPrevRow").hidden=N.rows.length<2;$("nnPrev").innerHTML=N.rows.map((r,i)=>`<option value="${i}"${i===N.prev?" selected":""}>${esc((r.n||"(no name)")+" "+(r.num||""))}</option>`).join("");
+ nnPriceText()}
+function nnPriceText(){const P=nnPrice();$("nnPrice").innerHTML=P&&P.n?`<b>${money(P.each)} per shirt</b> for ${P.n} ${P.n===1?"shirt":"shirts"} (${esc(P.label)})${P.fee?", plus $20 small-order setup under 6 shirts":""}${P.poly?". Includes $2 for polyester.":""}`:"Add your shirts to see the price."}
+function nnChanged(full){nnSyncQty();if(full)renderNN();else nnPriceText();renderSides();
+ ensureFonts([S.nn.font]).then(()=>{renderItems();renderPrice()});renderItems();renderSizes();renderPrice();clearTimeout(window.__nt);window.__nt=setTimeout(commit,400)}
+$("nnOn").onchange=()=>{S.nn.on=$("nnOn").checked;if(S.nn.on&&!S.nn.rows.length)S.nn.rows=[{n:"",num:"",sz:"L"}];if(S.nn.on&&S.side!=="back"){S.side="back";sel=null;renderShirt();renderSides()}nnChanged(true)};
+$("nnName").onchange=()=>{S.nn.name=$("nnName").checked;nnChanged(true)};
+$("nnNum").onchange=()=>{S.nn.num=$("nnNum").checked;nnChanged(true)};
+$("nnSmall").onchange=()=>{S.nn.small=$("nnSmall").value;nnChanged(true)};
+$("nnFont").onchange=()=>{S.nn.font=$("nnFont").value;nnChanged(true)};
+$("nnOut").onchange=()=>{S.nn.out=$("nnOut").checked;if(S.nn.out&&S.nn.outc.toLowerCase()===nnColor().toLowerCase())S.nn.outc=nnColor()==="#111111"?"#c8102e":"#111111";nnChanged(true)};
+$("nnFill").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;S.nn.fill=b.dataset.c;nnChanged(true)};
+$("nnOutc").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;S.nn.outc=b.dataset.c;nnChanged(true)};
+$("nnPrev").onchange=()=>{S.nn.prev=+$("nnPrev").value;renderItems()};
+$("nnAdd").onclick=()=>{const last=S.nn.rows[S.nn.rows.length-1];S.nn.rows.push({n:"",num:"",sz:last?last.sz:"L"});nnChanged(true);const ins=$("nnRows").querySelectorAll('input[data-f="n"]');ins[ins.length-1]&&ins[ins.length-1].focus()};
+$("nnRows").addEventListener("input",e=>{const f=e.target.dataset.f,row=e.target.closest("[data-i]");if(!f||!row)return;const i=+row.dataset.i;let v=e.target.value;if(f==="num"){v=v.replace(/\D/g,"").slice(0,2);if(e.target.value!==v)e.target.value=v}
+ S.nn.rows[i][f]=v;S.nn.prev=i;nnChanged(f==="sz");if(f!=="sz"){const o=$("nnPrev").options[i];if(o)o.textContent=(S.nn.rows[i].n||"(no name)")+" "+(S.nn.rows[i].num||"");$("nnPrev").value=i}});
+$("nnRows").addEventListener("change",e=>{if(e.target.dataset.f==="sz"){const i=+e.target.closest("[data-i]").dataset.i;S.nn.rows[i].sz=e.target.value;nnChanged(true)}});
+$("nnRows").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;S.nn.rows.splice(+b.dataset.del,1);S.nn.prev=Math.min(S.nn.prev,Math.max(0,S.nn.rows.length-1));nnChanged(true)});
+$("nnPasteBtn").onclick=()=>{$("nnPasteBox").hidden=!$("nnPasteBox").hidden;if(!$("nnPasteBox").hidden)$("nnPaste").focus()};
+$("nnPasteGo").onclick=()=>{const szs=SIZES.map(([k])=>k),add=[];
+ $("nnPaste").value.split(/\n/).forEach(line=>{line=line.trim();if(!line)return;let parts=line.split(/\s*[,\t;|]\s*/);if(parts.length===1)parts=line.split(/\s+/);
+  let sz="",num="",name=[];parts.forEach(p=>{const u=p.toUpperCase().replace(/^XXL$/,"2XL").replace(/^XXXL$/,"3XL");if(!sz&&szs.includes(u))sz=u;else if(!num&&/^\d{1,2}$/.test(p))num=p;else name.push(p)});
+  add.push({n:name.join(" ").slice(0,16),num,sz:sz||"L"})});
+ if(!add.length)return;S.nn.rows=S.nn.rows.filter(r=>r.n||r.num).concat(add);$("nnPaste").value="";$("nnPasteBox").hidden=true;nnChanged(true)};
+
+/* ===== CLIP ART LIBRARY (loaded from clipart.json the first time the tab opens) ===== */
+let CLIP=null,clipCat="Popular",clipLoading=null;
+function loadClip(){if(CLIP)return Promise.resolve(CLIP);if(!clipLoading)clipLoading=fetch("clipart.json?v=1").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP=j;return j}).catch(()=>{clipLoading=null;return null});return clipLoading}
+function clipThumb(o){return `<svg viewBox="0 0 ${o.w} ${o.h}" aria-hidden="true">${clipParts(o).map(p=>`<path d="${p[0]}"${p[1]?' fill-rule="evenodd"':''} fill="#1A1613"/>`).join("")}</svg>`}
+async function renderClip(){
+ const g=$("clipGrid"),L=await loadClip();
+ if(!L){g.innerHTML='<p class="none">Clip art could not load. Check your connection and open this tab again.</p>';return}
+ const cats=[...new Set(L.map(o=>o.c))];
+ if(!$("clipCats").children.length)$("clipCats").innerHTML=cats.map(c=>`<button type="button" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+ const q=$("clipQ").value.trim().toLowerCase();
+ $("clipCats").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",!q&&b.dataset.cat===clipCat));
+ let list;
+ if(q){const ws=q.split(/\s+/),seen=new Set();list=L.filter(o=>{const t=(o.n+" "+o.k+" "+o.c).toLowerCase();if(!ws.every(w=>t.includes(w)))return false;const key=o.r;if(seen.has(key))return false;seen.add(key);return true})}
+ else list=L.filter(o=>o.c===clipCat);
+ g.innerHTML=list.length?list.slice(0,160).map(o=>`<button type="button" data-ci="${L.indexOf(o)}" title="${esc(o.n)}" aria-label="Add ${esc(o.n)}">${clipThumb(o)}</button>`).join(""):'<p class="none">No clip art matches that. Try another word, or ask Joe. He can draw it for you.</p>'}
+$("clipCats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;clipCat=b.dataset.cat;$("clipQ").value="";renderClip();$("clipGrid").scrollTop=0});
+let clipT;$("clipQ").addEventListener("input",()=>{clearTimeout(clipT);clipT=setTimeout(renderClip,150)});
+$("clipGrid").addEventListener("click",e=>{const b=e.target.closest("[data-ci]");if(!b||!CLIP)return;const o=CLIP[+b.dataset.ci],a=SH().area,c=center();
+ const s=Math.min(a.w,a.h)*(isSleeve(S.side)?.8:.42)/100;
+ add({type:"art",art:-1,clip:{n:o.n,w:o.w,h:o.h,d:o.d},fill:lastInk,x:c.x,y:isSleeve(S.side)?a.y+a.h/2:c.y,s})});
 $("aiStyles").innerHTML=AI_STYLES.map(([k,n])=>`<button type="button" data-st="${k}" aria-pressed="${k===aiStyle}">${n}</button>`).join("");
 $("aiStyles").onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;aiStyle=b.dataset.st;$("aiStyles").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
 function aiPromptText(p,n){const st=AI_STYLES.find(x=>x[0]===aiStyle)[2];
@@ -989,7 +1198,7 @@ svg.addEventListener("dragover",e=>e.preventDefault());svg.addEventListener("dro
 
 /* ===== TABS ===== */
 let lastTab="product";
-function showTab(p){if(p)lastTab=p;document.querySelectorAll(".tabs button").forEach(b=>{const on=b.dataset.p===p;b.setAttribute("aria-selected",on)});document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("on",x.id==="p-"+p));if(p==="layers")renderLayers()}
+function showTab(p){if(p)lastTab=p;document.querySelectorAll(".tabs button").forEach(b=>{const on=b.dataset.p===p;b.setAttribute("aria-selected",on)});document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("on",x.id==="p-"+p));if(p==="layers")renderLayers();if(p==="clip")renderClip();if(p==="names")renderNN()}
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(b){showTab(b.dataset.p)}};
 
 /* ===== PRODUCT ===== */
@@ -1001,7 +1210,7 @@ $("garColors").addEventListener("change",e=>{if(e.target.id!=="garCustom")return
 
 /* ===== SIDES ===== */
 function setSide(s){if(S.side===s)return;S.side=s;sel=null;refresh();lastSaved=snap();persist()}
-$("sFront").onclick=()=>setSide("front");$("sBack").onclick=()=>setSide("back");
+SIDES.forEach(s=>{$(SIDE_BTN[s][0]).onclick=()=>setSide(s)});
 
 /* ===== EDIT CONTROLS ===== */
 const cur=()=>sel&&findItem(sel);
@@ -1094,17 +1303,19 @@ $("sizes").addEventListener("input",e=>{const k=e.target.dataset.q;if(!k)return;
 /* ===== START OVER ===== */
 $("startOver").onclick=()=>$("confirm").classList.add("on");
 $("cfNo").onclick=()=>$("confirm").classList.remove("on");
-$("cfYes").onclick=()=>{S.items={front:[],back:[]};sel=null;$("confirm").classList.remove("on");refresh();commit()};
+$("cfYes").onclick=()=>{S.items={front:[],back:[],lsleeve:[],rsleeve:[]};sel=null;$("confirm").classList.remove("on");refresh();commit()};
 
 /* ===== MOCKUP (canvas) ===== */
 function getImg(src){return new Promise(r=>{if(imgCache[src]&&imgCache[src].complete)return r(imgCache[src]);const im=new Image();if(/^https?:/.test(src))im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;imgCache[src]=im})}
 async function drawSide(ctx,side,ox){
- if(S.custom)await makeTint(G(),side,S.color);
+ if(S.custom)await makeTint(G(),isSleeve(side)?"front":side,S.color);
  const sh=shapeFor(side),col=S.color,light=lum(col)>.6;
  ctx.save();ctx.translate(ox,0);
  let drew=false;
- if(sh.photo){const im=await getImg(sh.src);if(im){ctx.fillStyle="#fff";ctx.fillRect(0,0,500,625);ctx.drawImage(im,0,0,500,625);drew=true}}
- if(!drew){const d0=SHAPES[G().shape][side];ctx.save();ctx.translate(0,32);
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,500,625);
+ ctx.save();ctx.beginPath();ctx.rect(0,0,500,625);ctx.clip();if(sh.tf){ctx.translate(sh.tf.tx,sh.tf.ty);ctx.scale(sh.tf.z,sh.tf.z)}
+ if(sh.photo){const im=await getImg(sh.src);if(im){ctx.drawImage(im,0,0,500,625);drew=true}}
+ if(!drew){const d0=SHAPES[G().shape][isSleeve(side)?"front":side];ctx.save();ctx.translate(0,32);
  const body=new Path2D(d0.body);
  ctx.fillStyle=col;ctx.fill(body);
  let gr=ctx.createLinearGradient(40,0,460,0);[[0,"rgba(0,0,0,.22)"],[.18,"rgba(0,0,0,0)"],[.5,"rgba(255,255,255,.07)"],[.82,"rgba(0,0,0,0)"],[1,"rgba(0,0,0,.22)"]].forEach(([o,c])=>gr.addColorStop(o,c));
@@ -1114,11 +1325,13 @@ async function drawSide(ctx,side,ox){
  ctx.lineCap="round";d0.lines.forEach(d=>{ctx.strokeStyle=light?"rgba(0,0,0,.28)":"rgba(0,0,0,.45)";ctx.lineWidth=1.4;ctx.stroke(new Path2D(d))});
  (d0.strings||[]).forEach(d=>{ctx.strokeStyle=light?"#9b9b9b":"#e9e6df";ctx.lineWidth=4;ctx.stroke(new Path2D(d))});
  ctx.restore()}
+ ctx.restore();
  const a=sh.area,K=2,LC=document.createElement("canvas");LC.width=500*K;LC.height=625*K;const c=LC.getContext("2d");c.scale(K,K);
  c.beginPath();c.rect(a.x,a.y,a.w,a.h);c.clip();
- for(const it of S.items[side]){
+ for(const it of S.items[side].concat(nnItems(side))){
   c.save();c.translate(it.x,it.y);c.rotate(it.r*Math.PI/180);c.scale(it.s*(it.fx?-1:1),it.s*(it.fy?-1:1));
-  if(it.type==="art"){c.translate(-50,-50);c.fillStyle=it.fill;c.fill(new Path2D(ART[it.art][1]))}
+  if(it.type==="art"&&it.clip){const t=clipTf(it.clip);c.translate(-50,-50);c.scale(t.k,t.k);c.translate(t.ox,t.oy);c.fillStyle=it.fill;clipParts(it.clip).forEach(p=>c.fill(new Path2D(p[0]),p[1]?"evenodd":"nonzero"))}
+  else if(it.type==="art"){c.translate(-50,-50);c.fillStyle=it.fill;c.fill(new Path2D(ART[it.art][1]))}
   if(it.type==="img"){const im=await getImg(it.src);if(im)c.drawImage(im,-it.w/2,-it.h/2,it.w,it.h)}
   if(it.type==="text"){
    const f=fontInfo(it.font),{G,skew}=layoutText(it);
@@ -1135,11 +1348,14 @@ async function drawSide(ctx,side,ox){
  ctx.restore();
 }
 async function mockup(){
- const k=2,W=1000,H=680,cv=document.createElement("canvas");cv.width=W*k;cv.height=H*k;const ctx=cv.getContext("2d");ctx.scale(k,k);
+ const sl=["lsleeve","rsleeve"].filter(hasDesign),k=2,W=1000,H=680+(sl.length?665:0),cv=document.createElement("canvas");cv.width=W*k;cv.height=H*k;const ctx=cv.getContext("2d");ctx.scale(k,k);
  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
  await drawSide(ctx,"front",0);await drawSide(ctx,"back",500);
  ctx.fillStyle="#1A1613";ctx.font='700 13px "IBM Plex Mono", monospace';ctx.textAlign="center";
  ctx.fillText("FRONT",250,660);ctx.fillText("BACK",750,660);
+ if(sl.length){ctx.save();ctx.translate(0,680);const xs=sl.length===1?[250]:[0,500];
+  for(let i=0;i<sl.length;i++){await drawSide(ctx,sl[i],xs[i]);ctx.fillStyle="#1A1613";ctx.font='700 13px "IBM Plex Mono", monospace';ctx.textAlign="center";ctx.fillText(SIDE_NAME[sl[i]].toUpperCase(),xs[i]+250,645)}
+  ctx.restore()}
  ctx.textAlign="left";ctx.font='700 12px "IBM Plex Mono", monospace';ctx.fillText(("DESIGN DOG TEES · "+G().model+" · "+(S.custom?"custom color "+S.color:(G().colors.find(c=>c.h===S.color)||{}).n)).toUpperCase(),16,22);
  return cv;
 }
@@ -1151,6 +1367,54 @@ $("dlgSave").onclick=async()=>{
  if(dl){try{const b=await new Promise(r=>lastCv.toBlob(r,"image/png"));await dl.save({filename:"design-dog-tees-mockup.png",data:b});return}catch(e){}}
  try{const a=document.createElement("a");a.href=mockURL;a.download="design-dog-tees-mockup.png";document.body.appendChild(a);a.click();a.remove();$("dlgHint").textContent="If nothing downloaded, right-click or long-press the image and choose Save image."}catch(e){$("dlgHint").textContent="Right-click or long-press the image and choose Save image."}};
 document.querySelectorAll(".dlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.classList.remove("on")}));
+
+/* ===== Dialogs that open over the shirt (the designer is a tall frame, so a centred dialog could be off screen) ===== */
+function overStage(d,img){const r=$("stage").getBoundingClientRect(),box=d.firstElementChild;
+ d.style.alignItems="flex-start";d.style.justifyContent="flex-start";d.style.padding="0";
+ box.style.position="absolute";box.style.left=Math.max(8,r.left)+"px";box.style.top=Math.max(8,r.top)+"px";
+ box.style.width=Math.min(r.width,innerWidth-16)+"px";box.style.maxWidth="none";box.style.maxHeight="none";box.style.boxSizing="border-box";box.style.alignContent="start"}
+
+/* ===== START SCREEN ===== */
+function placeStart(){const c=$("startCard");if(c.hidden)return;const s=$("stage"),w=s.closest(".stagewrap").getBoundingClientRect(),r=s.getBoundingClientRect();
+ c.style.left=(r.left-w.left)+"px";c.style.top=(r.top-w.top)+"px";c.style.width=r.width+"px";c.style.height=r.height+"px"}
+function hideStart(){$("startCard").hidden=true;try{sessionStorage.setItem("ddt-start-seen","1")}catch(e){}}
+function maybeStart(){let seen=false;try{seen=!!sessionStorage.getItem("ddt-start-seen")}catch(e){}
+ if(seen||SIDES.some(s=>S.items[s].length))return;$("startCard").hidden=false;requestAnimationFrame(placeStart)}
+window.addEventListener("resize",placeStart);
+$("startX").onclick=hideStart;
+$("startCard").addEventListener("click",e=>{const b=e.target.closest("[data-start]");if(!b)return;const k=b.dataset.start;hideStart();
+ showTab(k);if(k==="text")setTimeout(()=>$("newText").focus(),50);if(k==="upload")$("file").click()});
+
+/* ===== SAVE & SHARE: stored on the Wix site, link reopens the design ===== */
+async function shrinkSrc(src){if(!/^data:image\//.test(src)||src.length<160000)return src;const im=await getImg(src);if(!im)return src;
+ const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+ const w=cv.toDataURL("image/webp",.86);return w.startsWith("data:image/webp")&&w.length<src.length?w:(()=>{const p=cv.toDataURL("image/png");return p.length<src.length?p:src})()}
+async function designJSON(){const D=JSON.parse(snap());for(const sd of SIDES)for(const it of D.items[sd]||[])if(it.type==="img")it.src=await shrinkSrc(it.src);return JSON.stringify(D)}
+function shShow(state,html){$("shStat").innerHTML=html||"";$("shDone").hidden=state!=="done"}
+async function runShare(){
+ overStage($("shDlg"));$("shDlg").classList.add("on");$("shClose").focus();
+ if(!SIDES.some(hasDesign)){shShow("err","Add something to your shirt first, then save it.");return}
+ shShow("busy",'Saving your design…<div class="bar"><i></i></div>');
+ let json;try{json=await designJSON()}catch(e){json=null}
+ if(!json){shShow("err","This design couldn't be saved. Try again.");return}
+ if(json.length>480000){shShow("err","Your images are too large to save in a link. Remove an image or use a smaller one, or just send the design to Joe.");return}
+ const id="s"+Date.now()+Math.random().toString(36).slice(2,6);
+ const res=await new Promise(r=>{shWait[id]=r;setTimeout(()=>{if(shWait[id]){delete shWait[id];r({ok:false,error:"timeout"})}},30000);window.parent.postMessage({type:"ddt-save",id,design:json},"*")});
+ if(res.ok&&res.url){$("shUrl").value=res.url;const msg="Check out my shirt design from Design Dog Tees: "+res.url;
+  $("shMail").href="mailto:?subject="+encodeURIComponent("My shirt design")+"&body="+encodeURIComponent(msg);$("shText").href="sms:?&body="+encodeURIComponent(msg);
+  shShow("done","");return}
+ shShow("err",{size:"Your images are too large to save in a link. Use a smaller image, or just send the design to Joe.",timeout:"Saving took too long. Try again."}[res.error]||"Saving isn't available right now. Try again in a minute.")}
+$("shareBtn").onclick=runShare;$("shClose").onclick=()=>$("shDlg").classList.remove("on");
+$("shCopy").onclick=async()=>{const u=$("shUrl").value;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{$("shUrl").select();ok=document.execCommand("copy")}catch(_){}}
+ $("shCopy").textContent=ok?"Copied!":"Select and copy";setTimeout(()=>$("shCopy").textContent="Copy link",2000)};
+$("shUrl").addEventListener("focus",e=>e.target.select());
+let loadedCode="",toastT;
+function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="toast"+(err?" err":"");t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;placeStart()},9000);placeStart()}
+function loadShared(m){if(!m.ok){if(m.error==="missing"&&!loadedCode){loadedCode="x";toast("That design link didn't work. It may have been mistyped, or the design was removed. You can start a new one here.",true)}return}
+ if(loadedCode===m.code)return;loadedCode=m.code;let D;try{D=JSON.parse(m.design)}catch(e){return}if(!D||!D.items||!GARMENTS.some(g=>g.id===D.garment))return;
+ S=normAll(D);hist=[];fut=[];sel=null;lastSaved=snap();persist();hideStart();renderAll();btns();
+ fontsThenRender(SIDES.flatMap(sd=>S.items[sd].filter(i=>i.type==="text").map(i=>i.font)));
+ toast("Opened your saved design. Make any changes you like, then send it to Joe.")}
 
 /* ===== "See it printed": AI photo preview through the Wix backend (Gemini) ===== */
 const PR_MAX=8,PR_KEY="ddt-print-day";
@@ -1179,8 +1443,8 @@ function watermark(url){return new Promise(done=>{const im=new Image(),wm=new Im
 async function runPrint(){
  if(!WIX_AI)return;
  prOver();$("prDlg").classList.add("on");$("prClose").focus();
- let side=S.side;if(!S.items[side].length&&S.items[side==="front"?"back":"front"].length)side=side==="front"?"back":"front";
- if(!S.items[side].length){prShow("err","Add some text, art or an image to the shirt first, then try this again.");return}
+ let side=isSleeve(S.side)?(hasDesign("front")?"front":"back"):S.side;if(!hasDesign(side)&&hasDesign(side==="front"?"back":"front"))side=side==="front"?"back":"front";
+ if(!hasDesign(side)){prShow("err","Add some text, art or an image to the shirt first, then try this again.");return}
  if(prUsed()>=PR_MAX){prShow("err","You've used today's printed previews on this device. Joe is happy to help you picture it. Just ask.");return}
  $("prT").textContent="Your design, printed"+(side==="back"?" (back)":"");
  prShow("busy",'Printing your design… this takes about 10 seconds.<div class="bar"><i></i></div>');
@@ -1209,13 +1473,16 @@ function summary(name,email,notes){
  t+="Shirt: "+g.name+" ("+g.model+")\nColor: "+(S.custom?"Custom preview "+S.color+" (match to closest stock color)":((g.colors.find(c=>c.h===S.color)||{}).n||S.color))+"\n\nSizes:\n";
  SIZES.forEach(([k])=>{const n=+S.qty[k]||0;if(n)t+="  "+k+": "+n+"\n"});
  t+="Total shirts: "+P.qty+"\n";
- ["front","back"].forEach(side=>{const L=S.items[side];if(!L.length)return;const c=sideColors(side);
-  t+="\n"+side.toUpperCase()+" ("+c.n+" ink "+(c.n===1?"color":"colors")+": "+c.list.join(", ")+")\n";
-  L.forEach(it=>{const w=worldBox(it);const sz=w?` about ${(w.w/upiX()).toFixed(1)}in x ${(w.h/upiY()).toFixed(1)}in`:"";
+ SIDES.forEach(side=>{const L=S.items[side];if(!L.length)return;const c=sideColors(side);
+  t+="\n"+SIDE_NAME[side].toUpperCase()+" ("+c.n+" ink "+(c.n===1?"color":"colors")+": "+c.list.join(", ")+")\n";
+  L.forEach(it=>{const w=worldBox(it);const sz=w?` about ${(w.w/upiX(side)).toFixed(1)}in x ${(w.h/upiY(side)).toFixed(1)}in`:"";
    if(it.type==="text")t+=`  - Text "${String(it.text).replace(/\n/g," / ")}" in ${it.font}, ${it.fill}${it.out?`, outline ${it.stroke}`:""}${it.sh?`, shadow ${it.shc}`:""}${it.shape!=="none"?`, shape ${SHAPE_NAME[it.shape]} ${it.amt}`:""}${it.ls?`, letter spacing ${it.ls}`:""}${it.fx||it.fy?", flipped":""},${sz}\n`;
-   if(it.type==="art")t+=`  - Art: ${ART[it.art][0]} in ${it.fill},${sz}\n`;
+   if(it.type==="art")t+=`  - Clip art: ${artName(it)} in ${it.fill},${sz}\n`;
    if(it.type==="img")t+=it.ai?`  - AI art from the prompt "${it.ai}" (${it.colors} colors),${sz}\n`:`  - Uploaded image "${it.name||"upload"}" (${it.colors||2} colors est.),${sz}\n`})});
- if(P.inks)t+="\nTotal ink colors (front + back): "+P.inks+"\n";
+ if(P.inks)t+="\nTotal ink colors (all print locations): "+P.inks+"\n";
+ if(S.nn.on&&S.nn.rows.length){const N=S.nn;t+="\nNAMES & NUMBERS ("+(P.NP?P.NP.label:"")+", "+N.font+", "+nnColor()+(N.out?", outline "+N.outc:"")+")\n";
+  N.rows.forEach((r,i)=>{t+="  "+(i+1)+". "+(N.name?(r.n||"(no name)"):"")+(N.num?" #"+(r.num||"--"):"")+"  size "+r.sz+"\n"});
+  if(P.NP)t+="  Names & numbers: "+P.NP.n+" x "+money(P.NP.each)+(P.NP.fee?" + $20 small-order setup":"")+" = "+money(P.NP.total)+"\n"}
  t+="\nEstimated total: "+money(P.total)+(P.qty?" (about "+money(P.total/P.qty)+" per shirt, screens included)":"")+"\n";
  if(notes)t+="\nNotes: "+notes+"\n";
  t+="\nMOCKUP AND ARTWORK: The customer was asked to email the mockup image and any artwork files separately.\n(Ballpark from the website shirt designer. Final price to be confirmed by Joe.)";
@@ -1226,7 +1493,7 @@ $("send").addEventListener("submit",async e=>{
  const name=$("cName").value.trim(),email=$("cEmail").value.trim(),notes=$("cNotes").value.trim();
  if(!name){show("err","Please enter your name.");return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show("err","Please enter a valid email address.");return}
- if(!S.items.front.length&&!S.items.back.length){show("err","Add something to your shirt first.");return}
+ if(!SIDES.some(s=>S.items[s].length)&&!(S.nn.on&&S.nn.rows.length)){show("err","Add something to your shirt first.");return}
  if(!price().qty){show("err","Enter how many of each size you need.");return}
  const text=summary(name,email,notes),P=price(),btn=$("sendBtn");btn.disabled=true;btn.textContent="Sending...";
  const subj="Artwork for my shirt design - "+name;
@@ -1253,8 +1520,8 @@ function start(d){
  normAll(S);if(S.distress)ensureDistress();
  lastSaved=snap();
  window.claude?.hot?.snapshot?.(()=>({S}));
- renderAll();
- fontsThenRender(["front","back"].flatMap(sd=>S.items[sd].filter(i=>i.type==="text").map(i=>i.font)).concat(["Anton"]));
+ renderAll();maybeStart();
+ fontsThenRender(SIDES.flatMap(sd=>S.items[sd].filter(i=>i.type==="text").map(i=>i.font)).concat(["Anton"]));
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
