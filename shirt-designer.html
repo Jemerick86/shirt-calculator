@@ -146,6 +146,8 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .clipgrid button:hover,.clipgrid button:focus-visible{background:#FFF4DF;border-color:var(--or)}
 .clipgrid svg{width:100%;height:100%}
 .clipgrid .none{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.clipgrid .ld{width:60%;height:60%;background:#efe9df;border-radius:50%;animation:ldp 1s ease-in-out infinite alternate}
+@keyframes ldp{from{opacity:.4}to{opacity:1}}
 .aistat{font-size:14px;color:var(--muted);min-height:0}
 .aistat.err{color:#9c2a12}
 .aistat .bar{height:6px;background:var(--paper);border:1px solid var(--ink);margin-top:6px;overflow:hidden}
@@ -334,9 +336,10 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
     </div>
     <span class="dim" id="edDim" style="margin-top:-6px"></span>
     <div id="edImg">
-      <label class="lbl" for="edImgColors">Ink colors in this image</label>
+      <div id="edInks" hidden><span class="lbl">Ink colors. Click one to change it</span><div class="sw" id="edInkSw"></div><div class="sw" id="edInkPick" hidden style="margin-top:8px"></div></div>
+      <div id="edCount"><label class="lbl" for="edImgColors">Ink colors in this image</label>
       <select id="edImgColors"><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select>
-      <p class="hint" style="margin-top:6px">Screen printing uses one screen per ink color. Not sure? Pick your best guess and Joe will confirm.</p>
+      <p class="hint" style="margin-top:6px">Screen printing uses one screen per ink color. Not sure? Pick your best guess and Joe will confirm.</p></div>
     </div>
     <button class="btn" id="toChest">Move to left chest</button>
     </div>
@@ -512,6 +515,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
 .toast{width:var(--sw);max-width:100%;margin:0 0 10px;padding:10px 14px;border:2px solid var(--ink);background:#e4f4e6;font-size:15px;box-sizing:border-box}
 .toast.err{background:#fbe3dc}
 .toast[hidden]{display:none}
+#edImg [hidden]{display:none!important}
 .acts .btn[hidden]{display:none}
 .startcard{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(244,239,231,.72);padding:16px}
 .startcard[hidden]{display:none}
@@ -704,6 +708,9 @@ const hasDesign=s=>S.items[s].length>0||(typeof nnItems==="function"&&nnItems(s)
 // (stage units; it is on the viewer's right), z = zoom. The right sleeve is the mirror image across the body centre.
 const SLV={boxy:{x:428,y:182,z:2.3},light:{x:425,y:188,z:2.3},vintage:{x:430,y:198,z:2.3},dri:{x:425,y:262,z:2.3},long:{x:433,y:300,z:1.3,long:1},hoody:{x:448,y:320,z:1.3,long:1}};
 const SLEEVE_IN={short:{w:3.5,h:3.5},long:{w:3.5,h:14}}; // sleeve print area in inches
+// S&S side shots ("_d_fl") show the garment's left sleeve. x,y = sleeve centre on that photo (stage units). The right sleeve is the same photo mirrored.
+const SIDE_SHOT={boxy:{x:272,y:180,z:1.9},light:{x:282,y:166,z:1.9},vintage:{x:290,y:192,z:1.9}};
+const IMGD=id=>`https://cdn.ssactivewear.com/Images/Color/${id}_d_fl.jpg`;
 function sleeveTf(g,side){const v=SLV[g.id]||SLV.boxy,cxb=((CX[g.id]||{}).front||500)/2,x=side==="rsleeve"?2*cxb-v.x:v.x;return {tx:250-x*v.z,ty:312.5-v.y*v.z,z:v.z,long:!!v.long}}
 let S; const imgCache={};
 let sel=null, hist=[], fut=[];
@@ -723,7 +730,10 @@ function chestBox(a){const ux=a.w/LABEL.w,uy=a.h/LABEL.h,cx=a.x+a.w/2+CHEST.cent
 const upiX=(sd=S.side)=>{const s=shapeFor(sd);return s.area.w/(s.label||LABEL).w}, upiY=(sd=S.side)=>{const s=shapeFor(sd);return s.area.h/(s.label||LABEL).h};
 function shirtSrc(side,g=G()){const c=colorObj(g);if(c&&c.ss)return IMG(c.ss,side);const key=g.id+"|"+side+"|"+S.color;if(TINT[key])return TINT[key];makeTint(g,side,S.color);const w=g.colors.find(x=>/^white$/i.test(x.n));return w?IMG(w.ss,side):null}
 function shapeFor(side,g=G()){
- if(isSleeve(side)){const base=shapeFor("front",g),t=sleeveTf(g,side),L=SLEEVE_IN[t.long?"long":"short"],k=g.ppi.front/2*t.z,w=L.w*k,h=L.h*k;
+ if(isSleeve(side)){const sp=SIDE_SHOT[g.id],co=colorObj(g);
+  if(sp&&co&&co.ss&&!S.custom){const src=IMGD(co.ss);if(PHOTOOK[src]!==false){const t={tx:250-sp.x*sp.z,ty:312.5-sp.y*sp.z,z:sp.z,flip:side==="rsleeve"},L=SLEEVE_IN.short,k=g.ppi.front/2*sp.z,w=L.w*k,h=L.h*k;
+   return {photo:true,src,area:{x:250-w/2,y:312.5-h/2,w,h},chest:null,tf:t,label:L}}}
+  const base=shapeFor("front",g),t=sleeveTf(g,side),L=SLEEVE_IN[t.long?"long":"short"],k=g.ppi.front/2*t.z,w=L.w*k,h=L.h*k;
   return {...base,area:{x:250-w/2,y:312.5-h/2,w,h},chest:null,tf:t,label:L}}
  const src=shirtSrc(side,g);
  if(src&&PHOTOOK[src]!==false){const a=photoArea(g,side);return {photo:true,src,area:a,chest:side==="front"?chestBox(a):null}}
@@ -826,7 +836,7 @@ function renderShirt(){
  (sh.strings||[]).forEach(d=>{h+=`<path d="${d}" stroke="${light?"#9b9b9b":"#e9e6df"}" stroke-width="4" stroke-linecap="round"/>`});
  $("shirt").innerHTML=h+"</g>";
  }
- if(sh.tf)$("shirt").setAttribute("transform",`translate(${sh.tf.tx.toFixed(2)} ${sh.tf.ty.toFixed(2)}) scale(${sh.tf.z})`);else $("shirt").removeAttribute("transform");
+ if(sh.tf)$("shirt").setAttribute("transform",`${sh.tf.flip?"translate(500 0) scale(-1 1) ":""}translate(${sh.tf.tx.toFixed(2)} ${sh.tf.ty.toFixed(2)}) scale(${sh.tf.z})`);else $("shirt").removeAttribute("transform");
  const a=sh.area,ar=$("area"),pr=$("paRect");
  [ar,pr].forEach(r=>{r.setAttribute("x",a.x);r.setAttribute("y",a.y);r.setAttribute("width",a.w);r.setAttribute("height",a.h)});
  ar.setAttribute("stroke",light?"rgba(0,0,0,.45)":"rgba(255,255,255,.55)");
@@ -939,7 +949,9 @@ function renderEdit(){
   $("rLh").style.opacity=String(it.text).includes("\n")?"1":".55";
  }
  if(t!=="img"&&$("xColor").classList.contains("on"))swatches($("inkColors"),it.fill);
- if(t==="img")$("edImgColors").value=it.colors||2;
+ if(t==="img"){$("edImgColors").value=it.colors||2;const vec=!!it.svg;$("edInks").hidden=!vec;$("edCount").hidden=vec;
+  if(vec){$("edInkSw").innerHTML=it.pal.map(o=>{const c=(it.cmap||{})[o]||o;return `<button type="button" data-ink="${o}" style="background:${c}" aria-label="Ink ${c}" aria-pressed="${edInk===o}"></button>`}).join("");
+   $("edInkPick").hidden=!edInk||!it.pal.includes(edInk);$("edInkPick").innerHTML=INK_PICK.map(c=>`<button type="button" data-pick="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}}
  $("edRot").value=Math.round(it.r);$("edRotN").value=Math.round(it.r);$("edSize").value=it.s;
  $("toChest").style.display=SH().chest?"":"none";
  const w=worldBox(it);$("edDim").textContent=w?`About ${(w.w/upiX()).toFixed(1)}" wide × ${(w.h/upiY()).toFixed(1)}" tall`:"";
@@ -1038,13 +1050,13 @@ document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{
 // Free key from enter.pollinations.ai removes the watermark and raises limits. Paste a publishable (pk_) key here.
 const AI_KEY="";
 const AI_STYLES=[
- ["mascot","Mascot","professional sports team mascot logo illustration, dynamic powerful pose, thick black outlines, detailed shading built from solid color shapes, college athletics logo quality"],
- ["vintage","Vintage badge","vintage americana t-shirt graphic, circular badge emblem, detailed engraving and woodcut style linework, retro 1970s screen print look"],
- ["line","Line art","detailed black ink line art illustration, mix of bold and fine lines, hand-drawn tattoo flash quality"],
- ["cartoon","Cartoon","fun bold cartoon character illustration, thick outlines, expressive face, retro rubber hose cartoon influence"],
- ["retro","Retro","retro 1970s t-shirt graphic, sunset stripes, bold groovy shapes, vintage color palette"],
- ["grunge","Grunge","gritty hand-inked illustration, rough brush strokes and ink splatter texture, punk rock show poster style, high contrast"]];
-let aiStyle="mascot",aiBusy=false,aiLast=0;const aiResults=[];
+ ["clean","Clean graphic","bold flat vector t-shirt graphic, simple confident shapes, thick clean outlines, easy to read from across the room"],
+ ["mascot","Mascot","sports team mascot logo, bold dynamic pose, thick black outlines, college athletics quality"],
+ ["badge","Vintage badge","vintage americana badge emblem, retro screen print look, bold clean linework"],
+ ["line","Line art","bold black ink line art, clean confident lines of varied weight, tattoo flash style"],
+ ["cartoon","Cartoon","fun bold cartoon illustration, thick outlines, expressive and friendly"],
+ ["retro","Retro 70s","retro 1970s t-shirt graphic, bold groovy shapes, sunset stripes"]];
+let aiStyle="clean",aiBusy=false,aiLast=0;const aiResults=[];
 /* Paid AI art through the Wix site: the Wix page code relays requests to its backend, which holds the API key. */
 let WIX_AI=false;const aiWait={},prWait={},shWait={};
 const VISITOR=(()=>{try{let v=localStorage.getItem("ddt-visitor");if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("ddt-visitor",v)}return v}catch(e){return "anon"}})();
@@ -1052,16 +1064,17 @@ window.addEventListener("message",e=>{const m=e.data;if(!m||typeof m!=="object")
  if(m.type==="ddt-ai-ready"){WIX_AI=true;if(m.print)$("prBox").hidden=false;if(m.share)$("shareBtn").hidden=false}
  if(m.type==="ddt-save-result"&&shWait[m.id]){shWait[m.id](m);delete shWait[m.id]}
  if(m.type==="ddt-load"&&typeof loadShared==="function")loadShared(m);
+ if(m.type==="ddt-clip-result"&&typeof clipReq!=="undefined"&&clipReq[m.id]){clipReq[m.id](m);delete clipReq[m.id]}
  if(m.type==="ddt-print-result"&&prWait[m.id]){prWait[m.id](m);delete prWait[m.id]}
  if(m.type==="ddt-vp"&&m.h>300)document.documentElement.style.setProperty("--vh",m.h+"px");if(typeof renderSel==="function")requestAnimationFrame(()=>renderSel());
  if(m.type==="ddt-ai-result"&&aiWait[m.id]){aiWait[m.id](m);delete aiWait[m.id]}});
 if(window.parent!==window){let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{try{window.parent.postMessage({type:"ddt-vp-req"},"*")}catch(e){}},300)})}
 else document.documentElement.style.setProperty("--vh",innerHeight+"px");
 if(window.parent!==window){let k=0;const hi=()=>{if(WIX_AI||k++>20)return;try{window.parent.postMessage({type:"ddt-hello"},"*")}catch(e){}setTimeout(hi,700)};hi()}
-function wixArt(prompt){return new Promise((ok,no)=>{const id="a"+Date.now()+Math.random().toString(36).slice(2,6);
+function wixArt(prompt,opts){return new Promise((ok,no)=>{const id="a"+Date.now()+Math.random().toString(36).slice(2,6);
  const t=setTimeout(()=>{delete aiWait[id];no(new Error("timeout"))},120000);
  aiWait[id]=m=>{clearTimeout(t);m.ok?ok(m):no(new Error(m.error||"service"))};
- window.parent.postMessage({type:"ddt-ai",id,prompt,visitor:VISITOR},"*")})}
+ window.parent.postMessage({type:"ddt-ai",id,prompt,visitor:VISITOR,opts:opts||{}},"*")})}
 const AI_DAY_MAX=15;
 function aiCount(add){try{const d=new Date().toDateString(),o=JSON.parse(localStorage.getItem("ddt-ai-count")||"{}");const n=(o.d===d?o.n:0)+(add?1:0);if(add)localStorage.setItem("ddt-ai-count",JSON.stringify({d,n}));return n}catch(e){return 0}}
 /* ===== NAMES & NUMBERS PANEL ===== */
@@ -1097,30 +1110,35 @@ $("nnPasteGo").onclick=()=>{const szs=SIZES.map(([k])=>k),add=[];
   add.push({n:name.join(" ").slice(0,16),num,sz:sz||"L"})});
  if(!add.length)return;S.nn.rows=S.nn.rows.filter(r=>r.n||r.num).concat(add);$("nnPaste").value="";$("nnPasteBox").hidden=true;nnChanged(true)};
 
-/* ===== CLIP ART LIBRARY (loaded from clipart.json the first time the tab opens) ===== */
-let CLIP=null,clipCat="Popular",clipLoading=null;
-function loadClip(){if(CLIP)return Promise.resolve(CLIP);if(!clipLoading)clipLoading=fetch("clipart.json?v=1").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CLIP=j;return j}).catch(()=>{clipLoading=null;return null});return clipLoading}
-function clipThumb(o){return `<svg viewBox="0 0 ${o.w} ${o.h}" aria-hidden="true">${clipParts(o).map(p=>`<path d="${p[0]}"${p[1]?' fill-rule="evenodd"':''} fill="#1A1613"/>`).join("")}</svg>`}
+/* ===== CLIP ART LIBRARY: Design Dog Tees' own vector art, stored on the Wix site (ClipArt collection) ===== */
+let CLIP=null,clipCat="",clipLoading=null;const CLIPSVG={},clipReq={};
+function bridge(type,data,ms){return new Promise(r=>{if(!WIX_AI)return r({ok:false});const id="c"+Date.now()+Math.random().toString(36).slice(2,6);clipReq[id]=r;setTimeout(()=>{if(clipReq[id]){delete clipReq[id];r({ok:false,error:"timeout"})}},ms||20000);window.parent.postMessage({type,id,...data},"*")})}
+function loadClip(){if(CLIP)return Promise.resolve(CLIP);if(!clipLoading)clipLoading=bridge("ddt-clip-index",{}).then(r=>{if(!r.ok){clipLoading=null;return null}CLIP=r.items||[];if(!clipCat&&CLIP.length)clipCat=CLIP[0].c;return CLIP});return clipLoading}
+async function clipFetch(ids){const need=ids.filter(id=>!CLIPSVG[id]);for(let i=0;i<need.length;i+=24){const r=await bridge("ddt-clip-svgs",{ids:need.slice(i,i+24)});(r.items||[]).forEach(o=>CLIPSVG[o.id]=o.svg)}}
+const svgThumb=s=>s.replace(/<svg\b/,'<svg preserveAspectRatio="xMidYMid meet"').replace(/\swidth="[^"]*"/,"").replace(/\sheight="[^"]*"/,"");
+let clipGen=0;
 async function renderClip(){
- const g=$("clipGrid"),L=await loadClip();
+ const g=$("clipGrid"),gen=++clipGen;g.innerHTML='<p class="none">Loading clip art…</p>';const L=await loadClip();if(gen!==clipGen)return;
  if(!L){g.innerHTML='<p class="none">Clip art could not load. Check your connection and open this tab again.</p>';return}
+ if(!L.length){$("clipCats").innerHTML="";g.innerHTML='<p class="none">New clip art is on the way. In the meantime, try AI art, or ask Joe and he\'ll draw it for you.</p>';return}
  const cats=[...new Set(L.map(o=>o.c))];
  if(!$("clipCats").children.length)$("clipCats").innerHTML=cats.map(c=>`<button type="button" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
  const q=$("clipQ").value.trim().toLowerCase();
  $("clipCats").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",!q&&b.dataset.cat===clipCat));
- let list;
- if(q){const ws=q.split(/\s+/),seen=new Set();list=L.filter(o=>{const t=(o.n+" "+o.k+" "+o.c).toLowerCase();if(!ws.every(w=>t.includes(w)))return false;const key=o.r;if(seen.has(key))return false;seen.add(key);return true})}
- else list=L.filter(o=>o.c===clipCat);
- g.innerHTML=list.length?list.slice(0,160).map(o=>`<button type="button" data-ci="${L.indexOf(o)}" title="${esc(o.n)}" aria-label="Add ${esc(o.n)}">${clipThumb(o)}</button>`).join(""):'<p class="none">No clip art matches that. Try another word, or ask Joe. He can draw it for you.</p>'}
+ const list=(q?L.filter(o=>{const t=(o.n+" "+o.k+" "+o.c).toLowerCase();return q.split(/\s+/).every(w=>t.includes(w))}):L.filter(o=>o.c===clipCat)).slice(0,96);
+ if(!list.length){g.innerHTML='<p class="none">No clip art matches that. Try another word, or ask Joe and he\'ll draw it for you.</p>';return}
+ g.innerHTML=list.map(o=>`<button type="button" data-cid="${esc(o.id)}" title="${esc(o.n)}" aria-label="Add ${esc(o.n)}"><span class="ld"></span></button>`).join("");
+ await clipFetch(list.map(o=>o.id));if(gen!==clipGen)return;
+ g.querySelectorAll("[data-cid]").forEach(b=>{const s=CLIPSVG[b.dataset.cid];if(s)b.innerHTML=svgThumb(s)})}
 $("clipCats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;clipCat=b.dataset.cat;$("clipQ").value="";renderClip();$("clipGrid").scrollTop=0});
-let clipT;$("clipQ").addEventListener("input",()=>{clearTimeout(clipT);clipT=setTimeout(renderClip,150)});
-$("clipGrid").addEventListener("click",e=>{const b=e.target.closest("[data-ci]");if(!b||!CLIP)return;const o=CLIP[+b.dataset.ci],a=SH().area,c=center();
- const s=Math.min(a.w,a.h)*(isSleeve(S.side)?.8:.42)/100;
- add({type:"art",art:-1,clip:{n:o.n,w:o.w,h:o.h,d:o.d},fill:lastInk,x:c.x,y:isSleeve(S.side)?a.y+a.h/2:c.y,s})});
+let clipT;$("clipQ").addEventListener("input",()=>{clearTimeout(clipT);clipT=setTimeout(renderClip,250)});
+$("clipGrid").addEventListener("click",e=>{const b=e.target.closest("[data-cid]");if(!b)return;const id=b.dataset.cid,raw=CLIPSVG[id];if(!raw)return;const o=(CLIP||[]).find(x=>x.id===id)||{n:"Clip art"};
+ const q=svgArt(raw,99,true);if(!q)return;const a=SH().area,c=center(),fit=Math.min(a.w*(isSleeve(S.side)?.85:.55)/q.w,a.h*(isSleeve(S.side)?.85:.5)/q.h);
+ add({type:"img",src:svgURL(q.svg),svg:q.svg,pal:q.pal,cmap:{},name:"Clip art: "+o.n,clip:1,w:q.w*fit,h:q.h*fit,x:c.x,y:isSleeve(S.side)?a.y+a.h/2:c.y,s:1,colors:q.pal.length})});
 $("aiStyles").innerHTML=AI_STYLES.map(([k,n])=>`<button type="button" data-st="${k}" aria-pressed="${k===aiStyle}">${n}</button>`).join("");
 $("aiStyles").onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;aiStyle=b.dataset.st;$("aiStyles").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
-function aiPromptText(p,n){const st=AI_STYLES.find(x=>x[0]===aiStyle)[2];
- return `${p}. ${st}. Professional t-shirt graphic design made for screen printing: centered composition, bold clean linework, crisp edges, rich detail, ${n<=2?"strong two-color design":"limited palette of about "+n+" solid ink colors"}, high contrast, isolated on a plain white background. No shirt or mockup. No words or letters unless they are described above.`}
+function aiPromptText(p,n){const st=AI_STYLES.find(x=>x[0]===aiStyle)[2],txt=/["“”]/.test(p);
+ return `${p}. Style: ${st}. A finished vector t-shirt design for screen printing: one centered graphic, ${n===1?"a single solid ink color":n+" flat solid ink colors"}, no gradients, no shading blends, no photo texture, crisp edges, isolated on a plain white background. No shirt, no mockup, no frame around the page. ${txt?"Spell any words in quotes exactly as written, in a bold readable font.":"No words, letters or numbers."}`}
 function aiUrl(prompt,seed){const q=`width=768&height=768&seed=${seed}&nologo=true&model=flux`;
  return AI_KEY?`https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}?${q}&key=${encodeURIComponent(AI_KEY)}`:`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?${q}`}
 function aiStatus(h,err){const el=$("aiStat");el.innerHTML=h;el.classList.toggle("err",!!err)}
@@ -1150,9 +1168,37 @@ function quantize(im,n,dropBg){
  const hex=c=>"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("");
  const pal=C.map((c,j)=>[hex(c),cnt[j]]).filter(p=>p[1]>N*.0008).map(p=>p[0]);
  return {src:out.toDataURL("image/png"),w:cw,h:ch,pal}}
+function svgArt(text,n,dropBg){
+ const doc=new DOMParser().parseFromString(text,"image/svg+xml"),root=doc.documentElement;if(!root||root.nodeName!=="svg")return null;
+ const vb=(root.getAttribute("viewBox")||"0 0 "+(parseFloat(root.getAttribute("width"))||1024)+" "+(parseFloat(root.getAttribute("height"))||1024)).split(/[\s,]+/).map(Number);
+ root.querySelectorAll("script,foreignObject").forEach(e=>e.remove());
+ const rgb=c=>{if(!c)return null;c=c.trim().toLowerCase();if(c==="none"||c.startsWith("url"))return null;let m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);if(m){let x=m[1];if(x.length===3)x=x.split("").map(q=>q+q).join("");return [0,2,4].map(i=>parseInt(x.slice(i,i+2),16))}
+  m=c.match(/^rgb\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/);if(m)return [+m[1],+m[2],+m[3]];if(c==="white")return [255,255,255];if(c==="black")return [0,0,0];return null};
+ const hex=a=>"#"+a.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+ const els=[...root.querySelectorAll("path,rect,circle,ellipse,polygon,polyline")];
+ // the white page Recraft paints behind the art
+ const host=document.createElementNS("http://www.w3.org/2000/svg","svg");host.setAttribute("style","position:absolute;left:-9999px;top:0;width:400px;height:400px");host.setAttribute("viewBox",vb.join(" "));
+ [...root.childNodes].forEach(c=>host.appendChild(document.importNode(c,true)));document.body.appendChild(host);
+ const hel=[...host.querySelectorAll("path,rect,circle,ellipse,polygon,polyline")];
+ hel.forEach(e=>{const f=rgb(e.getAttribute("fill")||(e.style&&e.style.fill));if(!f)return;if(dropBg&&f[0]>242&&f[1]>242&&f[2]>242){try{const b=e.getBBox();if(b.width>=vb[2]*.97&&b.height>=vb[3]*.97){e.remove();return}}catch(_){}}e.dataset.c=hex(f)});
+ // merge similar inks until there are n
+ const cnt={};host.querySelectorAll("[data-c]").forEach(e=>{cnt[e.dataset.c]=(cnt[e.dataset.c]||0)+1});
+ let pal=Object.keys(cnt).map(k=>({h:k,v:rgb(k),w:cnt[k],m:[k]}));
+ while(pal.length>n){let bi=0,bj=1,bd=1e12;for(let i=0;i<pal.length;i++)for(let j=i+1;j<pal.length;j++){const a=pal[i].v,b=pal[j].v,d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<bd){bd=d;bi=i;bj=j}}
+  const A=pal[bi],B=pal[bj],keep=A.w>=B.w?A:B;keep.m=A.m.concat(B.m);keep.w=A.w+B.w;pal=pal.filter(p=>p!==A&&p!==B);pal.push(keep)}
+ const map={};pal.forEach(p=>p.m.forEach(k=>map[k]=p.h));
+ host.querySelectorAll("[data-c]").forEach(e=>{e.setAttribute("fill",map[e.dataset.c]);if(e.style)e.style.fill="";e.removeAttribute("data-c")});
+ let bb;try{bb=host.getBBox()}catch(_){bb=null}
+ const out=host.innerHTML;host.remove();
+ if(!bb||!bb.width)bb={x:vb[0],y:vb[1],width:vb[2],height:vb[3]};const pad=Math.max(bb.width,bb.height)*.02;
+ const v=[bb.x-pad,bb.y-pad,bb.width+2*pad,bb.height+2*pad].map(x=>+x.toFixed(1));
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.join(" ")}" width="${v[2]}" height="${v[3]}">${out}</svg>`;
+ return {svg,w:v[2],h:v[3],pal:pal.map(p=>p.h)}}
+const svgURL=s=>"data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(s)));
+function recolorSvg(svg,cmap){let s=svg;for(const [a,b] of Object.entries(cmap||{}))if(a!==b)s=s.split(`fill="${a}"`).join(`fill="__${b}"`);return s.replace(/fill="__/g,'fill="')}
 function renderAiRes(){$("aiRes").innerHTML=aiResults.map((r,i)=>`<figure><div class="chk"><img src="${r.src}" alt="AI art: ${esc(r.prompt)}"></div><div class="pal" title="${r.pal.length} ink colors">${r.pal.map(h=>`<span style="background:${h}"></span>`).join("")}</div><button type="button" data-ai="${i}">Add to shirt</button></figure>`).join("")}
 $("aiRes").onclick=e=>{const b=e.target.closest("[data-ai]");if(!b)return;const r=aiResults[+b.dataset.ai],a=SH().area,fit=Math.min(a.w*.8/r.w,a.h*.6/r.h),c=center();
- add({type:"img",src:r.src,name:"AI art: "+r.prompt.slice(0,40),ai:r.prompt,w:r.w*fit,h:r.h*fit,x:c.x,y:c.y,s:1,colors:Math.max(1,r.pal.length)})};
+ add({type:"img",src:r.src,name:"AI art: "+r.prompt.slice(0,40),ai:r.prompt,w:r.w*fit,h:r.h*fit,x:c.x,y:c.y,s:1,colors:Math.max(1,r.pal.length),...(r.svg?{svg:r.svg,pal:r.pal,cmap:{}}:{})})};
 $("aiGo").onclick=async()=>{
  const p=$("aiPrompt").value.trim();if(!p){aiStatus("Describe the art first, like “a howling wolf under a full moon”.",true);$("aiPrompt").focus();return}
  if(aiBusy)return;
@@ -1165,7 +1211,9 @@ $("aiGo").onclick=async()=>{
  try{
   let url;
   if(WIX_AI){const pr=aiPromptText(p,n);let m;
-   try{m=await wixArt(pr)}catch(e){if(/^(limit|cap|blocked)$/.test(e.message))throw e;aiStatus(`Still drawing, giving it one more try…<div class="bar"><i></i></div>`);m=await wixArt(pr)}
+   try{m=await wixArt(pr,{n})}catch(e){if(/^(limit|cap|blocked)$/.test(e.message))throw e;aiStatus(`Still drawing, giving it one more try…<div class="bar"><i></i></div>`);m=await wixArt(pr,{n})}
+   if(m.svg){const q=svgArt(m.svg,n,$("aiBg").checked);if(q){aiCount(true);aiResults.unshift({src:svgURL(q.svg),svg:q.svg,w:q.w,h:q.h,pal:q.pal,prompt:p});if(aiResults.length>4)aiResults.pop();renderAiRes();
+     aiStatus(`Done. Add it to the shirt, or press Create art again for a different take.`);aiBusy=false;$("aiGo").disabled=false;return}}
    url="data:"+(m.mime||"image/webp")+";base64,"+m.b64}
   else{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),90000);
    const r=await fetch(aiUrl(aiPromptText(p,n),seed),{signal:ctl.signal});clearTimeout(to);
@@ -1250,6 +1298,10 @@ $("edOut").onchange=e=>upd(it=>{it.out=e.target.checked;if(!it.sw)it.sw=3});
 $("edOutW").addEventListener("input",e=>upd(it=>it.sw=+e.target.value,false));$("edOutW").addEventListener("change",()=>commit());
 $("edSize").addEventListener("input",e=>upd(it=>it.s=+e.target.value,false));$("edSize").addEventListener("change",()=>commit());
 $("edImgColors").onchange=e=>upd(it=>it.colors=+e.target.value);
+const INK_PICK=["#ffffff","#111111","#9aa0a6","#c8102e","#eb6a14","#f2a900","#1e6b3a","#1f4fa3","#1f2a44","#5b2c83","#5c1a28","#c5b27a","#f4a6c3","#7fc8f8"];
+let edInk=null;
+$("edInkSw").onclick=e=>{const b=e.target.closest("[data-ink]");if(!b)return;edInk=edInk===b.dataset.ink?null:b.dataset.ink;renderEdit()};
+$("edInkPick").onclick=e=>{const b=e.target.closest("[data-pick]");if(!b||!edInk)return;const o=edInk,c=b.dataset.pick;upd(it=>{if(!it.svg)return;it.cmap={...(it.cmap||{}),[o]:c};it.src=svgURL(recolorSvg(it.svg,it.cmap))});renderEdit()};
 $("cH").onclick=()=>upd(it=>{const a=SH().area;it.x=a.x+a.w/2});
 $("toChest").onclick=()=>upd(it=>{const c=SH().chest;if(!c)return;const w=worldBox(it);const k=w?Math.min(c.w/w.w,c.h/w.h,1.5):1;it.s*=k;it.r=0;it.x=c.x+c.w/2;it.y=c.y+c.h/2});
 function move(id,d){const L=items(),i=L.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];refresh();commit()}
@@ -1313,7 +1365,7 @@ async function drawSide(ctx,side,ox){
  ctx.save();ctx.translate(ox,0);
  let drew=false;
  ctx.fillStyle="#fff";ctx.fillRect(0,0,500,625);
- ctx.save();ctx.beginPath();ctx.rect(0,0,500,625);ctx.clip();if(sh.tf){ctx.translate(sh.tf.tx,sh.tf.ty);ctx.scale(sh.tf.z,sh.tf.z)}
+ ctx.save();ctx.beginPath();ctx.rect(0,0,500,625);ctx.clip();if(sh.tf){if(sh.tf.flip){ctx.translate(500,0);ctx.scale(-1,1)}ctx.translate(sh.tf.tx,sh.tf.ty);ctx.scale(sh.tf.z,sh.tf.z)}
  if(sh.photo){const im=await getImg(sh.src);if(im){ctx.drawImage(im,0,0,500,625);drew=true}}
  if(!drew){const d0=SHAPES[G().shape][isSleeve(side)?"front":side];ctx.save();ctx.translate(0,32);
  const body=new Path2D(d0.body);
@@ -1478,6 +1530,7 @@ function summary(name,email,notes){
   L.forEach(it=>{const w=worldBox(it);const sz=w?` about ${(w.w/upiX(side)).toFixed(1)}in x ${(w.h/upiY(side)).toFixed(1)}in`:"";
    if(it.type==="text")t+=`  - Text "${String(it.text).replace(/\n/g," / ")}" in ${it.font}, ${it.fill}${it.out?`, outline ${it.stroke}`:""}${it.sh?`, shadow ${it.shc}`:""}${it.shape!=="none"?`, shape ${SHAPE_NAME[it.shape]} ${it.amt}`:""}${it.ls?`, letter spacing ${it.ls}`:""}${it.fx||it.fy?", flipped":""},${sz}\n`;
    if(it.type==="art")t+=`  - Clip art: ${artName(it)} in ${it.fill},${sz}\n`;
+   if(it.type==="img"&&(it.clip||it.svg)){const inks=(it.pal||[]).map(o=>(it.cmap||{})[o]||o).join(", ");t+=`  - ${it.clip?"Clip art":"AI art"} "${String(it.name||"").replace(/^(Clip art|AI art): /,"")}" (${inks}),${sz}\n`;return}
    if(it.type==="img")t+=it.ai?`  - AI art from the prompt "${it.ai}" (${it.colors} colors),${sz}\n`:`  - Uploaded image "${it.name||"upload"}" (${it.colors||2} colors est.),${sz}\n`})});
  if(P.inks)t+="\nTotal ink colors (all print locations): "+P.inks+"\n";
  if(S.nn.on&&S.nn.rows.length){const N=S.nn;t+="\nNAMES & NUMBERS ("+(P.NP?P.NP.label:"")+", "+N.font+", "+nnColor()+(N.out?", outline "+N.outc:"")+")\n";
