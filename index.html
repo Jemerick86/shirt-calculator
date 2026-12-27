@@ -98,6 +98,8 @@
     .art{font-size:13px}
     button.primary{padding:13px;font-size:17px}
   }
+  @keyframes rowflash{0%{background:rgba(235,148,14,.35)}100%{background:transparent}}
+  #break div.flash{animation:rowflash 1.2s ease-out;border-radius:4px}
 </style>
 </head>
 <body>
@@ -260,7 +262,14 @@
   };
 
   // ====== CALC ======
-  var last=null;
+  var last=null, prevRows=null, shown=null, tickRaf=0;
+  // Count the total up or down quickly instead of jumping
+  function tickTo(to){
+    var el=$("total");
+    if(shown===null||window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){shown=to;el.textContent=money(to);return}
+    var from=shown,t0=performance.now(),dur=420;cancelAnimationFrame(tickRaf);
+    (function step(now){var k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);shown=from+(to-from)*e;el.textContent=money(shown);if(k<1)tickRaf=requestAnimationFrame(step);else{shown=to;el.textContent=money(to)}})(t0);
+  }
   function calc(){
     var qty=QTY;
     var g=GARMENTS.filter(function(x){return x.id===$("style").value})[0];
@@ -289,7 +298,7 @@
     $("qtyNote").textContent = qty>=1000
       ? "Ordering 1,000 or more? Send a quote request and Joe will price it out."
       : "Drag the slider or type your quantity in the box. Need more than 1,000? Just type it in.";
-    $("total").textContent=money(total);
+    tickTo(total);
     $("each").textContent="about "+money((total/qty))+" per shirt, screens included";
 
     var h='';
@@ -300,6 +309,10 @@
     h+='<div><span>Printing, '+totalColors+(totalColors===1?' color':' colors')+' total'+(lines.length>1?' ('+parts+')':'')+' ('+qty+' x '+money(printPerShirt)+')</span><span>'+money(printPerShirt*qty)+'</span></div>';
     h+='<div><span>Screen fees ('+totalColors+(totalColors===1?' screen':' screens')+' x $'+SCREEN_FEE+')</span><span>'+money(screens)+'</span></div>';
     $("break").innerHTML=h;
+    // briefly highlight any line that changed, so people see what moved the price
+    var rows=[].slice.call($("break").children);
+    if(prevRows) rows.forEach(function(r){var k=r.firstChild.textContent.replace(/\(.*$/,"").trim();if(prevRows[k]!==r.textContent){r.classList.remove("flash");void r.offsetWidth;r.classList.add("flash")}});
+    prevRows={};rows.forEach(function(r){prevRows[r.firstChild.textContent.replace(/\(.*$/,"").trim()]=r.textContent});
 
     last={qty:qty,style:g.name,g:g,nBase:nBase,n2:n2,n3:n3,garmentTotal:garmentTotal,lines:lines,printPerShirt:printPerShirt,screens:screens,totalColors:totalColors,perShirt:perShirt,total:total};
   }
