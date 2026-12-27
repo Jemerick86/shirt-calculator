@@ -1414,10 +1414,10 @@ $("undo").onclick=undo;$("redo").onclick=redo;
 $("sizes").addEventListener("input",e=>{const k=e.target.dataset.q;if(!k)return;S.qty[k]=Math.max(0,parseInt(e.target.value,10)||0);renderPrice();clearTimeout(window.__qt);window.__qt=setTimeout(commit,500)});
 
 /* ===== START OVER ===== */
-$("startOver").onclick=()=>{const d=$("confirm"),box=d.firstElementChild,r=$("stage").getBoundingClientRect(),w=Math.min(440,r.width-16,innerWidth-16);
+$("startOver").onclick=async()=>{await seen();const d=$("confirm"),box=d.firstElementChild,r=$("stage").getBoundingClientRect(),w=Math.min(440,r.width-16,innerWidth-16);
  d.style.alignItems="flex-start";d.style.justifyContent="flex-start";d.style.padding="0";
- Object.assign(box.style,{position:"absolute",width:w+"px",maxWidth:"none",boxSizing:"border-box",left:Math.max(8,r.left+(r.width-w)/2)+"px",top:Math.max(8,r.top+24)+"px"});
- d.classList.add("on");$("cfNo").focus()};
+ Object.assign(box.style,{position:"absolute",width:w+"px",maxWidth:"none",boxSizing:"border-box",left:Math.max(8,r.left+(r.width-w)/2)+"px",top:popTop(r,24)+"px"});
+ d.classList.add("on");$("cfNo").focus({preventScroll:true})};
 $("cfNo").onclick=()=>$("confirm").classList.remove("on");
 $("cfYes").onclick=()=>{S.items={front:[],back:[],lsleeve:[],rsleeve:[]};sel=null;$("confirm").classList.remove("on");refresh();commit()};
 
@@ -1477,7 +1477,7 @@ async function mockup(){
  return cv;
 }
 let mockURL="",lastCv=null;
-$("mock").onclick=async()=>{const cv=await mockup();lastCv=cv;mockURL=cv.toDataURL("image/png");$("dlgImg").src=mockURL;$("dlg").classList.add("on");$("dlgClose").focus()};
+$("mock").onclick=async()=>{await seen();const cv=await mockup();lastCv=cv;mockURL=cv.toDataURL("image/png");$("dlgImg").src=mockURL;overStage($("dlg"));$("dlg").classList.add("on");$("dlgClose").focus({preventScroll:true})};
 $("dlgClose").onclick=()=>$("dlg").classList.remove("on");
 let dl=null;if(window.claude&&window.claude.use){window.claude.use("downloads").then(x=>{dl=x}).catch(()=>{})}
 $("dlgSave").onclick=async()=>{
@@ -1486,9 +1486,14 @@ $("dlgSave").onclick=async()=>{
 document.querySelectorAll(".dlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.classList.remove("on")}));
 
 /* ===== Dialogs that open over the shirt (the designer is a tall frame, so a centred dialog could be off screen) ===== */
+// Which part of the designer is on the visitor's screen right now (inside Wix the page scrolls, not this frame).
+let VIS=null;
+function seen(){return new Promise(res=>{try{const io=new IntersectionObserver(es=>{io.disconnect();const e=es[0];VIS=e&&e.isIntersecting?{top:e.intersectionRect.top,bottom:e.intersectionRect.bottom}:null;res(VIS)});io.observe(document.body);setTimeout(()=>res(VIS),250)}catch(e){res(null)}})}
+// Top for a pop-up: the top of the stage, moved down into view if the stage top is scrolled off screen.
+function popTop(r,pad){let t=Math.max(8,r.top+(pad||0));if(VIS&&t<VIS.top+8)t=Math.min(VIS.top+8,Math.max(8,r.bottom-200));return t}
 function overStage(d,img){const r=$("stage").getBoundingClientRect(),box=d.firstElementChild;
  d.style.alignItems="flex-start";d.style.justifyContent="flex-start";d.style.padding="0";
- box.style.position="absolute";box.style.left=Math.max(8,r.left)+"px";box.style.top=Math.max(8,r.top)+"px";
+ box.style.position="absolute";box.style.left=Math.max(8,r.left)+"px";box.style.top=popTop(r)+"px";
  box.style.width=Math.min(r.width,innerWidth-16)+"px";box.style.maxWidth="none";box.style.maxHeight="none";box.style.boxSizing="border-box";box.style.alignContent="start"}
 
 /* ===== START SCREEN ===== */
@@ -1508,8 +1513,8 @@ async function shrinkSrc(src){if(!/^data:image\//.test(src)||src.length<160000)r
  const w=cv.toDataURL("image/webp",.86);return w.startsWith("data:image/webp")&&w.length<src.length?w:(()=>{const p=cv.toDataURL("image/png");return p.length<src.length?p:src})()}
 async function designJSON(){const D=JSON.parse(snap());for(const sd of SIDES)for(const it of D.items[sd]||[])if(it.type==="img")it.src=await shrinkSrc(it.src);return JSON.stringify(D)}
 function shShow(state,html){$("shStat").innerHTML=html||"";$("shDone").hidden=state!=="done"}
-async function runShare(){
- overStage($("shDlg"));$("shDlg").classList.add("on");$("shClose").focus();
+async function runShare(){await seen();
+ overStage($("shDlg"));$("shDlg").classList.add("on");$("shClose").focus({preventScroll:true});
  if(!SIDES.some(hasDesign)){shShow("err","Add something to your shirt first, then save it.");return}
  shShow("busy",'Saving your design…<div class="bar"><i></i></div>');
  let json;try{json=await designJSON()}catch(e){json=null}
@@ -1542,7 +1547,7 @@ function colorName(){return S.custom?"custom "+S.color:((G().colors.find(c=>c.h=
 async function prInput(side){const cv=document.createElement("canvas");cv.width=1000;cv.height=1250;const c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,1000,1250);c.scale(2,2);await drawSide(c,side,0);return cv.toDataURL("image/jpeg",.88)}
 function prOver(){const d=$("prDlg"),r=$("stage").getBoundingClientRect(),box=d.firstElementChild;
  d.style.alignItems="flex-start";d.style.justifyContent="flex-start";d.style.padding="0";
- box.style.position="absolute";box.style.left=Math.max(8,r.left)+"px";box.style.top=Math.max(8,r.top)+"px";
+ box.style.position="absolute";box.style.left=Math.max(8,r.left)+"px";box.style.top=popTop(r)+"px";
  box.style.width=Math.min(r.width,innerWidth-16)+"px";box.style.maxWidth="none";box.style.maxHeight="none";
  d.dataset.mh=r.height;box.style.minHeight=r.height+"px";box.style.boxSizing="border-box";box.style.alignContent="start";
  $("prImg").style.maxHeight=Math.max(260,r.height-150)+"px";$("prImg").style.objectFit="contain"}
@@ -1559,7 +1564,7 @@ function watermark(url){return new Promise(done=>{const im=new Image(),wm=new Im
  im.onload=go;wm.onload=go;im.onerror=wm.onerror=()=>done(url);im.src=url;wm.src=WATERMARK})}
 async function runPrint(){
  if(!WIX_AI)return;
- prOver();$("prDlg").classList.add("on");$("prClose").focus();
+ await seen();prOver();$("prDlg").classList.add("on");$("prClose").focus({preventScroll:true});
  let side=hasDesign(S.side)?S.side:(SIDES.find(sd=>hasDesign(sd))||S.side);
  if(!hasDesign(side)){prShow("err","Add some text, art or an image to the shirt first, then try this again.");return}
  if(prUsed()>=PR_MAX){prShow("err","You've used today's printed previews on this device. Joe is happy to help you picture it. Just ask.");return}
