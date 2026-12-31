@@ -260,20 +260,6 @@ button.r:hover>span{color:var(--or2)}
 .warn:has(.upnow):hover{background:#FFF4DF}
 .warn .upnow:focus-visible{outline:3px solid #EB940E;outline-offset:4px}
 .aizoom .zhint{background:none;padding:0;right:20px;bottom:18px;line-height:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
-/* Pop-ups live inside the workspace: exactly its spot and size, picture on top, buttons along the bottom. */
-.ws{position:absolute;inset:0;padding:0}
-.ws>div{position:absolute;display:flex;flex-direction:column;gap:0;max-width:none;max-height:none;box-sizing:border-box;padding:0;overflow:hidden}
-.ws h2.sr,.ws .done h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ws #aiZoom,.ws #dlgImg{flex:1 1 0;min-height:0;width:100%;border:0;box-sizing:border-box;align-items:center}
-.ws #aiImg{width:100%;height:100%;object-fit:contain}
-.ws #dlgImg{object-fit:contain}
-.ws h2{margin:auto 18px 6px}
-.ws .aistat{margin:0 18px 14px}
-.ws .done .aistat{display:none}
-.ws .foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 12px;border-top:2px solid var(--ink)}
-.ws .foot p{flex:1 1 0;min-width:0}
-.ws .foot .row{flex:0 0 auto;margin-left:auto;flex-wrap:nowrap}
-@media(max-width:760px){.ws .foot{flex-direction:column;align-items:stretch;padding:8px}.ws .foot p{flex:none;font-size:12px;line-height:1.35}.ws .foot .row{margin:0;gap:6px}.ws .foot .row>.btn{flex:1 1 auto;padding:0 8px;font-size:12px}}
 
 </style>
 </head>
@@ -402,19 +388,21 @@ button.r:hover>span{color:var(--or2)}
   </div>
 </section>
 
-<div class="dlg ws" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
   <div>
-    <h2 id="dlgT" class="sr">Your mockup</h2>
+    <h2 id="dlgT" style="font-size:26px">Your mockup</h2>
+    <p class="hint" id="dlgHint">Save the image and attach it with your logo when you email Joe.</p>
     <img id="dlgImg" alt="Mockup of the embroidered design">
-    <div class="foot"><p class="hint" id="dlgHint">Save the image and attach it with your logo when you email Joe.</p><div class="row"><button class="btn dark" id="dlgSave">Download</button><button class="btn" id="dlgClose">Close</button></div></div>
+    <div class="row"><button class="btn dark" id="dlgSave">Download PNG</button><button class="btn" id="dlgClose">Close</button></div>
   </div>
 </div>
-<div class="dlg ws" id="aiDlg" role="dialog" aria-modal="true" aria-labelledby="aiT">
+<div class="dlg" id="aiDlg" role="dialog" aria-modal="true" aria-labelledby="aiT">
   <div>
     <h2 id="aiT" style="font-size:26px">Your logo, stitched</h2>
     <div class="aistat" id="aiStat" role="status"></div>
     <div class="aizoom" id="aiZoom" hidden><img id="aiImg" alt="AI photo preview of the logo embroidered on the selected item"><span class="zhint" id="aiZHint"></span></div>
-    <div class="foot"><p class="fine" id="aiFine" hidden>AI preview. Joe digitizes your actual logo by hand, so the real stitch-out matches it exactly, small details and text included.</p><div class="row"><button class="btn dark" id="aiSave" hidden>Download</button><button class="btn" id="aiAgain" hidden>Try again</button><button class="btn" id="aiClose">Close</button></div></div>
+    <p class="fine" id="aiFine" hidden>AI preview for a feel of the finished piece. Joe digitizes your actual logo by hand, so the real stitch-out matches your logo exactly, including small details and text.</p>
+    <div class="row"><button class="btn dark" id="aiSave" hidden>Download image</button><button class="btn" id="aiAgain" hidden>Try again</button><button class="btn" id="aiClose">Close</button></div>
   </div>
 </div>
 <div class="dlg" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfT">
@@ -598,10 +586,7 @@ function lumi(h){const c=rgb(h);return (.299*c[0]+.587*c[1]+.114*c[2])/255}
 /* ===== RENDER ===== */
 const svg=$("stage");
 // handle size in drawing units, so it stays the same size on screen when zoomed
-function hu(){const vb=(svg.getAttribute("viewBox")||"0 0 500 625").split(" ").map(Number);const w=svg.clientWidth;return vb[2]/(w>40?w:350)}
-// resize squares follow the preview's real width, also when the page around it opens it late
-function sizeHandles(){const u=hu(),hs=9*u;$("logos").querySelectorAll(".rh").forEach(h=>{const im=$("logos").querySelector(`image[data-k="${h.dataset.k}"]`);if(!im)return;h.setAttribute("width",hs);h.setAttribute("height",hs);h.setAttribute("stroke-width",1.2*u);h.setAttribute("x",+im.getAttribute("x")+ +im.getAttribute("width")-hs/2);h.setAttribute("y",+im.getAttribute("y")+ +im.getAttribute("height")-hs/2)})}
-if(window.ResizeObserver)new ResizeObserver(sizeHandles).observe(svg);
+function hu(){const vb=(svg.getAttribute("viewBox")||"0 0 500 625").split(" ").map(Number);return vb[2]/Math.max(1,svg.clientWidth)}
 function renderStage(){
  const p=P(),v=S.view,col=colorOf(p);
  if(p.drawn)$("prod").innerHTML=`<defs><linearGradient id="pshade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs><g transform="scale(.5)">${drawnPoloSVG(col.h,v)}</g>`;
@@ -618,7 +603,7 @@ function renderStage(){
  if(S.zoom&&keys.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;keys.forEach(k=>{const r=placeRect(p,k);x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)});
   let w=(x1-x0)/2*1.5,h=(y1-y0)/2*1.5;if(w/h>.8)h=w/.8;else w=h*.8;const cx=(x0+x1)/4,cy=(y0+y1)/4;svg.setAttribute("viewBox",`${(cx-w/2).toFixed(1)} ${(cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`)}
  else svg.setAttribute("viewBox","0 0 500 625");
- sizeHandles();
+ {const u=hu(),hs=9*u;$("logos").querySelectorAll(".rh").forEach(h=>{const im=$("logos").querySelector(`image[data-k="${h.dataset.k}"]`);h.setAttribute("width",hs);h.setAttribute("height",hs);h.setAttribute("stroke-width",1.2*u);h.setAttribute("x",+im.getAttribute("x")+ +im.getAttribute("width")-hs/2);h.setAttribute("y",+im.getAttribute("y")+ +im.getAttribute("height")-hs/2)})}
  $("zoom").setAttribute("aria-pressed",!!S.zoom);$("zoom").innerHTML=S.zoom?eico("zout")+" Zoom out":eico("zin")+" Zoom in";
  $("views").innerHTML=views(p).map(x=>{const n=Object.keys(PLACES(p)).filter(k=>PLACES(p)[k].view===x&&S.place[p.type][k].on).length;return `<button data-v="${x}" aria-pressed="${x===v}">${VIEW_NAME[x]}${n?" •":""}</button>`}).join("");
  $("gName").textContent=p.model+" · "+col.n;
@@ -738,10 +723,10 @@ $("places").addEventListener("input",e=>{const t=e.target,p=P();if(t.dataset.w){
 $("places").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;S.view=PLACES(P())[b.dataset.go].view;persist();renderStage()});
 $("sizes").addEventListener("input",e=>{const k=e.target.dataset.q;if(!k)return;S.qty[k]=Math.max(0,parseInt(e.target.value,10)||0);renderPrice();clearTimeout(window.__qt);window.__qt=setTimeout(persist,400)});
 $("reorder").onchange=e=>{S.reorder=e.target.checked;persist();renderPrice()};
-function placeConfirm(){const d=$("confirm"),r=$("stage").getBoundingClientRect(),w=Math.min(440,r.width-16);
- d.style.position="absolute";d.style.padding="0";d.style.minHeight=document.documentElement.scrollHeight+"px";
- Object.assign(d.firstElementChild.style,{position:"absolute",width:w+"px",maxWidth:"none",boxSizing:"border-box",left:r.left+scrollX+(r.width-w)/2+"px",top:r.top+scrollY+24+"px"})}
-$("startOver").onclick=()=>{placeConfirm();$("confirm").classList.add("on");bringUp($("confirm").firstElementChild,1);$("cfNo").focus({preventScroll:true})};
+$("startOver").onclick=async()=>{await seen();const d=$("confirm"),box=d.firstElementChild,r=$("stage").getBoundingClientRect(),w=Math.min(440,r.width-16,innerWidth-16);
+ d.style.alignItems="flex-start";d.style.justifyContent="flex-start";d.style.padding="0";
+ Object.assign(box.style,{position:"absolute",width:w+"px",maxWidth:"none",boxSizing:"border-box",left:Math.max(8,r.left+(r.width-w)/2)+"px",top:popTop(r,24)+"px"});
+ d.classList.add("on");$("cfNo").focus({preventScroll:true})};
 $("cfNo").onclick=()=>$("confirm").classList.remove("on");
 $("cfYes").onclick=async()=>{S=DEFAULT();await sampleLogo();rcache.clear();persist();$("confirm").classList.remove("on");$("reorder").checked=false;renderAll()};
 window.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".dlg.on").forEach(d=>d.classList.remove("on"))});
@@ -777,9 +762,9 @@ async function mockup(){
  ctx.fillStyle="#1A1613";ctx.textAlign="left";ctx.font='700 12px Heebo, Helvetica, Arial, sans-serif';ctx.fillText(("DESIGN DOG TEES · "+p.model+" · "+colorOf(p).n).toUpperCase(),16,20);
  return cv}
 let mockURL="",lastCv=null;
-$("mock").onclick=async()=>{try{const ai=aiShot&&aiShot.sig===designSig()?aiShot:null;const cv=ai?await stitchedMockup(ai.url):await mockup();lastCv=cv;mockURL=cv.toDataURL(ai?"image/jpeg":"image/png",.92);$("dlgImg").src=mockURL;
+$("mock").onclick=async()=>{await seen();try{const ai=aiShot&&aiShot.sig===designSig()?aiShot:null;const cv=ai?await stitchedMockup(ai.url):await mockup();lastCv=cv;mockURL=cv.toDataURL(ai?"image/jpeg":"image/png",.92);$("dlgImg").src=mockURL;
  $("dlgT").textContent=ai?"Your stitched mockup":"Your mockup";$("dlgHint").textContent=ai?"Built from your stitched preview. Save it and attach it with your logo when you email Joe.":"Save the image and attach it with your logo when you email Joe. Tip: click See it stitched first for a realistic stitched version.";
- placeIn($("dlg"));$("dlg").classList.add("on");bringUp($("stage"),.6);$("dlgClose").focus({preventScroll:true})}catch(e){alert("The mockup couldn't be made here. Try another color or style.")}};
+ overStage($("dlg"),$("dlgImg"));$("dlg").classList.add("on");$("dlgClose").focus({preventScroll:true})}catch(e){alert("The mockup couldn't be made here. Try another color or style.")}};
 $("dlgClose").onclick=()=>$("dlg").classList.remove("on");
 let dl=null;if(window.claude&&window.claude.use){window.claude.use("downloads").then(x=>{dl=x}).catch(()=>{})}
 $("dlgSave").onclick=async()=>{
@@ -787,16 +772,21 @@ $("dlgSave").onclick=async()=>{
  try{const a=document.createElement("a");a.href=mockURL;a.download="design-dog-tees-embroidery-mockup."+(/jpeg/.test(mockURL)?"jpg":"png");document.body.appendChild(a);a.click();a.remove();$("dlgHint").textContent="If nothing downloaded, right-click or long-press the image and choose Save image."}catch(e){$("dlgHint").textContent="Right-click or long-press the image and choose Save image."}};
 document.querySelectorAll(".dlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.classList.remove("on")}));
 
-// Every pop-up opens inside the workspace, at its exact spot and size, and never slides down the page.
-function placeIn(d){const r=$("stage").getBoundingClientRect(),s=d.firstElementChild.style;
- d.style.minHeight=document.documentElement.scrollHeight+"px";
- s.left=r.left+scrollX+"px";s.top=r.top+scrollY+"px";s.width=r.width+"px";s.height=r.height+"px"}
-// How much of an element is on the visitor's screen, 0 to 1 (inside Wix the page scrolls, not this frame).
-function seenPart(el){return new Promise(res=>{try{const io=new IntersectionObserver(es=>{io.disconnect();res(es[0].intersectionRatio)});io.observe(el);setTimeout(()=>res(1),300)}catch(e){res(1)}})}
-// If little of it shows, bring it into view instead of moving the pop-up. Taller than the screen: line up the bottom, where the buttons are.
-async function bringUp(el,min){if(await seenPart(el)>=min)return;const vh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vh"))||900;
- el.style.scrollMarginBottom="16px";el.scrollIntoView({behavior:"smooth",block:el.getBoundingClientRect().height>vh-60?"end":"center"})}
-window.addEventListener("resize",()=>{[$("aiDlg"),$("dlg")].forEach(d=>{if(d.classList.contains("on"))placeIn(d)});if($("confirm").classList.contains("on"))placeConfirm()});
+// Inside the Wix page the designer is one tall frame, so a centered pop-up could land off screen.
+// Open pop-ups next to the button that was pressed instead, sized to the visitor's real screen.
+// The stitched preview opens right on top of the workspace, same spot and size as the cap or polo.
+// Which part of the designer is on the visitor's screen right now (inside Wix the page scrolls, not this frame).
+let VIS=null;
+function seen(){return new Promise(res=>{try{const io=new IntersectionObserver(es=>{io.disconnect();const e=es[0];VIS=e&&e.isIntersecting?{top:e.intersectionRect.top,bottom:e.intersectionRect.bottom}:null;res(VIS)});io.observe(document.body);setTimeout(()=>res(VIS),250)}catch(e){res(null)}})}
+// Top for a pop-up: the top of the stage, moved down into view if the stage top is scrolled off screen.
+function popTop(r,pad){let t=Math.max(8,r.top+(pad||0));if(VIS&&t<VIS.top+8)t=Math.min(VIS.top+8,Math.max(8,r.bottom-200));return t}
+function overStage(d,img){img=img||$("aiImg");const r=$("stage").getBoundingClientRect(),box=d.firstElementChild;
+ d.style.alignItems="flex-start";d.style.justifyContent="flex-start";d.style.padding="0";
+ box.style.position="absolute";box.style.left=Math.max(8,r.left)+"px";box.style.top=popTop(r)+"px";
+ box.style.width=Math.min(r.width,innerWidth-16)+"px";box.style.maxWidth="none";box.style.maxHeight="none";
+ box.style.minHeight=r.height+"px";box.style.alignContent="start";box.style.boxSizing="border-box";
+ img.style.maxHeight=Math.max(260,r.height-150)+"px";img.style.objectFit="contain"}
+window.addEventListener("resize",()=>{if($("aiDlg").classList.contains("on"))overStage($("aiDlg"));if($("dlg").classList.contains("on"))overStage($("dlg"),$("dlgImg"))});
 // Remember the last stitched AI photo and which design it was made for.
 let aiShot=null;
 function designSig(){const p=P();return JSON.stringify([p.id,colorOf(p).n,S.logo&&S.logo.ver,S.logo&&S.logo.n,Object.keys(PLACES(p)).filter(k=>S.place[p.type][k].on).map(k=>[k,placeW(p,k).toFixed(2),(logoRect(p,k).x|0),(logoRect(p,k).y|0)])])}
@@ -834,22 +824,24 @@ async function aiInput(){
   const sx=Math.max(0,Math.min(1000-side,lr.x+lr.w/2-side/2)),sy=Math.max(0,Math.min(1250-side,lr.y+lr.h/2-side/2));
   out=document.createElement("canvas");out.width=1024;out.height=1024;const o=out.getContext("2d");o.imageSmoothingQuality="high";o.drawImage(full,sx,sy,side,side,0,0,1024,1024)}
  return out.toDataURL("image/jpeg",.88)}
-function aiShow(state,html){$("aiStat").innerHTML=html||"";const done=state==="done";aiZoomSet(false);$("aiZoom").hidden=!done;$("aiDlg").firstElementChild.classList.toggle("done",done);$("aiFine").hidden=!done;$("aiSave").hidden=!done;$("aiAgain").hidden=state==="busy";}
+const AI_FINE="AI preview for a feel of the finished piece. Joe digitizes your actual logo by hand, so the real stitch-out matches your logo exactly, including small details and text.";
+function aiShow(state,html){$("aiStat").innerHTML=html||"";const done=state==="done";aiZoomSet(false);$("aiZoom").hidden=!done;$("aiFine").hidden=!done;$("aiSave").hidden=!done;$("aiAgain").hidden=state==="busy";}
 let aiURL="",aiLabel="";
 async function runAI(){
  if(!WIX_AI)return;
- placeIn($("aiDlg"));$("aiDlg").classList.add("on");$("aiClose").focus({preventScroll:true});
+ await seen();overStage($("aiDlg"));$("aiDlg").classList.add("on");$("aiClose").focus({preventScroll:true});
  if(!S.logo){aiShow("err","Add a logo first (Logo tab), then try this again.");return}
- if(aiUsed()>=AI_DAY_MAX){aiShow("err","You've used today's stitched previews on this device. Joe is happy to send you a photo of a real stitch-out. Just ask.");return}
  aiShow("busy",'Stitching your logo… this takes about 10 seconds.<div class="bar"><i></i></div>');
  let img;try{img=await aiInput()}catch(e){img=null}
  if(!img){aiShow("err","Turn on at least one placement (Placement tab) so there's something to stitch.");return}
- const p=P(),id=Math.random().toString(36).slice(2);
- const res=await new Promise(r=>{aiWait.set(id,r);setTimeout(()=>{if(aiWait.has(id)){aiWait.delete(id);r({ok:false,error:"timeout"})}},60000);
+ const p=P(),id=Math.random().toString(36).slice(2),noAI=aiUsed()>=AI_DAY_MAX;
+ const res=noAI?{ok:false,error:"limit"}:await new Promise(r=>{aiWait.set(id,r);setTimeout(()=>{if(aiWait.has(id)){aiWait.delete(id);r({ok:false,error:"timeout"})}},60000);
   window.parent.postMessage({type:"ddt-stitch",id,image:img,info:{type:p.type,name:p.model+" "+p.name,color:colorOf(p).n},visitor:aiVisitor},"*")});
- if(res.ok&&res.b64){aiBump();aiURL=await watermark("data:"+(res.mime||"image/png")+";base64,"+res.b64,aiLabel);aiShot={sig:designSig(),url:aiURL};$("aiImg").src=aiURL;aiShow("done","");if($("aiDlg").classList.contains("on"))bringUp($("stage"),.6);return}
- const msg={limit:"You've used today's stitched previews. Joe is happy to send you a photo of a real stitch-out.",cap:"Stitched previews are taking a break for today. Try again tomorrow, or ask Joe for a sample photo.",busy:"The preview service is busy. Give it a few seconds and try again.",blocked:"The AI couldn't preview this logo. Joe can still stitch it. Send it over and he'll take a look.",timeout:"That took too long. Try again.",image:"This mockup couldn't be sent. Try a smaller logo image."}[res.error]||"The stitched preview isn't available right now. Try again in a minute.";
- aiShow("err",msg)}
+ if(res.ok&&res.b64){aiBump();aiURL=await watermark("data:"+(res.mime||"image/png")+";base64,"+res.b64,aiLabel);aiShot={sig:designSig(),url:aiURL};$("aiImg").src=aiURL;$("aiFine").textContent=AI_FINE;$("aiT").textContent="Your logo, stitched";aiShow("done","");return}
+ // Backup: if the AI photo can't be made, show the logo on the real product photo instead of an error.
+ const why={limit:"You've used today's AI stitched photos on this device, so here's your logo on the real product instead.",cap:"AI stitched photos are taking a break for today, so here's your logo on the real product instead.",busy:"The AI photo service is busy right now, so here's your logo on the real product. Try again in a few seconds for the stitched photo.",blocked:"Our AI couldn't turn this one into a stitched photo, so here's your logo on the real product instead. Joe can still stitch it just fine.",timeout:"The AI photo took too long, so here's your logo on the real product. You can try again for the stitched photo."}[res.error]||"The AI stitched photo isn't available right now, so here's your logo on the real product instead.";
+ aiURL=await watermark(img,aiLabel);$("aiImg").src=aiURL;$("aiT").textContent="Your logo on the product";$("aiFine").textContent="This is your logo placed on a photo of the real product. Joe digitizes your logo by hand and sends a proof before anything is stitched.";
+ aiShow("done",'<p class="hint" style="margin:0">'+why+'</p>')}
 // Click/tap to zoom the stitched photo; move the mouse or drag a finger to look around.
 function zIcon(plus){return `<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="15"><circle cx="38" cy="26" r="17"/><path d="M25 39 8 56"/></g><g stroke="#000" stroke-width="8"><circle cx="38" cy="26" r="17"/><path d="M25 39 8 56"/><path d="M29 26h18${plus?"M38 17v18":""}" stroke-width="6.5"/></g></g></svg>`}
 function aiZoomSet(on,e){const z=$("aiZoom");z.classList.toggle("z",on);$("aiZHint").innerHTML=zIcon(!on);$("aiZoom").title=on?"Click to zoom out":"Click to zoom in";if(on&&e)aiZoomAt(e);if(!on)$("aiImg").style.transformOrigin="50% 50%"}
