@@ -598,7 +598,7 @@ function lumi(h){const c=rgb(h);return (.299*c[0]+.587*c[1]+.114*c[2])/255}
 /* ===== RENDER ===== */
 const svg=$("stage");
 // handle size in drawing units, so it stays the same size on screen when zoomed
-function hu(){const vb=(svg.getAttribute("viewBox")||"0 0 500 625").split(" ").map(Number);return vb[2]/Math.max(1,svg.clientWidth)}
+function hu(){const vb=(svg.getAttribute("viewBox")||"0 0 500 625").split(" ").map(Number);return svg.clientWidth>40?vb[2]/svg.clientWidth:1}
 function renderStage(){
  const p=P(),v=S.view,col=colorOf(p);
  if(p.drawn)$("prod").innerHTML=`<defs><linearGradient id="pshade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs><g transform="scale(.5)">${drawnPoloSVG(col.h,v)}</g>`;
@@ -798,6 +798,7 @@ function overStage(d,img){img=img||$("aiImg");const r=$("stage").getBoundingClie
  box.style.width=Math.min(r.width,innerWidth-16)+"px";box.style.maxWidth="none";box.style.maxHeight="none";
  box.style.minHeight=r.height+"px";box.style.alignContent="start";box.style.boxSizing="border-box";
  img.style.maxHeight=Math.max(260,r.height-150)+"px";img.style.objectFit="contain"}
+if(window.ResizeObserver){let lw=svg.clientWidth;new ResizeObserver(()=>{const w=svg.clientWidth;if(w>40&&Math.abs(w-lw)>1){lw=w;renderStage()}}).observe(svg)} // redraw handles once the page gives us a real size
 window.addEventListener("resize",()=>{if($("aiDlg").classList.contains("on"))overStage($("aiDlg"));if($("dlg").classList.contains("on"))overStage($("dlg"),$("dlgImg"))});
 // Remember the last stitched AI photo and which design it was made for.
 let aiShot=null;
