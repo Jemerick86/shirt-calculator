@@ -55,7 +55,7 @@
   /* Orange dropdown highlight (Chrome and Edge). Other browsers keep their normal menus. */
   @supports (appearance:base-select){
     select,select::picker(select){appearance:base-select}
-    select{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+    select{display:flex;align-items:center;justify-content:space-between;cursor:pointer;white-space:nowrap;overflow:hidden}
     select::picker-icon{content:"";flex:none;width:7px;height:7px;margin:0 2px 4px 8px;border:solid var(--text);border-width:0 2px 2px 0;transform:rotate(45deg)}
     select:open::picker-icon{margin-bottom:-4px;transform:rotate(-135deg)}
     select::picker(select){background:var(--field);color:var(--text);border:1px solid var(--accent);border-radius:6px;padding:0;margin-top:2px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
@@ -63,6 +63,8 @@
     option::checkmark{display:none}
     option:checked{color:var(--accent);font-weight:700}
     option:focus{outline:none}
+    @media(min-width:641px) and (max-width:860px){.loc{column-gap:8px}.loc select{font-size:14px;padding:12px 7px}.loc select::picker-icon{margin-left:4px;margin-right:1px}}
+    @media(min-width:641px) and (max-width:679px){.loc{column-gap:6px}.loc select{font-size:13px;padding:13px 5px}}
     option:hover,select:not(:has(option:hover)) option:focus{background:var(--accent);color:var(--on-accent)}
   }
   input[type=range]{width:100%;accent-color:var(--accent);height:34px;margin:0}
