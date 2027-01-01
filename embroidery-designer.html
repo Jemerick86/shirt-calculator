@@ -260,7 +260,19 @@ button.r:hover>span{color:var(--or2)}
 .warn:has(.upnow):hover{background:#FFF4DF}
 .warn .upnow:focus-visible{outline:3px solid #EB940E;outline-offset:4px}
 .aizoom .zhint{background:none;padding:0;right:20px;bottom:18px;line-height:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
-
+/* Orange dropdown highlight (Chrome and Edge). Other browsers keep their normal menus. */
+@supports (appearance:base-select){
+select,select::picker(select){appearance:base-select}
+select{display:flex;align-items:center;justify-content:space-between;cursor:pointer;white-space:nowrap;overflow:hidden}
+select::picker-icon{content:"";flex:none;width:8px;height:8px;margin:0 2px 4px 8px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+select:open::picker-icon{margin-bottom:-4px;transform:rotate(-135deg)}
+select::picker(select){background:var(--field);color:var(--ink);border:2px solid var(--ink);border-radius:0;padding:0;margin:2px 0;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+option{padding:9px 12px;min-height:0;background:var(--field);cursor:pointer}
+option::checkmark{display:none}
+option:checked{font-weight:700;box-shadow:inset 4px 0 0 var(--or)}
+option:focus{outline:none}
+option:hover,select:not(:has(option:hover)) option:focus{background:var(--or);color:var(--ink)}
+}
 </style>
 </head>
 <body>
