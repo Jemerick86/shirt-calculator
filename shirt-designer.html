@@ -45,6 +45,7 @@ option:focus{outline:none}
 option:hover,select:not(:has(option:hover)) option:focus{background:var(--or);color:var(--ink)}
 .roster select::picker-icon{width:6px;height:6px;margin:0 0 3px 3px}
 }
+.gar .moreb{display:block;text-align:center;min-height:46px;padding:8px;background:var(--paper);font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 </style>
 </head>
 <body>
@@ -617,6 +618,7 @@ textarea#edTextVal{min-height:64px;resize:vertical;text-align:center;font-size:1
   </div>
 </div>
 
+<script src="rack.js?v=1"></script>
 <script>
 {
 /* ===== DATA (shirts and pricing match the shirt cost calculator) ===== */
@@ -767,6 +769,18 @@ function sideColor(g,sp){const co=colorObj(g);if(!co||!sp.from)return co;const s
 const SLEEVE_SIDE_IN={w:5.5,h:2.25}; // sleeve print box on the side photo, in inches
 const IMGD=id=>`https://cdn.ssactivewear.com/Images/Color/${id}_d_fl.jpg`;
 function sleeveTf(g,side){const v=SLV[g.id]||SLV.boxy,cxb=((CX[g.id]||{}).front||500)/2,x=side==="rsleeve"?2*cxb-v.x:v.x;return {tx:250-x*v.z,ty:312.5-v.y*v.z,z:v.z,long:!!v.long}}
+// Body center of each photo in photo px (some shots are a little off center)
+const CX={boxy:{front:499,back:500},light:{front:504,back:494},vintage:{front:511,back:490},dri:{front:499,back:501},long:{front:501,back:500},hoody:{front:518,back:511}};
+// Print box on each S&S photo (photo px): body side edges just under the arms, and the top just below the collar.
+// The box keeps the labeled 13" x 16" shape, so it sits close to the sides of the shirt like a pro designer.
+const BOX2={boxy:{front:[242,757,215],back:[252,748,138]},light:{front:[253,748,180],back:[265,736,118]},vintage:{front:[263,761,225],back:[247,738,128]},
+ dri:{front:[275,722,292],back:[259,744,242]},long:{front:[228,761,165],back:[238,748,102]},hoody:{front:[247,758,292],back:[236,755,322]}};
+/* More from the rack: priced items in rack.js that have designer photos. Measurements live with each item there. */
+const MORE=((window.DDT_RACK||{}).priced||[]).filter(r=>r.des&&!r.hat&&r.x2!=null);
+MORE.forEach(r=>{const d=r.des,mid=b=>Math.round((b[0]+b[1])/2);
+ GARMENTS.push({id:r.id,rack:1,name:r.n,model:r.b+" "+r.s,shape:d.shape,price:r.price,x2:r.x2,x3:r.x3,ppi:{front:(d.f[1]-d.f[0])/22,back:(d.b[1]-d.b[0])/22},box:{front:d.bf,back:d.bb},
+  colors:r.c.concat(r.more||[]).map(c=>C(c[0],c[1]==="#fff"?"#ffffff":c[1],c[2]))});
+ BOX2[r.id]={front:d.f,back:d.b};CX[r.id]={front:mid(d.f),back:mid(d.b)};SLV[r.id]=d.slv;if(d.side)SIDE_SHOT[r.id]=d.side});
 let S; const imgCache={};
 let sel=null, hist=[], fut=[];
 const G=()=>GARMENTS.find(g=>g.id===S.garment);
@@ -778,12 +792,6 @@ function colorObj(g=G()){return S.custom?null:g.colors.find(c=>c.h===S.color)}
 const LABEL={w:13,h:16};
 const DRAW={front:{w:15.25,h:16.45,up:1.44},back:{w:16.6,h:21.65,up:.81}}; // size on the photo, in photo inches
 const CHEST={w:4,h:4,center:4.1,down:.5}; // labeled inches, measured with the front box's scale
-// Body center of each photo in photo px (some shots are a little off center)
-const CX={boxy:{front:499,back:500},light:{front:504,back:494},vintage:{front:511,back:490},dri:{front:499,back:501},long:{front:501,back:500},hoody:{front:518,back:511}};
-// Print box on each S&S photo (photo px): body side edges just under the arms, and the top just below the collar.
-// The box keeps the labeled 13" x 16" shape, so it sits close to the sides of the shirt like a pro designer.
-const BOX2={boxy:{front:[242,757,215],back:[252,748,138]},light:{front:[253,748,180],back:[265,736,118]},vintage:{front:[263,761,225],back:[247,738,128]},
- dri:{front:[275,722,292],back:[259,744,242]},long:{front:[228,761,165],back:[238,748,102]},hoody:{front:[247,758,292],back:[236,755,322]}};
 function photoArea(g,side){const b=BOX2[g.id]&&BOX2[g.id][side];if(b){const bw=b[1]-b[0],m=bw*.035,w=(bw-2*m)/2,h=w*LABEL.h/LABEL.w;return {x:(b[0]+m)/2,y:b[2]/2,w,h}}
  return photoArea0(g,side)}
 function photoArea0(g,side){const b=g.box[side],bh=b[3]-b[1],t=PA[g.pa||g.shape][side][0],k=g.ppi[side],P=DRAW[side],aw=P.w*k,ah=P.h*k,cx=(CX[g.id]||{})[side]||500;return {x:(cx-aw/2)/2,y:(b[1]+t*bh-P.up*k)/2,w:aw/2,h:ah/2}}
@@ -972,8 +980,10 @@ function checkWarn(){
 
 /* ===== PANELS ===== */
 const shirtIcon=(shape,col)=>{const sh=SHAPES[shape].front;return `<svg viewBox="20 -10 460 560" aria-hidden="true"><path d="${sh.body}" fill="${col}" stroke="#1A1613" stroke-width="10" stroke-linejoin="round"/>${sh.parts.map(p=>`<path d="${p.d}" fill="${col}" stroke="#1A1613" stroke-width="10"/>`).join("")}</svg>`};
+let garOpen=false;
 function renderGar(){
- $("garList").innerHTML=GARMENTS.map(g=>`<button data-g="${g.id}" aria-pressed="${g.id===S.garment}">${garIco(g.shape)}<span><b>${esc(g.name)}</b><small>${esc(g.model)}</small></span><em>${money(g.price)}</em></button>`).join("");
+ const gb=g=>`<button data-g="${g.id}" aria-pressed="${g.id===S.garment}">${garIco(g.shape)}<span><b>${esc(g.name)}</b><small>${esc(g.model)}</small></span><em>${money(g.price)}</em></button>`,moreG=GARMENTS.filter(g=>g.rack);
+ $("garList").innerHTML=GARMENTS.filter(g=>!g.rack).map(gb).join("")+(moreG.length?`<button type="button" class="moreb" id="garMore" aria-expanded="${garOpen||!!G().rack}">${garOpen||G().rack?"More from the rack":`+ ${moreG.length} more from the rack`}</button>`+(garOpen||G().rack?moreG.map(gb).join(""):""):"");
  const g=G();if(!S.custom&&!g.colors.some(c=>c.h===S.color))S.color=g.colors[0].h;
  $("garColors").innerHTML=g.colors.map(c=>`<button data-c="${c.h}" aria-pressed="${!S.custom&&c.h===S.color}" title="${esc(c.n)}" aria-label="${esc(c.n)}" style="background:${c.h}"></button>`).join("")+
   `<label title="Any other color (tinted preview)" aria-pressed="${!!S.custom}" style="width:36px;height:36px;border:2px solid var(--ink);display:inline-flex;background:${S.custom?S.color:"conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"};cursor:pointer;position:relative;${S.custom?"box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--or)":""}"><input type="color" id="garCustom" value="${S.color}" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer" aria-label="Any other color, shown as a tinted preview"></label>`;
@@ -1315,7 +1325,7 @@ function showTab(p){if(p)lastTab=p;document.querySelectorAll(".tabs button").for
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(b){if(!$("startCard").hidden)hideStart();showTab(b.dataset.p)}};
 
 /* ===== PRODUCT ===== */
-$("garList").onclick=e=>{const b=e.target.closest("[data-g]");if(!b||b.dataset.g===S.garment)return;S.garment=b.dataset.g;
+$("garList").onclick=e=>{if(e.target.closest("#garMore")){garOpen=!garOpen;renderGar();$("garMore").focus();return}const b=e.target.closest("[data-g]");if(!b||b.dataset.g===S.garment)return;S.garment=b.dataset.g;
  const g=G(),same=S.custom?null:g.colors.find(c=>c.n===((GARMENTS.find(x=>x.colors.some(y=>y.h===S.color))||g).colors.find(c=>c.h===S.color)||{}).n);if(!S.custom)S.color=same?same.h:g.colors[0].h;
  sel=null;renderAll();commit()};
 $("garColors").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;S.color=b.dataset.c;S.custom=false;renderGar();renderShirt();commit()};
@@ -1662,6 +1672,9 @@ function start(d){
  let saved=null;try{localStorage.removeItem("ddt-designer-v3");saved=JSON.parse(sessionStorage.getItem("ddt-designer-v3")||"null")}catch(e){}
  S=(d&&d.S)||saved||SAMPLE();
  if(!S.items||!S.qty)S=SAMPLE();
+ if(!GARMENTS.some(g=>g.id===S.garment)){S.garment="boxy";if(!S.custom)S.color="#ffffff"}
+ const pk=window.DDT_RACK&&DDT_RACK.pick(),pg=pk&&GARMENTS.find(g=>g.id===pk.id);
+ if(pg){S.garment=pg.id;S.custom=false;S.color=(pg.colors.find(c=>c.ss===+pk.ss)||pg.colors[0]).h;DDT_RACK.used()}
  normAll(S);if(S.distress)ensureDistress();
  lastSaved=snap();
  window.claude?.hot?.snapshot?.(()=>({S}));

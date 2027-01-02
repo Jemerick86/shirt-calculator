@@ -61,6 +61,8 @@
     select::picker(select){background:var(--field);color:var(--text);border:1px solid var(--accent);border-radius:6px;padding:0;margin-top:2px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
     option{padding:9px 12px;min-height:0;color:var(--text);background:var(--field);cursor:pointer}
     option::checkmark{display:none}
+    @media(min-width:641px) and (max-width:860px){#style{font-size:14px}}
+    optgroup{color:var(--accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase}optgroup legend{padding:10px 12px 4px}optgroup option{font-size:14px;letter-spacing:0;text-transform:none}
     option:checked{color:var(--accent);font-weight:700}
     option:focus{outline:none}
     @media(min-width:641px) and (max-width:860px){.loc{column-gap:8px}.loc select{font-size:14px;padding:12px 7px}.loc select::picker-icon{margin-left:4px;margin-right:1px}}
@@ -184,6 +186,7 @@
   </div>
 </div>
 
+<script src="rack.js?v=1"></script>
 <script>
 (function(){
   // ====== CONFIG ======
@@ -229,9 +232,15 @@
   var money = function(n){return "$"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",")};
 
   // ====== BUILD UI ======
-  GARMENTS.forEach(function(g){
-    var o=document.createElement("option"); o.value=g.id; o.textContent=g.name; $("style").appendChild(o);
-  });
+  // Priced items from the rack (rack.js) join the list under their own heading
+  var RACK=window.DDT_RACK, more=RACK?RACK.priced.filter(function(r){return !r.hat}).map(function(r){return {id:r.id,name:r.b.replace(" Trading Co.","")+" "+r.s+" "+r.n,price:r.price,x2:r.x2,x3:r.x3}}):[];
+  function addStyles(list,into){list.forEach(function(g){var o=document.createElement("option"); o.value=g.id; o.textContent=g.name; into.appendChild(o)})}
+  if(more.length){
+    [["Most popular",GARMENTS],["More from the rack",more]].forEach(function(x){var og=document.createElement("optgroup");og.label=x[0];addStyles(x[1],og);$("style").appendChild(og)});
+    GARMENTS=GARMENTS.concat(more);
+    var pk=RACK.pick(), known=pk&&GARMENTS.some(function(g){return g.id===pk.id});
+    if(known&&/[?&]item=/.test(location.search)){$("style").value=pk.id; if(pk.color)$("cNotes").value="Shirt color: "+pk.color}
+  } else addStyles(GARMENTS,$("style"));
 
   function renderLocs(){
     var box=$("locs"); box.innerHTML="";
@@ -298,6 +307,8 @@
     });
     var printPerShirt=tier.p[Math.min(MAX_TOTAL_COLORS,totalColors)-1];
 
+    // Youth styles have no 2XL or 3XL
+    [["n2",g.x2],["n3",g.x3]].forEach(function(x){var off=x[1]==null;$(x[0]).disabled=off;if(off)$(x[0]).value=0});
     // Size counts (2XL / 3XL), clamped so they never exceed the quantity
     var n2=Math.max(0,parseInt($("n2").value,10)||0);
     var n3=Math.max(0,parseInt($("n3").value,10)||0);

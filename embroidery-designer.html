@@ -426,6 +426,7 @@ option:hover,select:not(:has(option:hover)) option:focus{background:var(--or);co
 </div>
 <input type="color" id="threadPick" style="position:absolute;left:-9999px" aria-hidden="true" tabindex="-1">
 
+<script src="rack.js?v=1"></script>
 <script>
 const EICO={
  upload:'<path d="M14 16H4.5A1.5 1.5 0 0 1 3 14.5v-9A1.5 1.5 0 0 1 4.5 4h11A1.5 1.5 0 0 1 17 5.5V12"/><path d="M5.5 13.5 9 9.6l2.4 2.6 1.4-1.4 1.7 1.8"/><circle cx="12.6" cy="7.4" r="1.1"/><circle cx="18.2" cy="17.4" r="3.8"/><path d="M18.2 19.4v-4M16.6 16.9l1.6-1.6 1.6 1.6"/>',
@@ -491,6 +492,9 @@ const PRODUCTS=[
   colors:[C("White",119039),C("Black",119026),C("Graphite",119033),C("Navy",119035),C("True Royal",119038),C("French Blue",119031),C("Ocean Blue",119036),C("Red",119037),C("Burgundy",119027),C("Crown Raspberry",119028),C("Dark Teal",119029),C("Forest",119030),C("Kelly Green",119034),C("Grape",119032)]},
  {id:"a230",type:"polo",name:"Performance Polo",model:"Adidas A230",ppi:22.6,box:{f:[48,100,954,1150],b:[50,58,948,1192]},adj:{back:{topF:0.094}},
   colors:[C("White",74519),C("Black",74514),C("Grey Three",74516),C("Navy",74517),C("Collegiate Royal",74515),C("Team Light Blue",136608),C("Collegiate Red",74518),C("Maroon",78776),C("Collegiate Green",74520),C("Clear Mint",136607),C("Collegiate Gold",78774),C("Orange",78775),C("Collegiate Purple",78779),C("Bliss Pink",136606)]}];
+/* More from the rack: priced caps in rack.js, with their photo measurements */
+((window.DDT_RACK||{}).priced||[]).filter(r=>r.hat&&r.des).forEach(r=>{ITEM_PRICE[r.id]=r.price;
+ PRODUCTS.splice(PRODUCTS.findIndex(p=>p.type==="polo"),0,{id:r.id,type:"cap",name:r.n,model:r.b+" "+r.s,ppi:120,adj:r.des.adj,box:r.des.cap,colors:r.c.concat(r.more||[]).map(c=>C(c[0],c[2]))})});
 const VIEW_NAME={f:"Front",d:"Side",b:"Back"};
 const IMG=(id,v,sz="fl")=>`https://cdn.ssactivewear.com/Images/Color/${id}_${v}_${sz}.jpg`;
 const P=()=>PRODUCTS.find(p=>p.id===S.pid)||PRODUCTS[0];
@@ -950,6 +954,8 @@ async function start(){
  let saved=null;try{localStorage.removeItem("ddt-embroidery-v1");saved=JSON.parse(sessionStorage.getItem("ddt-embroidery-v1")||"null")}catch(e){}
  S=saved&&saved.place&&saved.pid?{...DEFAULT(),...saved}:DEFAULT();
  if(!PRODUCTS.some(p=>p.id===S.pid))S.pid="112";
+ const pk=window.DDT_RACK&&DDT_RACK.pick(),pp=pk&&PRODUCTS.find(p=>p.id===pk.id);
+ if(pp){S.pid=pp.id;S.view="f";const ci=pp.colors.findIndex(c=>c.id===+pk.ss);if(ci>=0)S.color={...S.color,[pp.id]:ci};DDT_RACK.used()}
  $("reorder").checked=!!S.reorder;
  renderAll();
  if(S.logo&&!S.logo.sample)await buildLogo();else await sampleLogo();
