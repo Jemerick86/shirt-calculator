@@ -9,7 +9,10 @@
 @font-face{font-family:'Hype 0900 Bold';src:url(https://jemerick86.github.io/shirt-calculator/hype-0900-bold.woff2) format('woff2'),url(https://jemerick86.github.io/shirt-calculator/hype-0900-bold.woff) format('woff');font-display:swap}
 :root{--o:#EB940E;--ink:#1A1613;--tx:#414141;--cream:#F8F4ED;--line:#E2D9C9}
 *{box-sizing:border-box;margin:0}
-body{background:var(--cream);color:var(--tx);font-family:Heebo,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+/* same dot paper as the site sections: the site's own image at the same size and strength */
+html{background:var(--cream)}body{position:relative;min-height:100vh;}
+body::before{content:'';position:absolute;inset:0;z-index:-1;opacity:.35;background:url(https://static.wixstatic.com/media/375154_432b69dd96c940cc92e97ba5ad986e56~mv2.png) 50% 0/100% auto;pointer-events:none}
+body{color:var(--tx);font-family:Heebo,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 :focus-visible{outline:3px solid var(--o);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:44px 28px 34px}
@@ -60,7 +63,7 @@ dialog.calc[open]{display:flex;flex-direction:column}dialog.calc::backdrop{backg
 .calc iframe{flex:1;width:100%;border:0}
 @media(max-width:1080px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:761px) and (max-width:1270px){.spec{padding:14px 15px}.tl,.rows .ft,.sw{display:none!important}.br{margin-top:11px;letter-spacing:.06em}.nm{font-size:18px}.rows span{padding:5px 0;font-size:12.5px}.rows b{flex-basis:50px}}
-@media(max-width:760px){.ph.on{position:static;overflow:visible}.ph.on .spec{z-index:2}.wrap{padding:28px 14px 30px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){body::before{background-size:1000px auto}.ph.on{position:static;overflow:visible}.ph.on .spec{z-index:2}.wrap{padding:28px 14px 30px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pills{flex-wrap:nowrap;overflow-x:auto;margin:20px -14px;padding:3px 14px;scrollbar-width:none}.pills button{flex:none}
 .sub{font-size:16px}.spec{padding:12px}.tl,.rows .ft,.sw{display:none!important}.br{font-size:11px;margin-top:10px}.nm{font-size:16px}
 .rows span{display:block;padding:5px 0;font-size:12.5px}.rows b{display:block;font-size:10px;line-height:1.3}
