@@ -776,7 +776,7 @@ async function mockup(){
 let mockURL="",lastCv=null;
 $("mock").onclick=async()=>{await seen();try{const ai=aiShot&&aiShot.sig===designSig()?aiShot:null;const cv=ai?await stitchedMockup(ai.url):await mockup();lastCv=cv;mockURL=cv.toDataURL(ai?"image/jpeg":"image/png",.92);$("dlgImg").src=mockURL;
  $("dlgT").textContent=ai?"Your stitched mockup":"Your mockup";$("dlgHint").textContent=ai?"Built from your stitched preview. Save it and attach it with your logo when you email Joe.":"Save the image and attach it with your logo when you email Joe. Tip: click See it stitched first for a realistic stitched version.";
- overStage($("dlg"),$("dlgImg"));$("dlg").classList.add("on");$("dlgClose").focus({preventScroll:true})}catch(e){alert("The mockup couldn't be made here. Try another color or style.")}};
+ goStage();overStage($("dlg"),$("dlgImg"));$("dlg").classList.add("on");$("dlgClose").focus({preventScroll:true})}catch(e){alert("The mockup couldn't be made here. Try another color or style.")}};
 $("dlgClose").onclick=()=>$("dlg").classList.remove("on");
 let dl=null;if(window.claude&&window.claude.use){window.claude.use("downloads").then(x=>{dl=x}).catch(()=>{})}
 $("dlgSave").onclick=async()=>{
@@ -792,13 +792,18 @@ let VIS=null;
 function seen(){return new Promise(res=>{try{const io=new IntersectionObserver(es=>{io.disconnect();const e=es[0];VIS=e&&e.isIntersecting?{top:e.intersectionRect.top,bottom:e.intersectionRect.bottom}:null;res(VIS)});io.observe(document.body);setTimeout(()=>res(VIS),250)}catch(e){res(null)}})}
 // Top for a pop-up: the top of the stage, moved down into view if the stage top is scrolled off screen.
 function popTop(r,pad){let t=Math.max(8,r.top+(pad||0));if(VIS&&t<VIS.top+8)t=Math.min(VIS.top+8,Math.max(8,r.bottom-200));return t}
+// Pop-ups always sit right on top of the picture. If that spot is off screen, the page scrolls to it instead of the pop-up sliding down.
+function goStage(){const r=$("stage").getBoundingClientRect();
+ if(VIS&&r.top>=VIS.top+70&&r.top<=VIS.bottom-260)return;
+ const own=document.documentElement.scrollHeight>innerHeight+2,a=document.createElement("i");a.style.cssText="position:absolute;left:0;width:1px;height:1px;top:"+Math.max(0,r.top+scrollY-84)+"px";document.body.appendChild(a); // 84px leaves room for the site's button bar
+ a.scrollIntoView({block:"start",inline:"nearest",behavior:own?"auto":"smooth"});setTimeout(()=>a.remove(),1500)}
 function overStage(d,img){img=img||$("aiImg");const r=$("stage").getBoundingClientRect(),box=d.firstElementChild;
  d.style.alignItems="flex-start";d.style.justifyContent="flex-start";d.style.padding="0";
- box.style.position="absolute";box.style.left=Math.max(8,r.left)+"px";box.style.top=popTop(r)+"px";
+ box.style.position="absolute";box.style.left=Math.max(8,r.left)+"px";box.style.top=Math.max(8,r.top)+"px";
  box.style.width=Math.min(r.width,innerWidth-16)+"px";box.style.maxWidth="none";box.style.maxHeight="none";
  box.style.minHeight=r.height+"px";box.style.alignContent="start";box.style.boxSizing="border-box";
  img.style.maxHeight=Math.max(260,r.height-150)+"px";img.style.objectFit="contain"}
-if(window.ResizeObserver){let lw=svg.clientWidth;new ResizeObserver(()=>{const w=svg.clientWidth;if(w>40&&Math.abs(w-lw)>1){lw=w;renderStage()}}).observe(svg)} // redraw handles once the page gives us a real size
+if(window.ResizeObserver){let lw=svg.clientWidth;new ResizeObserver(()=>{const w=svg.clientWidth;if(w>40&&Math.abs(w-lw)>1){lw=w;renderStage();if($("aiDlg").classList.contains("on"))overStage($("aiDlg"));if($("dlg").classList.contains("on"))overStage($("dlg"),$("dlgImg"))}}).observe(svg)} // redraw handles once the page gives us a real size
 window.addEventListener("resize",()=>{if($("aiDlg").classList.contains("on"))overStage($("aiDlg"));if($("dlg").classList.contains("on"))overStage($("dlg"),$("dlgImg"))});
 // Remember the last stitched AI photo and which design it was made for.
 let aiShot=null;
@@ -842,7 +847,7 @@ function aiShow(state,html){$("aiStat").innerHTML=html||"";const done=state==="d
 let aiURL="",aiLabel="";
 async function runAI(){
  if(!WIX_AI)return;
- await seen();overStage($("aiDlg"));$("aiDlg").classList.add("on");$("aiClose").focus({preventScroll:true});
+ await seen();goStage();overStage($("aiDlg"));$("aiDlg").classList.add("on");$("aiClose").focus({preventScroll:true});
  if(!S.logo){aiShow("err","Add a logo first (Logo tab), then try this again.");return}
  aiShow("busy",'Stitching your logo… this takes about 10 seconds.<div class="bar"><i></i></div>');
  let img;try{img=await aiInput()}catch(e){img=null}
